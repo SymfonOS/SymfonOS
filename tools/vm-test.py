@@ -305,6 +305,7 @@ def main():
     ap.add_argument("--firmware", choices=["bios", "uefi"], required=True)
     ap.add_argument("--boot", choices=["grub", "systemd-boot"], required=True)
     ap.add_argument("--encrypt", action="store_true")
+    ap.add_argument("--tpm", action="store_true", help="TPM 2.0 (swtpm), Installation mit --tpm, Start ohne Passphrase")
     ap.add_argument("--out", default="vm-test")
     ap.add_argument("--memory", default="4096")
     ap.add_argument("--grub-wait", type=float, default=20, help="Sekunden bis zum GRUB-Menü (KVM)")
@@ -312,11 +313,13 @@ def main():
     a = ap.parse_args()
     if a.boot == "systemd-boot" and a.firmware != "uefi":
         ap.error("systemd-boot braucht --firmware uefi")
+    if a.tpm and not (a.encrypt and a.firmware == "uefi"):
+        ap.error("--tpm braucht --encrypt und --firmware uefi")
     out = os.path.realpath(a.out)
     os.makedirs(out, exist_ok=True)
     kvm = os.access("/dev/kvm", os.W_OK)
     scale = 1 if kvm else 6       # ohne KVM (TCG) läuft alles etwa sechsmal langsamer
-    name = f"{a.firmware}-{a.boot}{'-luks' if a.encrypt else ''}"
+    name = f"{a.firmware}-{a.boot}{'-luks' if a.encrypt else ''}{'-tpm' if a.tpm else ''}"
     log(f"VM-Test {name} ({'kvm' if kvm else 'tcg'})")
 
     disk = os.path.join(out, f"{name}-disk.qcow2")
@@ -335,13 +338,38 @@ def main():
         base += ["-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={code}",
                  "-drive", f"if=pflash,format=raw,unit=1,file={vars_}"]
 
+    tpm = None
+    tpm_state = os.path.join(out, f"{name}-tpm")
+    tpm_sock = os.path.join(out, f"{name}-tpm.sock")
+
+    def start_tpm():
+        """swtpm für einen VM-Start; der Zustand (und damit die LUKS-Bindung) bleibt im Verzeichnis erhalten."""
+        nonlocal tpm
+        os.makedirs(tpm_state, exist_ok=True)
+        if os.path.exists(tpm_sock):
+            os.unlink(tpm_sock)
+        tpm = subprocess.Popen(["swtpm", "socket", "--tpm2", "--tpmstate", f"dir={tpm_state}",
+                                "--ctrl", f"type=unixio,path={tpm_sock}"],
+                               stdout=open(os.path.join(out, f"{name}-swtpm.log"), "a"), stderr=subprocess.STDOUT)
+        for _ in range(100):
+            if os.path.exists(tpm_sock):
+                break
+            time.sleep(0.1)
+        return ["-chardev", f"socket,id=chrtpm,path={tpm_sock}", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm",
+                "-device", "tpm-tis,tpmdev=tpm0"]
+
+    def stop_tpm():
+        if tpm and tpm.poll() is None:
+            tpm.terminate()
+            tpm.wait(10)
+
     ok = False
     vm = None
     try:
         # --- 1. Live-System über die Firmware ---
         iso = ["-drive", f"file={os.path.realpath(a.iso)},format=raw,if=none,media=cdrom,readonly=on,id=cd0",
                "-device", "ide-cd,drive=cd0,bootindex=1"]
-        vm = VM(out, f"{name}-live", base + iso, scale)
+        vm = VM(out, f"{name}-live", base + iso + (start_tpm() if a.tpm else []), scale)
         # Der Live-Benutzer meldet sich nur an tty1 selbst an (leeres Passwort, seriell abgewiesen): für den Test
         # eine Root-Shell auf der seriellen Konsole statt des Anmeldeprompts – wie der angemeldete Mensch an tty1
         grub_add_console(vm, a.grub_wait, linux_line(os.path.realpath(a.iso)),
@@ -372,7 +400,11 @@ def main():
         log(f"symfonos-install --boot {a.boot}{' (verschlüsselt)' if a.encrypt else ''}")
         opts = f"--disk /dev/vda --boot {a.boot} --user tester --hostname symfonos-test --yes"
         opts += "" if a.encrypt else " --no-encrypt"
-        answers = {rb"(?i)passphrase[^\n]*: *$": LUKS_PW + "\n"} if a.encrypt else None
+        opts += " --tpm" if a.tpm else ""
+        # cryptsetup (je nach Sprache »Enter passphrase …:« bzw. »Geben Sie die Passphrase … ein:«) endet mit »:«;
+        # systemd-cryptenroll: »Please enter current passphrase for disk …: (press TAB for no echo)«
+        answers = {rb"(?i)passphrase[^\n]*: *$": LUKS_PW + "\n",
+                   rb"(?i)current passphrase[^\n]*:": LUKS_PW + "\n"} if a.encrypt else None
         rc, outp = vm.run(f"sudo env SYMFONOS_PASSWORD={USER_PW} symfonos-install {opts} 2>&1 | tail -n 40; "
                           "test ${PIPESTATUS[0]} = 0", 1800, answers)
         if rc:
@@ -396,15 +428,24 @@ def main():
         if not vm.wait_exit(180):
             raise Fail("Live-System fährt nicht herunter")
         vm.stop()
+        stop_tpm()
 
         # --- 3. Start von der Platte ---
         extra = []
         if a.boot == "systemd-boot":
             # »,,« steht in QEMU-Optionen für ein Komma im Wert
             extra = ["-smbios", "type=11,value=io.systemd.stub.kernel-cmdline-extra=console=ttyS0,,115200"]
-        vm = VM(out, f"{name}-installiert", base + extra, scale)
+        vm = VM(out, f"{name}-installiert", base + extra + (start_tpm() if a.tpm else []), scale)
         log("Installiertes System startet über die Firmware")
-        if a.encrypt:
+        if a.tpm:
+            # Das TPM entsperrt die Wurzel; eine Passphrase-Abfrage hieße, die Bindung greift nicht
+            before = vm.pos
+            i, _ = vm.expect([rb"login: *$", rb"(?i)passphrase for[^\n]*:"], 600)
+            vm.pos = before
+            if i == 1:
+                raise Fail("Initramfs fragt nach der Passphrase, obwohl das TPM die Platte entsperren sollte")
+            log("Wurzel ohne Passphrase über das TPM entsperrt")
+        elif a.encrypt:
             if a.boot == "grub":
                 # GRUB entsperrt die Wurzel selbst (Bildschirm, nicht seriell), danach fragt das Initramfs erneut
                 vm.expect_screen(r"(?i)passphrase", 120, "grub-passphrase")
@@ -437,6 +478,7 @@ def main():
     finally:
         if vm:
             vm.stop()
+        stop_tpm()
         if os.path.exists(disk):
             os.unlink(disk)
     return 0 if ok else 1
