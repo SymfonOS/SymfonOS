@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: QEMU und OVMF
         run: |
-          tools/apt-install.sh qemu-system-x86 qemu-utils ovmf xorriso imagemagick
+          tools/apt-install.sh qemu-system-x86 qemu-utils ovmf xorriso imagemagick tesseract-ocr
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc   # Platz für ISO und virtuelle Platte
           sudo chmod 666 /dev/kvm 2>/dev/null || true
           ls -l /dev/kvm || echo "::warning::kein KVM – der Test läuft emuliert und sehr langsam"

@@ -182,6 +182,7 @@ class VM:
                 self.key(KEYS[c])
 
     def shot(self, label):
+        """Bildschirmfoto über den Monitor; gibt den Pfad zurück (PNG, sonst PPM) oder None."""
         self.shots += 1
         ppm = os.path.join(self.out, f"{self.name}-{self.shots:02d}-{label}.ppm")
         try:
@@ -190,8 +191,36 @@ class VM:
             if shutil.which("convert") and os.path.exists(ppm):
                 subprocess.run(["convert", ppm, ppm[:-4] + ".png"], check=False)
                 os.unlink(ppm)
+                return ppm[:-4] + ".png"
         except OSError:
-            pass
+            return None
+        return ppm if os.path.exists(ppm) else None
+
+    def screen_text(self, label):
+        """Text auf dem Bildschirm (Texterkennung mit tesseract), für Ausgaben vor der seriellen Konsole."""
+        path = self.shot(label)
+        if not path or not shutil.which("tesseract"):
+            return None
+        r = subprocess.run(["tesseract", path, "-", "--psm", "6"], capture_output=True, text=True, check=False)
+        return r.stdout
+
+    def expect_screen(self, pattern, timeout, label):
+        """Wartet, bis das Muster auf dem Bildschirm steht; ohne tesseract nur eine feste Wartezeit."""
+        end = time.time() + timeout * self.scale
+        text = None
+        while time.time() < end:
+            self.pump()
+            if not self.alive():
+                raise Fail(f"{self.name}: QEMU hat sich beendet (Exit {self.proc.returncode})")
+            text = self.screen_text(label)
+            if text is None:
+                time.sleep(min(20 * self.scale, max(end - time.time(), 0)))
+                return None
+            if re.search(pattern, text):
+                return text
+            time.sleep(2)
+        raise Fail(f"{self.name}: Zeitüberschreitung beim Warten auf {pattern!r} am Bildschirm\n"
+                   f"--- Bildschirm ---\n{text}")
 
     def stop(self):
         if self.alive():
@@ -378,10 +407,10 @@ def main():
         if a.encrypt:
             if a.boot == "grub":
                 # GRUB entsperrt die Wurzel selbst (Bildschirm, nicht seriell), danach fragt das Initramfs erneut
-                time.sleep(a.grub_wait * scale)
-                vm.shot("grub-passphrase")
+                vm.expect_screen(r"(?i)passphrase", 120, "grub-passphrase")
                 vm.type(LUKS_PW)
                 vm.key("ret")
+                log("Passphrase in GRUB eingegeben")
             # systemd: »Please enter passphrase for disk …: (press TAB for no echo)« – nach dem Doppelpunkt folgt
             # noch ein Hinweis, die Zeile endet also nicht mit »:«
             vm.expect([rb"(?i)passphrase for[^\n]*:"], 600)
@@ -402,7 +431,9 @@ def main():
     except Fail as e:
         print(f"::error title=VM-Test {name}::{str(e)[-3500:]}".replace("\n", "%0A"), flush=True)
         if vm:
-            vm.shot("fehler")
+            text = vm.screen_text("fehler")
+            if text and text.strip():
+                log("Bildschirm beim Fehler (Texterkennung):\n" + text.strip())
     finally:
         if vm:
             vm.stop()
