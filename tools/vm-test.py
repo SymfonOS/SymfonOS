@@ -206,6 +206,9 @@ class VM:
 
     def expect_screen(self, pattern, timeout, label):
         """Wartet, bis das Muster auf dem Bildschirm steht; ohne tesseract nur eine feste Wartezeit."""
+        if not shutil.which("tesseract"):
+            time.sleep(20 * self.scale)
+            return None
         end = time.time() + timeout * self.scale
         text = None
         while time.time() < end:
@@ -213,10 +216,7 @@ class VM:
             if not self.alive():
                 raise Fail(f"{self.name}: QEMU hat sich beendet (Exit {self.proc.returncode})")
             text = self.screen_text(label)
-            if text is None:
-                time.sleep(min(20 * self.scale, max(end - time.time(), 0)))
-                return None
-            if re.search(pattern, text):
+            if text and re.search(pattern, text):
                 return text
             time.sleep(2)
         raise Fail(f"{self.name}: Zeitüberschreitung beim Warten auf {pattern!r} am Bildschirm\n"
