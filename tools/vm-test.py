@@ -401,9 +401,9 @@ def main():
         opts = f"--disk /dev/vda --boot {a.boot} --user tester --hostname symfonos-test --yes"
         opts += "" if a.encrypt else " --no-encrypt"
         opts += " --tpm" if a.tpm else ""
-        # cryptsetup: »Enter/Verify passphrase …:«; systemd-cryptenroll: »Please enter current passphrase for
-        # disk …: (press TAB for no echo)« – ohne Zeilenende-Anker
-        answers = {rb"(?i)(enter|verify) passphrase[^\n]*: *$": LUKS_PW + "\n",
+        # cryptsetup (je nach Sprache »Enter passphrase …:« bzw. »Geben Sie die Passphrase … ein:«) endet mit »:«;
+        # systemd-cryptenroll: »Please enter current passphrase for disk …: (press TAB for no echo)«
+        answers = {rb"(?i)passphrase[^\n]*: *$": LUKS_PW + "\n",
                    rb"(?i)current passphrase[^\n]*:": LUKS_PW + "\n"} if a.encrypt else None
         rc, outp = vm.run(f"sudo env SYMFONOS_PASSWORD={USER_PW} symfonos-install {opts} 2>&1 | tail -n 40; "
                           "test ${PIPESTATUS[0]} = 0", 1800, answers)
