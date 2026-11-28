@@ -28,6 +28,8 @@ jobs:
         include:
           - { name: bios-grub, iso: base, firmware: bios, boot: grub, encrypt: "" }
           - { name: uefi-grub, iso: base, firmware: uefi, boot: grub, encrypt: "" }
+          # GRUB entsperrt LUKS2 (PBKDF2) selbst; die Passphrase wird am Bildschirm eingetippt
+          - { name: bios-grub-luks, iso: base, firmware: bios, boot: grub, encrypt: "--encrypt" }
           - { name: uefi-systemd-boot-luks, iso: base, firmware: uefi, boot: systemd-boot, encrypt: "--encrypt" }
           # Desktop wie auf einem Laptop: UEFI, systemd-boot, verschlüsselt
           - { name: desktop-uefi-systemd-boot-luks, iso: desktop, firmware: uefi, boot: systemd-boot, encrypt: "--encrypt" }
