@@ -225,11 +225,14 @@ if [[ $BOOT == systemd-boot ]]; then
     /usr/lib/syp/kernel-hook"
 else
   in_target "/usr/lib/syp/kernel-hook"
+  # grub-probe meldet bei LUKS2 keinen Hash (der steht je Schlüsselplatz im Header): ohne gcry_sha512 im
+  # Kern-Image scheitert das Entsperren mit »Invalid passphrase«, /boot liegt ja selbst im verschlüsselten Bereich
+  GRUBMODS=""; ((ENCRYPT)) && GRUBMODS="--modules='cryptodisk luks2 gcry_rijndael gcry_sha512 gcry_sha256'"
   if ((UEFI)); then
-    in_target "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=symfonOS $NONVRAM
-      grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable"
+    in_target "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=symfonOS $NONVRAM $GRUBMODS
+      grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable $GRUBMODS"
   fi
-  in_target "grub-install --target=i386-pc '$DISK'"
+  in_target "grub-install --target=i386-pc $GRUBMODS '$DISK'"
   in_target "grub-mkconfig -o /boot/grub/grub.cfg"
 fi
 
