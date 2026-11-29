@@ -68,6 +68,9 @@ enable symfonos-security-check.timer
 enable symfonos-autorelabel.service
 disable sshd.service
 disable sshd.socket
+# systemd-pcrlock braucht eine eingerichtete Richtlinie (systemd-pcrlock(8)); ohne sie scheitern die Dienste bei
+# jedem Start mit TPM und gemessener UKI (Zustand »degraded«). Die TPM-Bindung von --tpm nutzt PCR 7 direkt.
+disable systemd-pcrlock*
 X
 
 # Tägliche Prüfung: offene Sicherheitslücken (syp audit) und Abweichungen der Konfiguration ins Journal
