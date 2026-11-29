@@ -28,6 +28,7 @@ import os, sys, time, tomllib
 recipes, cache, pool, n, max_mb = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
 only = [x for x in sys.argv[6].split(",") if x]
 max_pkg = float(sys.argv[7])
+SLOW = {"python-pyqt6"}
 have = {f: os.path.join(d, f) for d, _, fs in os.walk(pool) for f in fs if f.endswith(".syp")}
 cand = []
 for d in sorted(os.listdir(recipes)):
@@ -50,6 +51,9 @@ for d in sorted(os.listdir(recipes)):
     # Bauzeit: neben den Quellen auch die Größe des gebauten Pakets begrenzen (kdenlive: 17 MB Paket,
     # zwei Bauten dauerten länger als die 35 Minuten des Schritts)
     small = size <= max_mb * 1048576 and os.path.getsize(have[pkg]) <= max_pkg * 1048576
+    # klein, aber lange Bauzeit (python-pyqt6: sip-Bindungen für alle Qt-Module, zwei Bauten über 50 Minuten,
+    # Lauf 359); nur gezielt mit ONLY prüfen
+    small = small and name not in SLOW
     if (name in only) if only else small:
         cand.append((name, have[pkg]))
 if only:
@@ -62,6 +66,8 @@ elif cand:
         print(*cand[(start + i) % len(cand)], sep="\t")
 PY
 [ -s "$w/pick.tsv" ] || { echo "::notice title=Reproduzierbarkeit::keine passenden Rezepte"; exit 0; }
+# sofort ins Log: läuft der Schritt in sein Zeitlimit, ist sonst nicht zu sehen, welches Paket hing
+echo "Stichprobe: $(cut -f1 "$w/pick.tsv" | paste -sd' ')"
 
 # Repo-Kopie ohne die Zielpakete
 # Repo-Kopie ohne die Zielpakete (Pakete als Hardlinks, Index und Metadaten als echte Kopien). Beide Bauten
