@@ -320,8 +320,9 @@ CHECKS = [
 ]
 # nur berichten, nicht scheitern lassen
 INFO = [
-    ("SELinux", "getenforce"),
-    ("AVC-Meldungen seit Start", "sudo ausearch -m avc -ts boot 2>/dev/null | grep -c 'type=AVC' || true"),
+    ("SELinux (1 = enforcing)", "cat /sys/fs/selinux/enforce"),
+    ("AVC-Meldungen seit Start", "sudo ausearch -m avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
+                                 "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort | uniq -c | sort -rn | head -n 15"),
     ("Fehler im Journal", "journalctl -b -p 3 --no-pager -o cat | tail -n 15"),
 ]
 
