@@ -7,5 +7,4 @@ session    required     pam_selinux.so close
 session    required     pam_loginuid.so
 session    include      system-auth
 session    required     pam_selinux.so open
-session    optional     pam_lastlog2.so silent
 session    optional     pam_motd.so

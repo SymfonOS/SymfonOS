@@ -299,6 +299,56 @@ def grub_add_console(vm, wait, downs, extra):
     vm.key("ctrl-x")
 
 
+# Funktionsprüfungen im installierten System: (Name, Befehl, Zeitlimit, Muster in der Ausgabe oder None,
+# nur für »desktop«/»base«/None = beide). Ohne Muster zählt der Exit-Code 0.
+CHECKS = [
+    ("DNS", "getent hosts github.com", 60, None, None),
+    ("HTTPS (Zertifikate)", "curl -fsS -o /dev/null -w 'HTTP %{http_code}\\n' https://github.com", 90, r"HTTP 200", None),
+    ("Firewall aktiv", "sudo nft list ruleset | grep -c 'policy drop'", 30, r"^[1-9]", None),
+    ("syp doctor", "sudo syp doctor", 180, None, None),
+    ("syp sync", "sudo syp sync", 300, None, None),
+    ("Paket installieren", "sudo syp -y install bc && echo '6*7' | bc", 300, r"^42$", None),
+    ("Paket entfernen", "sudo syp -y remove bc && ! command -v bc", 180, None, None),
+    ("Rollback der Entfernung", "sudo syp -y rollback && echo '6*7' | bc", 300, r"^42$", None),
+    ("Dienste Basis", "systemctl is-active systemd-networkd systemd-resolved systemd-timesyncd auditd", 60,
+     None, "base"),
+    ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,
+     None, "desktop"),
+    ("Grafischer Start", "systemctl get-default", 30, r"graphical\.target", "desktop"),
+    ("Assistent ohne Modell", "printf 'wie komme ich ins internet\\n/exit\\n' | symfonos-assist 2>&1 | head -40", 120,
+     r"Netzwerk-Symbol", "desktop"),
+]
+# nur berichten, nicht scheitern lassen
+INFO = [
+    ("SELinux (1 = enforcing)", "cat /sys/fs/selinux/enforce"),
+    ("AVC-Meldungen seit Start", "sudo ausearch -m avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
+                                 "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort | uniq -c | sort -rn | head -n 15"),
+    ("Fehler im Journal", "journalctl -b -p 3 --no-pager -o cat | tail -n 15"),
+]
+
+
+SUDO = {rb"(?i)\[sudo\][^\n]*: *$": USER_PW + "\n"}     # Passwortabfrage von sudo für »tester«
+
+
+def functional_checks(vm, variant: str) -> list[str]:
+    """Funktionsprüfungen; gibt die Namen der fehlgeschlagenen zurück und protokolliert jede Prüfung."""
+    failed = []
+    for name, cmd, timeout, pattern, only in CHECKS:
+        if only and only != variant:
+            continue
+        rc, out = vm.run(cmd, timeout, SUDO)
+        text = re.sub(r"__RC=\d+__", "", out).replace("VMT> ", "").strip()     # stty -echo: kein Echo
+        ok = bool(re.search(pattern, text, re.M)) if pattern else rc == 0
+        log(f"Prüfung {'✓' if ok else '✗'} {name}" + ("" if ok else f" (Exit {rc}):\n{text[-1500:]}"))
+        if not ok:
+            failed.append(name)
+    for name, cmd in INFO:
+        _, out = vm.run(cmd, 60, SUDO)
+        text = re.sub(r"__RC=\d+__", "", out).replace("VMT> ", "")
+        log(f"Info {name}:\n{text.strip()[-1500:]}")
+    return failed
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("iso")
@@ -310,6 +360,9 @@ def main():
     ap.add_argument("--memory", default="4096")
     ap.add_argument("--grub-wait", type=float, default=20, help="Sekunden bis zum GRUB-Menü (KVM)")
     ap.add_argument("--strict", action="store_true", help="Live- und installiertes System müssen »running« sein")
+    ap.add_argument("--variant", choices=["base", "desktop"], default="base",
+                    help="welche Funktionsprüfungen im installierten System laufen")
+    ap.add_argument("--no-checks", action="store_true", help="keine Funktionsprüfungen (nur Start und Anmeldung)")
     a = ap.parse_args()
     if a.boot == "systemd-boot" and a.firmware != "uefi":
         ap.error("systemd-boot braucht --firmware uefi")
@@ -467,6 +520,10 @@ def main():
         if a.encrypt and "/dev/mapper/" not in info:
             raise Fail("Wurzel liegt nicht auf einem entsperrten LUKS-Gerät")
         system_state(vm, "Installiertes System", a.strict)
+        if not a.no_checks:
+            bad = functional_checks(vm, a.variant)
+            if bad:
+                raise Fail(f"Funktionsprüfungen fehlgeschlagen: {', '.join(bad)}")
         ok = True
         log(f"VM-Test {name} bestanden")
     except Fail as e:
