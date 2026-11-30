@@ -57,7 +57,8 @@ exclude = ["/usr/share/doc/*", "/usr/share/gtk-doc/*", "/usr/share/info/*", "/us
            "/usr/lib/firmware/inside-secure/*", "/usr/lib/firmware/ql2*", "/usr/lib/firmware/phanfw.bin*"]
 include = ["/usr/share/locale/de/*", "/usr/share/locale/de_*", "/usr/share/locale/en/*", "/usr/share/locale/en_*",
            "/usr/share/locale/locale.alias", "/usr/share/qt6/translations/*_de.qm", "/usr/share/qt6/translations/*_en.qm",
-           "/usr/share/help/de/*", "/usr/share/help/C/*", "/usr/share/doc/HTML/de/*"]
+           "/usr/share/help/de/*", "/usr/share/help/C/*", "/usr/share/doc/HTML/de/*",
+           "/usr/share/doc/symfonos/*"]   # Handbuch: der Assistent durchsucht es (auch ohne Sprachmodell)
 CONF
 cp "$SYP_PUB" "$IMG/etc/syp/keys/symfonos-release.pub"
 "$SYP" -r "$IMG" sync
