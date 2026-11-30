@@ -93,7 +93,7 @@ Umschalten: `sudo update-crypto-policies --set FUTURE` (oder `symfonos-security 
 | Verschlüsselung | optional im Installer | **Standard**, Argon2id, TPM optional | ✓ strenger |
 | Audit | auditd mit wenigen Regeln | OSPP-nahe Regeln, gesperrt | ✓ strenger |
 | Sicherheitsteam | Red-Hat-Produktsicherheit, Bodhi-Advisories | CVE-Feld im Rezept, `syp audit` | ⚠ Lücke im Prozess |
-| Updates | Bodhi: updates-testing → stable mit Karma | `tools/promote.py`: testing → stable nach 7 Tagen, Sicherheits-Schnellspur, Sperrliste | ◐ ohne Karma-Abstimmung |
+| Updates | Bodhi: updates-testing → stable mit Karma | `tools/promote.py`: testing → stable nach 7 Tagen, Sicherheits-Schnellspur, Sperrliste | ● Karma über testing-Issues und Übersichtsseite (`tools/karma-page.py`) |
 
 ## Bekannte Lücken (offen benannt)
 

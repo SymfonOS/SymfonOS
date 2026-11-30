@@ -1,0 +1,52 @@
+name: Karma-Seite
+
+# Weboberfläche für die Karma-Abstimmung (tools/karma-page.py) auf GitHub Pages: alle Updates in testing mit
+# Karma, Wartezeit und Knöpfen zum Abstimmen. Nach jedem Bootstrap (neue Updates) und alle drei Stunden
+# (neue Stimmen). Braucht GitHub Pages mit Quelle »GitHub Actions« (Settings → Pages); solange das aus ist,
+# baut der Lauf die Seite nur und meldet einen Hinweis.
+on:
+  workflow_run:
+    workflows: ["Bootstrap (aus Quellcode)"]
+    types: [completed]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: karma-page
+  cancel-in-progress: true
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Seite erzeugen
+        run: tools/karma-page.py site
+      - name: GitHub Pages eingeschaltet?
+        id: pages
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            echo "on=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Karma-Seite::GitHub Pages ist aus – Settings → Pages → Source »GitHub Actions« einschalten"
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.on == '1'
+        with:
+          path: site
+      - id: deploy
+        if: steps.pages.outputs.on == '1'
+        uses: actions/deploy-pages@v4
