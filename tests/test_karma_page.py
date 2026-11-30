@@ -39,3 +39,17 @@ def test_render_escapes_and_lists(tmp_path):
 def test_render_empty():
     page = kp.render([], "o/r", dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc))
     assert "Zurzeit wartet kein Update" in page
+
+
+def test_feed_is_valid_atom(tmp_path):
+    import xml.etree.ElementTree as ET
+    ups = kp.demo() + [{"name": "a&b", "version": "1-1", "issue": 9, "url": "https://example.invalid/9?x=1&y=2",
+                        "karma": 0, "days": None, "need": None, "security": False, "state": "",
+                        "created": "2026-11-30T10:00:00Z"}]
+    root = ET.fromstring(kp.feed(ups, "o/r", dt.datetime(2026, 11, 30, tzinfo=dt.timezone.utc)))
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    entries = root.findall("a:entry", ns)
+    assert len(entries) == len(ups)
+    assert entries[0].find("a:title", ns).text == "a&b 1-1"   # neuestes zuerst
+    assert any("Sicherheitsupdate" in x.find("a:title", ns).text for x in entries)
+    assert kp.main(["--demo", str(tmp_path)]) == 0 and (tmp_path / "feed.xml").exists()

@@ -9,6 +9,8 @@ Karma, Stand. Abgestimmt wird über die Knöpfe 👍/👎 – sie führen zum Is
     tools/karma-page.py OUTDIR                 # OUTDIR/index.html und OUTDIR/updates.json schreiben
     tools/karma-page.py --demo OUTDIR          # mit Beispieldaten, ohne GitHub (zum Ansehen)
 
+Dazu OUTDIR/feed.xml: ein Atom-Feed der Updates in testing, damit Tester neue Updates im Feedreader sehen.
+
 Braucht gh (GH_TOKEN) und GITHUB_REPOSITORY, außer mit --demo.
 """
 from __future__ import annotations
@@ -51,7 +53,7 @@ def collect() -> list[dict]:
         name, _, version = tag.partition(" ")
         info = parse_body(issue.get("body") or "")
         updates.append({"name": name, "version": version, "issue": issue["number"], "url": issue["html_url"],
-                        "karma": tk.karma_of(issue["number"]), **info})
+                        "karma": tk.karma_of(issue["number"]), "created": issue.get("created_at"), **info})
     return updates
 
 
@@ -88,6 +90,7 @@ def render(updates: list[dict], repo: str, now: dt.datetime) -> str:
     return f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>symfonOS Updates</title>
+<link rel="alternate" type="application/atom+xml" title="symfonOS Updates in testing" href="feed.xml">
 <style>
 :root{{--bg:#fbfbfd;--fg:#1c1c22;--mut:#666a73;--line:#e3e4ea;--acc:#7c5cff;--good:#1f8a4c;--bad:#c0392b;--wait:#8a6d1f}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#16161b;--fg:#ececf1;--mut:#a0a3ad;--line:#2c2d35;--acc:#a08cff;
@@ -117,12 +120,32 @@ Anmeldung läuft über GitHub, je Konto zählt eine Stimme.</p>
 {body}
 </tbody></table></div>
 <footer>{len(updates)} Updates · Stand {stamp} · <a href="https://github.com/{e(repo)}/issues?q=is%3Aissue+is%3Aopen+label%3Atesting">alle testing-Issues</a> ·
-<a href="updates.json">updates.json</a></footer>
+<a href="updates.json">updates.json</a> · <a href="feed.xml">Feed</a></footer>
 </main><script>
 document.getElementById('q').addEventListener('input',function(){{var q=this.value.toLowerCase();
 document.querySelectorAll('tbody tr[data-name]').forEach(function(r){{
 r.style.display=r.dataset.name.toLowerCase().indexOf(q)<0?'none':'';}});}});
 </script></body></html>
+"""
+
+
+def feed(updates: list[dict], repo: str, now: dt.datetime) -> str:
+    """Atom-Feed: ein Eintrag je Update in testing (neueste zuerst), Link zum Abstimmen im Issue."""
+    e = html.escape
+    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    entries = []
+    for u in sorted(updates, key=lambda u: u.get("created") or "", reverse=True):
+        _, text = verdict(u)
+        title = f"{u['name']} {u['version']}" + (" (Sicherheitsupdate)" if u.get("security") else "")
+        entries.append(f"""<entry><title>{e(title)}</title><id>{e(u['url'])}</id>
+<link href="{e(u['url'])}"/><updated>{e(u.get('created') or stamp)}</updated>
+<summary>Karma {u['karma']:+d} – {e(text)}</summary></entry>""")
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>symfonOS Updates in testing</title><author><name>symfonOS</name></author>
+<id>https://github.com/{e(repo)}/issues?q=label%3Atesting</id><updated>{stamp}</updated>
+<link href="https://github.com/{e(repo)}/issues?q=is%3Aissue+is%3Aopen+label%3Atesting"/>
+{chr(10).join(entries)}
+</feed>
 """
 
 
@@ -148,6 +171,7 @@ def main(argv: list[str]) -> int:
     repo = os.environ.get("GITHUB_REPOSITORY", "SymfonOS/SymfonOS")
     now = dt.datetime.now(dt.timezone.utc)
     (out / "index.html").write_text(render(updates, repo, now))
+    (out / "feed.xml").write_text(feed(updates, repo, now))
     (out / "updates.json").write_text(json.dumps({"generated": now.isoformat(timespec="seconds"),
                                                   "updates": updates}, indent=1, ensure_ascii=False))
     print(f":: Karma-Seite: {len(updates)} Updates in testing")
