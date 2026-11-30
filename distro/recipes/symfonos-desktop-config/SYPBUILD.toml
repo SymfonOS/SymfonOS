@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "symfonos-desktop-config"
-version = "1.0-11"
+version = "1.0-12"
 arch = "any"
 summary = "symfonOS-Desktop: Farbschemata, globales Design, SDDM (Wayland), PAM, Voreinstellungen"
 license = "GPL-3.0-or-later"
@@ -25,6 +25,8 @@ install -Dm644 branding/symfonos.svg "$DESTDIR/usr/share/icons/hicolor/scalable/
 install -Dm644 sddm/10-symfonos.conf "$DESTDIR/usr/lib/sddm/sddm.conf.d/10-symfonos.conf"
 for f in pam.d/*; do install -Dm644 "$f" "$DESTDIR/etc/$f"; done
 install -Dm644 /dev/stdin "$DESTDIR/usr/lib/systemd/system-preset/40-symfonos-desktop.preset" <<'PRE'
+# grafischer Start (Alias default.target); »disable *« in 99-symfonos-default.preset nähme ihn sonst weg
+enable graphical.target
 enable sddm.service
 enable accounts-daemon.service
 enable upower.service
@@ -42,6 +44,13 @@ disable systemd-networkd.service
 disable systemd-networkd.socket
 disable systemd-networkd-varlink.socket
 disable systemd-networkd-wait-online.service
+enable NetworkManager-wait-online.service
+# Echtzeit-Priorität für PipeWire, Laufwerke im Dateimanager, Systemklänge beim Start und Herunterfahren
+enable rtkit-daemon.service
+enable udisks2.service
+enable canberra-system-bootup.service
+enable canberra-system-shutdown.service
+enable canberra-system-shutdown-reboot.service
 PRE
 install -d "$DESTDIR/etc/systemd/system"
 ln -s /usr/lib/systemd/system/graphical.target "$DESTDIR/etc/systemd/system/default.target"

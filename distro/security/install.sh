@@ -73,6 +73,27 @@ disable sshd.socket
 disable systemd-pcrlock*
 X
 
+# Auffangregel wie bei Fedora: was kein Preset ausdrücklich einschaltet, bleibt aus. Ohne sie schaltete
+# »systemctl preset-all« jede Unit mit [Install] ein (so kamen z. B. die pcrlock-Dienste ins System).
+# Die Liste übernimmt die bisher stillschweigend eingeschalteten Dienste, die gewollt sind.
+cat > "$D/usr/lib/systemd/system-preset/99-symfonos-default.preset" <<'X'
+enable audit-rules.service
+enable iwd.service
+enable syp-security-update.timer
+enable man-db.timer
+enable e2scrub_all.timer
+enable e2scrub_reap.service
+enable uuidd.socket
+enable remote-veritysetup.target
+enable systemd-oomd.service
+enable systemd-oomd.socket
+enable systemd-networkd.socket
+enable systemd-pcrextend.socket
+enable systemd-sysext.socket
+enable systemd-udev-load-credentials.service
+disable *
+X
+
 # Tägliche Prüfung: offene Sicherheitslücken (syp audit) und Abweichungen der Konfiguration ins Journal
 cat > "$D/usr/lib/systemd/system/symfonos-security-check.service" <<'X'
 [Unit]
