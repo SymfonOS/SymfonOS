@@ -2031,6 +2031,8 @@ install -Dm644 branding/symfonos.svg "$DESTDIR/usr/share/icons/hicolor/scalable/
 install -Dm644 sddm/10-symfonos.conf "$DESTDIR/usr/lib/sddm/sddm.conf.d/10-symfonos.conf"
 for f in pam.d/*; do install -Dm644 "$f" "$DESTDIR/etc/$f"; done
 install -Dm644 /dev/stdin "$DESTDIR/usr/lib/systemd/system-preset/40-symfonos-desktop.preset" <<'PRE'
+# grafischer Start (Alias default.target); »disable *« in 99-symfonos-default.preset nähme ihn sonst weg
+enable graphical.target
 enable sddm.service
 enable accounts-daemon.service
 enable upower.service
@@ -2048,6 +2050,13 @@ disable systemd-networkd.service
 disable systemd-networkd.socket
 disable systemd-networkd-varlink.socket
 disable systemd-networkd-wait-online.service
+enable NetworkManager-wait-online.service
+# Echtzeit-Priorität für PipeWire, Laufwerke im Dateimanager, Systemklänge beim Start und Herunterfahren
+enable rtkit-daemon.service
+enable udisks2.service
+enable canberra-system-bootup.service
+enable canberra-system-shutdown.service
+enable canberra-system-shutdown-reboot.service
 PRE
 install -d "$DESTDIR/etc/systemd/system"
 ln -s /usr/lib/systemd/system/graphical.target "$DESTDIR/etc/systemd/system/default.target"
@@ -2056,7 +2065,7 @@ install -Dm644 /dev/stdin "$DESTDIR/etc/nftables.d/50-mdns.nft" <<'NFT'
 ip daddr 224.0.0.251 udp dport 5353 accept comment "mDNS (Avahi)"
 ip6 daddr ff02::fb udp dport 5353 accept comment "mDNS (Avahi)"
 NFT
-''', backup=["etc/xdg/kdeglobals", "etc/xdg/kwinrc", "etc/pam.d/kde", "etc/nftables.d/50-mdns.nft"], rel=11)
+''', backup=["etc/xdg/kdeglobals", "etc/xdg/kwinrc", "etc/pam.d/kde", "etc/nftables.d/50-mdns.nft"], rel=12)
 
 DESKTOP = ["symfonos-base", "symfonos-desktop-config", "plasma-desktop", "plasma-workspace", "kwin", "xwayland",
            "sddm", "sddm-kcm", "breeze", "breeze-icons", "qqc2-breeze-style", "qqc2-desktop-style",
