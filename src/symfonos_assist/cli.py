@@ -91,6 +91,9 @@ def main(argv: list[str] | None = None) -> int:
                 stream_print(stream)
                 offer_commands(a)
             continue
+        if not llm.available(a.s):
+            print("symfonOS › " + a.offline_answer(q))
+            continue
         print("symfonOS › ", end="")
         stream_print(a.ask(q))
         offer_commands(a)
