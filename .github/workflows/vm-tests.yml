@@ -61,7 +61,7 @@ jobs:
         run: |
           # shellcheck disable=SC2086
           tools/vm-test.py "$ISO" --firmware ${{ matrix.firmware }} --boot ${{ matrix.boot }} ${{ matrix.encrypt }} \
-            --strict --out "$RUNNER_TEMP/vm" \
+            --strict --variant ${{ matrix.iso }} --out "$RUNNER_TEMP/vm" \
             --memory ${{ matrix.iso == 'desktop' && '6144' || '4096' }}
       - name: Protokolle und Bildschirmfotos
         if: always()
