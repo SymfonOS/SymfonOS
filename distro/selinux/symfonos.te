@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.9)
+policy_module(symfonos, 1.10)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -167,3 +167,15 @@ allow xdm_t self:process execstack;
 allow systemd_locale_t usr_t:file map;
 # systemd-logind fragt das Dateisystem der EFI-Partition ab
 allow systemd_logind_t dosfs_t:filesystem getattr;
+
+gen_require(`
+	type systemd_networkd_t, systemd_pcrphase_t, systemd_logind_t, cgroup_t, usr_t, fixed_disk_device_t;
+	class file { getattr open read write };
+	class blk_file read;
+')
+# systemd-networkd meldet sich für Speicherdruck-Ereignisse an (schreibt in memory.pressure)
+allow systemd_networkd_t cgroup_t:file write;
+# systemd-tpm2-setup/-pcrextend lesen die OpenSSL-Konfiguration der Krypto-Richtlinie (/usr/share/crypto-policies)
+allow systemd_pcrphase_t usr_t:file { getattr open read };
+# logind öffnet die EFI-Partition nicht wirklich; kein Rohzugriff auf Datenträger, nur das Rauschen abstellen
+dontaudit systemd_logind_t fixed_disk_device_t:blk_file read;
