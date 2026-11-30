@@ -2,9 +2,23 @@
 # Lokales Modell für den Assistenten einrichten: default | small | <pfad.gguf>
 set -euo pipefail
 DIR=/var/lib/symfonos-assist/models
-declare -A URL=(
-  [default]="https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
-  [small]="https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf"
+# Feste Stände (Commit des Hugging-Face-Repos) und sha256 der Dateien: ein späterer Austausch auf dem Server
+# fällt beim Prüfen auf. Der Workflow »Modell-Pins« prüft wöchentlich, dass beides noch stimmt.
+declare -A REPO=(
+  [default]="unsloth/Qwen3-4B-Instruct-2507-GGUF"
+  [small]="unsloth/Qwen3-1.7B-GGUF"
+)
+declare -A FILE=(
+  [default]="Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+  [small]="Qwen3-1.7B-Q4_K_M.gguf"
+)
+declare -A REV=(
+  [default]="PIN_REV_DEFAULT"
+  [small]="PIN_REV_SMALL"
+)
+declare -A SHA256=(
+  [default]="PIN_SHA_DEFAULT"
+  [small]="PIN_SHA_SMALL"
 )
 choice="${1:-auto}"
 if [[ "$choice" == auto ]]; then
@@ -16,8 +30,16 @@ install -d "$DIR"
 if [[ -f "$choice" ]]; then
   ln -sf "$(realpath "$choice")" "$DIR/model.gguf"
 elif [[ ! -e "$DIR/$choice.gguf" ]]; then
-  echo "Lade ${URL[$choice]} …"
-  curl -fL --retry 3 -o "$DIR/$choice.gguf.part" "${URL[$choice]}"
+  [[ -n "${REPO[$choice]:-}" ]] || { echo "Unbekanntes Modell: $choice (default, small oder Pfad zu einer .gguf)" >&2; exit 2; }
+  url="https://huggingface.co/${REPO[$choice]}/resolve/${REV[$choice]}/${FILE[$choice]}"
+  echo "Lade $url …"
+  curl -fL --retry 3 -C - -o "$DIR/$choice.gguf.part" "$url"
+  echo "Prüfe sha256 …"
+  if ! echo "${SHA256[$choice]}  $DIR/$choice.gguf.part" | sha256sum -c --quiet -; then
+    rm -f "$DIR/$choice.gguf.part"
+    echo "Prüfsumme stimmt nicht – Datei verworfen (beschädigt oder auf dem Server ausgetauscht)." >&2
+    exit 1
+  fi
   mv "$DIR/$choice.gguf.part" "$DIR/$choice.gguf"
 fi
 [[ -f "$choice" ]] || ln -sf "$DIR/$choice.gguf" "$DIR/model.gguf"

@@ -1,0 +1,41 @@
+name: Modell-Pins
+
+# Prüft die festen Stände der Assistenz-Modelle in system/usr/bin/symfonos-assist-model: Commit und sha256 müssen
+# bei Hugging Face noch zueinander passen (x-repo-commit, x-linked-etag = sha256 der LFS-Datei). Ohne Pin
+# (Platzhalter PIN_…) gibt der Lauf die aktuellen Werte zum Eintragen aus. Wöchentlich und von Hand.
+on:
+  schedule:
+    - cron: "17 5 * * 2"
+  workflow_dispatch:
+  pull_request:
+    paths: ["system/usr/bin/symfonos-assist-model", ".github/workflows/modell-pins.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pins prüfen
+        run: |
+          f=system/usr/bin/symfonos-assist-model
+          val() { sed -n "/^declare -A $1=/,/^)/p" "$f" | sed -n "s/^  \[$2\]=\"\(.*\)\"/\1/p"; }
+          rc=0
+          for m in default small; do
+            repo=$(val REPO $m) file=$(val FILE $m) rev=$(val REV $m) sha=$(val SHA256 $m)
+            ref=$rev; [[ $rev == PIN_* ]] && ref=main
+            h=$(curl -fsSI "https://huggingface.co/$repo/resolve/$ref/$file")
+            got_rev=$(grep -i '^x-repo-commit:' <<<"$h" | tr -d '\r' | awk '{print $2}')
+            got_sha=$(grep -i '^x-linked-etag:' <<<"$h" | tr -d '\r"' | awk '{print $2}')
+            size=$(grep -i '^x-linked-size:' <<<"$h" | tr -d '\r' | awk '{print $2}')
+            echo "$m: $repo/$file rev=$got_rev sha256=$got_sha ($size Bytes)"
+            if [[ $rev == PIN_* || $sha == PIN_* ]]; then
+              echo "::error title=Pin $m fehlt::REV=$got_rev SHA256=$got_sha eintragen"; rc=1
+            elif [[ $got_sha != "$sha" ]]; then
+              echo "::error title=Pin $m::sha256 bei Hugging Face ($got_sha) weicht vom Pin ($sha) ab"; rc=1
+            fi
+          done
+          exit $rc
