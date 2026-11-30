@@ -4,7 +4,7 @@ from __future__ import annotations
 import html
 import sys
 
-from PySide6.QtCore import QObject, Qt, QThread, Signal
+from PySide6.QtCore import QObject, QProcess, Qt, QThread, Signal
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QMainWindow, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout,
                                QWidget)
@@ -110,7 +110,37 @@ class Window(QMainWindow):
             return
         self.input.clear()
         self.bubble("Du", q)
+        if not self.refresh_state():
+            # ohne Modell: Handbuch durchsuchen statt einer technischen Fehlermeldung
+            self.clear_cards()
+            self.bubble("symfonOS (ohne Sprachmodell)", self.a.offline_answer(q))
+            self.add_setup_card()
+            return
         self._stream(lambda: self.a.ask(q))
+
+    def refresh_state(self) -> bool:
+        ok = llm.available(self.a.s)
+        self.state.setText(("● lokal bereit · " if ok else "○ Modell nicht erreichbar · ") + self.a.s.model)
+        return ok
+
+    def add_setup_card(self):
+        f = QFrame(objectName="card")
+        h = QHBoxLayout(f)
+        h.addWidget(QLabel("Sprachmodell einrichten (lädt einmalig etwa 2,5 GB, braucht Internet)"), 1)
+        go = QPushButton("Modell einrichten …", objectName="primary")
+        go.clicked.connect(lambda: self.setup_model(f))
+        h.addWidget(go)
+        self.cards.addWidget(f)
+
+    def setup_model(self, card: QFrame):
+        # im Terminal, damit Passwortabfrage und Download-Fortschritt sichtbar sind
+        if not QProcess.startDetached("konsole", ["--hold", "-e", "sudo", "symfonos-assist-model"]):
+            QMessageBox.warning(self, "Assistent", "Konsole ließ sich nicht starten. Im Terminal ausführen:\n"
+                                "sudo symfonos-assist-model")
+            return
+        card.deleteLater()
+        self.bubble("symfonOS", "Das Modell wird im Terminalfenster eingerichtet. Danach einfach die Frage "
+                                "noch einmal senden.")
 
     def diagnose(self):
         offline, findings, stream = self.a.diagnose()

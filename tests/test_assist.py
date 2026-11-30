@@ -93,3 +93,12 @@ def test_chat_roundtrip_with_fake_ollama(monkeypatch, tmp_path):
     offer_commands(a, ask=lambda _: "n")
     assert ran == []                                  # ohne Bestätigung passiert nichts
     srv.shutdown()
+
+
+def test_offline_answer_uses_handbook():
+    # ohne Sprachmodell: Hinweis zum Einrichten und passende Handbuchstellen statt eines technischen Fehlers
+    a = Assistant(llm.Settings(), Index.build())
+    out = a.offline_answer("wie komme ich ins internet")
+    assert "symfonos-assist-model" in out and "WLAN" in out
+    empty = Assistant(llm.Settings(), Index([])).offline_answer("xyz")
+    assert "nichts gefunden" in empty
