@@ -13,12 +13,12 @@ declare -A FILE=(
   [small]="Qwen3-1.7B-Q4_K_M.gguf"
 )
 declare -A REV=(
-  [default]="PIN_REV_DEFAULT"
-  [small]="PIN_REV_SMALL"
+  [default]="a06e946bb6b655725eafa393f4a9745d460374c9"
+  [small]="d7f544eead698dbd1f15126ef60b45a1e1933222"
 )
 declare -A SHA256=(
-  [default]="PIN_SHA_DEFAULT"
-  [small]="PIN_SHA_SMALL"
+  [default]="3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+  [small]="b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
 )
 choice="${1:-auto}"
 if [[ "$choice" == auto ]]; then
