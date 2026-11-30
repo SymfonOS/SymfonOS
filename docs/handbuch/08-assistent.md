@@ -7,7 +7,7 @@ Das Modell ist nicht im ISO enthalten (rund 2,5 GB). Einmalig laden und den Dien
 ```
 sudo symfonos-assist-model
 ```
-Das Skript wählt nach Arbeitsspeicher das Standardmodell oder das kleine Modell, lädt es nach `/var/lib/symfonos-assist/models/` und startet den Dienst `symfonos-assist-llm` (bzw. `ollama`). Ohne Modell funktionieren Handbuchsuche und Systemprüfung trotzdem.
+Das Skript wählt nach Arbeitsspeicher das Standardmodell oder das kleine Modell, lädt einen festen Stand und prüft ihn per sha256 (eine veränderte Datei wird verworfen), legt es ab nach `/var/lib/symfonos-assist/models/` und startet den Dienst `symfonos-assist-llm` (bzw. `ollama`). Ohne Modell funktionieren Handbuchsuche und Systemprüfung trotzdem.
 
 - Fragen stellen: einfach tippen, z. B. „Wie mache ich ein Update rückgängig?“
 - **System prüfen** bzw. `/diagnose`: liest Fehler aus dem Journal, fehlgeschlagene Dienste und `syp doctor` und schlägt Lösungen vor
