@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.8)
+policy_module(symfonos, 1.9)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -153,3 +153,17 @@ allow systemd_pcrphase_t etc_t:lnk_file { getattr read };
 # harmlos, nur Rauschen: auditctl braucht das Protokoll nicht, login sucht im Schlüsselbund von init
 dontaudit auditctl_t auditd_log_t:file read;
 dontaudit local_login_t init_t:key search;
+
+# Anmeldebildschirm: Qt Quick rendert ohne GPU mit llvmpipe, das ausführbaren Stack braucht. Ohne die Regel stürzt
+# der SDDM-Greeter gelegentlich im QSGRenderThread ab (Segfault im Desktop-Installationstest, 28.11.2026)
+gen_require(`
+	type xdm_t, usr_t, systemd_locale_t, systemd_logind_t, dosfs_t;
+	class process execstack;
+	class file map;
+	class filesystem getattr;
+')
+allow xdm_t self:process execstack;
+# systemd-localed bildet die xkb-Regeln ab (/usr/share/xkeyboard-config-2/rules/evdev)
+allow systemd_locale_t usr_t:file map;
+# systemd-logind fragt das Dateisystem der EFI-Partition ab
+allow systemd_logind_t dosfs_t:filesystem getattr;
