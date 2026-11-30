@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   checksums:
@@ -49,18 +50,27 @@ jobs:
           rc=0; tools/source-sigs.py check --changed "$ref" || rc=$?
           [ "$rc" -eq 2 ] && rc=0
           exit "$rc"
-      - name: Änderungen committen
+      - name: Änderungen als Pull Request vorschlagen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # main ist per Ruleset geschützt (nur über Pull Requests, signierte Commits): die Prüfsummen landen auf
+          # dem Branch »rezepte-sha256« und als Pull Request; beim Squash-Merge signiert GitHub den Commit.
           if git diff --quiet; then echo "Keine neuen Prüfsummen"; exit 0; fi
           git config user.name "symfonOS CI"
           git config user.email "ci@users.noreply.github.com"
-          git commit -am "Rezepte: sha256 der Quellen eingetragen [skip ci]"
-          # main kann sich während des Laufs bewegt haben: neu aufsetzen statt Prüfsummen zu verlieren
-          for i in 1 2 3 4; do
-            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
-            sleep $((i * 5))
-          done
-          exit 1
+          git checkout -q -B rezepte-sha256
+          git commit -qam "Rezepte: sha256 der Quellen eingetragen"
+          git push -qf origin rezepte-sha256
+          offen=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?head=${GITHUB_REPOSITORY_OWNER}:rezepte-sha256&state=open" -q length)
+          if [ "$offen" = 0 ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="Rezepte: sha256 der Quellen eingetragen" \
+              -f head=rezepte-sha256 -f base=main -q .html_url \
+              -f body="Vom Workflow »Rezepte« (Lauf ${GITHUB_RUN_ID}): Prüfsummen neu geladener Quellen. Mit dem Token von Actions angelegte Pull Requests starten keine CI – zum Prüfen den Workflow »CI« für den Branch rezepte-sha256 von Hand starten oder einen Commit nachschieben." \
+              || echo "::warning title=Rezepte::Pull Request nicht angelegt – »Allow GitHub Actions to create and approve pull requests« (Settings → Actions) erlauben"
+          else
+            echo "Pull Request für rezepte-sha256 ist schon offen – aktualisiert"
+          fi
       - name: Abhängigkeitsgraph prüfen
         run: |
           # ohne pipefail zählte nur der Status von tail: ein kaputter Abhängigkeitsgraph fiel nie auf
