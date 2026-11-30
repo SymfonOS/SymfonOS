@@ -37,7 +37,7 @@ tools/desktop-recipes.py            # Rezepte schreiben bzw. aktualisieren (Prü
 tools/desktop-recipes.py --check    # weichen Rezepte vom Generator ab? (Test in der CI)
 ```
 
-- **Neue Quellen** bekommen `sha256 = "TODO"`. Die CI trägt die Summe ein (Workflow »Rezepte«), sobald die Änderung auf `main` liegt.
+- **Neue Quellen** bekommen `sha256 = "TODO"`. Die CI trägt die Summe ein (Workflow »Rezepte«), sobald die Änderung auf `main` liegt – als Pull Request vom Branch `rezepte-sha256` (main nimmt nur Pull Requests an).
 - **Von Hand gepflegte Rezepte** haben keine `GENERATED`-Kopfzeile. Der Generator überschreibt sie nie.
 - **Quellen aus diesem Repository** (`path = "@/…"`, z. B. Installer, syp, Desktop-Voreinstellungen): Nach einer Änderung braucht das Paket eine neue Version, sonst bleibt das alte im Pool. `tools/local-sources.py` hält Version und Inhalt in `distro/recipes/local-sources.lock` fest; ein Test meldet geänderte Quellen bei gleicher Version.
 
