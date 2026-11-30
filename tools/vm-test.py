@@ -315,6 +315,8 @@ CHECKS = [
     ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,
      None, "desktop"),
     ("Grafischer Start", "systemctl get-default", 30, r"graphical\.target", "desktop"),
+    ("Netzwerk im Panel (NetworkManager)", "nmcli -t -f STATE general", 60, r"^connected", "desktop"),
+    ("Rechteverwaltung (polkit)", "sudo busctl status org.freedesktop.PolicyKit1 >/dev/null && echo polkit-ok", 60, r"^polkit-ok$", "desktop"),
     ("Assistent ohne Modell", "printf 'wie komme ich ins internet\\n/exit\\n' | symfonos-assist 2>&1 | head -40", 120,
      r"Netzwerk-Symbol", "desktop"),
 ]
