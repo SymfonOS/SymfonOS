@@ -737,6 +737,10 @@ sig = ".sig"
 keys = ["4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E"]
 sig = ".sig"
 
+[libinput]
+keys = ["3C2C43D9447D5938EF4551EBE23B7E70B467F0BF"]
+sig = "git-tag"
+
 [libisoburn]
 keys = ["44BC9FD0D688EB007C4DD029E9CBDFC0ABC0A854"]
 sig = ".sig"
@@ -760,6 +764,10 @@ sig = ".sig"
 [libksysguard]
 keys = ["D07BD8662C56CB291B316EB2F5675605C74E02CF"]
 sig = ".sig"
+
+[libmbim]
+keys = ["3A948E16E8860C68CD68441D734614319E26A433"]
+sig = "git-tag"
 
 [libmnl]
 keys = ["37D964ACC04981C75500FB9BD55D978A8A1420E4"]
@@ -796,6 +804,14 @@ sig = "git-tag"
 [libplasma]
 keys = ["D07BD8662C56CB291B316EB2F5675605C74E02CF"]
 sig = ".sig"
+
+[libqmi]
+keys = ["3A948E16E8860C68CD68441D734614319E26A433"]
+sig = "git-tag"
+
+[libqrtr-glib]
+keys = ["D88D6B90198F924A78705D8C3CAD53398973FFFA"]
+sig = "git-tag"
 
 [libsamplerate]
 keys = ["31D95CAB6D80D262244A1750A47620E801E47E95"]
@@ -1060,6 +1076,10 @@ sig = ".sig"
 [mkfontscale]
 keys = ["4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E"]
 sig = ".sig"
+
+[modemmanager]
+keys = ["3A948E16E8860C68CD68441D734614319E26A433"]
+sig = "git-tag"
 
 [modemmanager-qt]
 keys = ["90A968ACA84537CC27B99EAF2C8DF587A6D4AAC1"]
