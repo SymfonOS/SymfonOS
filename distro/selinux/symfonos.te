@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.14)
+policy_module(symfonos, 1.15)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -174,14 +174,15 @@ allow systemd_logind_t dosfs_t:filesystem getattr;
 gen_require(`
 	type systemd_networkd_t, systemd_pcrphase_t, systemd_logind_t, cgroup_t, usr_t, fixed_disk_device_t;
 	class file { getattr open read write };
-	class blk_file read;
+	class blk_file { getattr open read ioctl };
 ')
 # systemd-networkd meldet sich für Speicherdruck-Ereignisse an (schreibt in memory.pressure)
 allow systemd_networkd_t cgroup_t:file write;
 # systemd-tpm2-setup/-pcrextend lesen die OpenSSL-Konfiguration der Krypto-Richtlinie (/usr/share/crypto-policies)
 allow systemd_pcrphase_t usr_t:file { getattr open read };
-# logind öffnet die EFI-Partition nicht wirklich; kein Rohzugriff auf Datenträger, nur das Rauschen abstellen
-dontaudit systemd_logind_t fixed_disk_device_t:blk_file read;
+# logind prüft die EFI-/XBOOTLDR-Partition per blkid (systemd find-esp), um Boot-Einträge anzubieten
+# (»Neustart in …«); ohne Lesezugriff: »Failed to open file system "/dev/vda2": Permission denied«. Nur lesen.
+allow systemd_logind_t fixed_disk_device_t:blk_file { getattr open read ioctl };
 
 # systemd-timedated läuft als ntpd_t und fragt den Zustand von systemd-timesyncd.service ab (Eigenschaften
 # NTP/CanNTP; »timedatectl« scheiterte sonst mit »Access denied«); »timedatectl set-ntp« startet/stoppt ihn.
