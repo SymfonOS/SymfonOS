@@ -53,7 +53,7 @@ jobs:
                   -H "Authorization: Bearer ${{ github.token }}" |
                 python3 -c 'import json,sys; print(next(a["name"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".iso")))')
           base="https://github.com/${{ github.repository }}/releases/download/$tag"
-          for f in "$iso" "$iso.sha256"; do curl -fsSL --retry 5 -o "$f" "$base/$f"; done
+          for f in "$iso" "$iso.sha256"; do curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$f" "$base/$f"; done
           sha256sum -c "$iso.sha256"
           echo "ISO=$PWD/$iso" >> "$GITHUB_ENV"
           echo "::notice title=ISO::$iso"
