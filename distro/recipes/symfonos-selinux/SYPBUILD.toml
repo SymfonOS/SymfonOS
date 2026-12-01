@@ -14,6 +14,18 @@ path = "@/distro/selinux"
 build = '''
 cd "$SRCDIR/selinux"
 make -f /usr/share/selinux/refpolicy/include/Makefile NAME=refpolicy symfonos.pp
+# Probe-Installation in eine Kopie des Policy-Stores: neverallow-Verstöße und fehlende Typen fallen hier auf,
+# nicht erst beim Installieren auf dem Zielsystem (1.0-12 ließ sich so nicht installieren)
+if [ -d /var/lib/selinux/refpolicy ] && [ -d /etc/selinux/refpolicy ]; then
+  t=$(mktemp -d)
+  mkdir -p "$t/var/lib/selinux" "$t/etc/selinux"
+  cp -a /var/lib/selinux/refpolicy "$t/var/lib/selinux/"
+  cp -a /etc/selinux/refpolicy "$t/etc/selinux/"
+  semodule -p "$t" -s refpolicy -n -i symfonos.pp
+  rm -rf "$t"
+else
+  echo "Warnung: kein Policy-Store im Bau-chroot – Probe-Installation übersprungen" >&2
+fi
 '''
 package = '''
 cd "$SRCDIR/selinux"
