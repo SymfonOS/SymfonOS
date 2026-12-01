@@ -315,6 +315,8 @@ CHECKS = [
     ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,
      None, "desktop"),
     ("Grafischer Start", "systemctl get-default", 30, r"graphical\.target", "desktop"),
+    ("Keine fehlgeschlagenen Dienste", "systemctl --failed --no-legend --plain; systemctl --failed --no-legend | wc -l",
+     60, r"^0$", None),
     ("Netzwerk im Panel (NetworkManager)", "nmcli -t -f STATE general", 60, r"^connected", "desktop"),
     ("Rechteverwaltung (polkit)", "sudo busctl status org.freedesktop.PolicyKit1 >/dev/null && echo polkit-ok", 60, r"^polkit-ok$", "desktop"),
     ("Assistent ohne Modell", "printf 'wie komme ich ins internet\\n/exit\\n' | symfonos-assist 2>&1 | head -40", 120,
@@ -327,9 +329,14 @@ INFO = [
     ("SELinux (1 = enforcing)", "cat /sys/fs/selinux/enforce"),
     ("AVC-Meldungen seit Start", "sudo ausearch -m avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
                                  "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort | uniq -c | sort -rn | head -n 15"),
+    ("D-Bus-Verweigerungen (USER_AVC)", "sudo ausearch -m user_avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
+                                        "sed -E 's/ pid=[0-9]+//' | sort | uniq -c | sort -rn | head -n 10"),
     ("Fehler im Journal", "journalctl -b -p 3 --no-pager -o cat | tail -n 15"),
-    ("Zeit synchronisiert (NTP)", "timedatectl show -p NTPSynchronized -p Timezone --value | paste -sd' '"),
-    ("Fehlgeschlagene Dienste", "systemctl --failed --no-legend --plain | head -n 10"),
+    ("Zeit synchronisiert (NTP)", "timedatectl show -p NTPSynchronized -p Timezone --value 2>&1 | paste -sd' '; "
+                                  "timedatectl status 2>&1 | head -n 8; "
+                                  "sudo timedatectl show -p NTPSynchronized --value 2>&1; "
+                                  "busctl get-property org.freedesktop.timedate1 /org/freedesktop/timedate1 "
+                                  "org.freedesktop.timedate1 NTPSynchronized 2>&1"),
     ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
 ]
 
