@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.13)
+policy_module(symfonos, 1.14)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -16,7 +16,8 @@ gen_require(`
 	type systemd_sessions_runtime_t, systemd_logind_runtime_t, systemd_machined_runtime_t;
 	type devicekit_disk_t, mount_runtime_t, systemd_locale_t, ipsec_t, ipsec_key_file_t;
 	type systemd_unit_t, semanage_t, semanage_store_t, file_context_t, policy_config_t, selinux_config_t;
-	type default_context_t, uuidd_var_lib_t, var_lib_t;
+	type default_context_t, uuidd_var_lib_t, var_lib_t, init_t;
+	class system status;
 	class dir { getattr search open read watch add_name write setattr relabelfrom relabelto };
 	class file { getattr open read write map execmod relabelfrom relabelto };
 	class lnk_file { getattr read };
@@ -200,3 +201,7 @@ domain_obj_id_change_exemption(semanage_t)
 # systemd-tmpfiles legt /var/lib/libuuid an (tmpfiles.d von util-linux) und prüft Besitzer und Rechte;
 # getattr ist in der Reference Policy per dontaudit versteckt (»Failed to fstat(/var/lib/libuuid)« im Journal).
 allow systemd_tmpfiles_t uuidd_var_lib_t:dir { create getattr setattr open read search relabelfrom relabelto };
+
+# polkitd fragt PID 1 nach der Unit eines Prozesses (GetUnitByPIDFD, Sitzungserkennung für Berechtigungen);
+# systemd prüft dafür »system status« (USER_AVC im Desktop-Test).
+allow policykit_t init_t:system status;

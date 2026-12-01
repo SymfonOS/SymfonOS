@@ -332,7 +332,7 @@ INFO = [
                                  "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort | uniq -c | sort -rn | head -n 15"),
     ("D-Bus-Verweigerungen (USER_AVC)", "sudo ausearch -m user_avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
                                         "sed -E 's/ pid=[0-9]+//' | sort | uniq -c | sort -rn | head -n 10"),
-    ("Fehler im Journal", "journalctl -b -p 3 --no-pager -o cat | tail -n 15"),
+    ("Fehler im Journal", "journalctl -b -p 3 --no-pager -o short | cut -d' ' -f5- | tail -n 15"),
     ("Zeit synchronisiert (NTP)", "timedatectl show -p NTPSynchronized -p Timezone --value 2>&1 | paste -sd' '; "
                                   "timedatectl status 2>&1 | head -n 8; "
                                   "sudo timedatectl show -p NTPSynchronized --value 2>&1; "
