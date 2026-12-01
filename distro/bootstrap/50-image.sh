@@ -73,6 +73,10 @@ if ! grep -qxF "$(grep '^id: ' "$SYP_PUB")" "$IMG"/etc/syp/keys/*.pub; then
 fi
 # Für das installierte System zeigt die Konfiguration wieder auf die Online-Repos
 cp "$REPO_ROOT/system/etc/syp/syp.toml" "$IMG/etc/syp/syp.toml"
+# Der mitgebrachte Index stammt aus diesem Bau und kann neuer sein als das veröffentlichte Repo (das ISO erscheint
+# vor dem Repo; scheitern die Desktop-Tests, bleibt das Repo auf dem alten Stand): als Erst-Index markieren,
+# sonst hielte »syp sync« auf dem installierten System das Online-Repo für einen Rollback-Angriff.
+for idx in "$IMG"/var/lib/syp/sync/*.index.json.zst; do [ -e "$idx" ] && touch "$idx.seed"; done
 # Fehlende Laufzeitabhängigkeiten (Bibliothek nicht installiert) zeigen sich sonst erst beim Programmstart
 if ! libs=$(python3 -I "$REPO_ROOT/tools/check-libs.py" "$IMG"); then
   log "Warnung: Bibliotheken fehlen im Live-System"

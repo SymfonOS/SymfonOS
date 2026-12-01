@@ -266,7 +266,12 @@ static int check_index(const config *c, const repoconf *r, const char *fresh, co
     } else {
         jval *old = load_index_file(current);
         long long oldgen = old ? jgeti(old, "generated", 0) : 0;
-        if (old && gen < oldgen) {
+        /* Index, den das Installationsmedium aus dem eigenen Bau mitbringt (Marke NAME.index.seed): er kann
+         * neuer sein als das veröffentlichte Repo und zählt nicht als bereits bekannter Online-Stand. */
+        char *seed = xasprintf("%s.seed", current);
+        int seeded = access(seed, F_OK) == 0;
+        free(seed);
+        if (old && gen < oldgen && !seeded) {
             set_error("Repo %s: Index ist älter als der bereits bekannte Stand (Rollback-Angriff?)", r->name);
             rc = -1;
         }
@@ -302,6 +307,9 @@ int repo_sync(const config *c, const keyring *kr, int quiet) {
                     if (k && !quiet) printf(":: %s: Index signiert von %s (%s)\n", r->name, k->id, k->comment);
                     rename(tmp, dest);
                     rename(tmpsig, ds);
+                    char *seed = xasprintf("%s.seed", dest);
+                    unlink(seed);       /* ab jetzt gilt der Online-Stand */
+                    free(seed);
                 }
                 free(dest);
                 free(ds);
