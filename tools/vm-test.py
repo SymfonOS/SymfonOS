@@ -319,6 +319,8 @@ CHECKS = [
     ("Rechteverwaltung (polkit)", "sudo busctl status org.freedesktop.PolicyKit1 >/dev/null && echo polkit-ok", 60, r"^polkit-ok$", "desktop"),
     ("Assistent ohne Modell", "printf 'wie komme ich ins internet\\n/exit\\n' | symfonos-assist 2>&1 | head -40", 120,
      r"Netzwerk-Symbol", "desktop"),
+    ("Handbuch: Updates testen", "printf 'wie kann ich updates testen und abstimmen\\n/exit\\n' | symfonos-assist 2>&1 | head -40",
+     120, r"▸ (Updates testen|Abstimmen)", "desktop"),
 ]
 # nur berichten, nicht scheitern lassen
 INFO = [
