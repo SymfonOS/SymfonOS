@@ -341,7 +341,8 @@ INFO = [
     ("Diagnose timedated (dontaudit kurz aus)",
      "sudo busctl call org.freedesktop.timedate1 /org/freedesktop/timedate1 org.freedesktop.DBus.Properties GetAll "
      "s org.freedesktop.timedate1 2>&1 | head -c 300; echo; ls -lZ /dev/rtc* 2>&1 | head -3; "
-     "sudo semodule -DB && timedatectl status >/dev/null 2>&1; sudo systemctl restart uuidd.socket 2>/dev/null; "
+     "sudo semodule -DB && echo semodule-DB-ok; timedatectl status >/dev/null 2>&1; sudo systemctl restart uuidd.socket 2>/dev/null; "
+     "sudo systemd-tmpfiles --create 2>&1 | tail -n 3; "
      "sleep 2; sudo ausearch -m avc,user_avc -ts recent 2>/dev/null | grep -o 'avc:  denied.*' | sed -E "
      "'s/.*denied  (\\{[^}]*\\}) for .*comm=\"([^\"]*)\".*scontext=[^:]*:[^:]*:([^:]*):.*tcontext=[^:]*:[^:]*:([^:]*):.*tclass=([a-z_]*).*/"
      "\\1 \\2 \\3 -> \\4:\\5/' | sort | uniq -c | sort -rn | head -n 20; sudo semodule -B && echo semodule-B-ok; "
