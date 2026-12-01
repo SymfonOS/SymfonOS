@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.11)
+policy_module(symfonos, 1.12)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -15,7 +15,8 @@ gen_require(`
 	type ntpd_t, udev_t, iso9660_t, systemd_networkd_var_lib_t, NetworkManager_t;
 	type systemd_sessions_runtime_t, systemd_logind_runtime_t, systemd_machined_runtime_t;
 	type devicekit_disk_t, mount_runtime_t, systemd_locale_t, ipsec_t, ipsec_key_file_t;
-	type systemd_unit_t, semanage_t, semanage_store_t;
+	type systemd_unit_t, semanage_t, semanage_store_t, file_context_t, policy_config_t, selinux_config_t;
+	type default_context_t;
 	class dir { getattr search open read watch add_name write setattr relabelfrom relabelto };
 	class file { getattr open read write map execmod relabelfrom relabelto };
 	class lnk_file { getattr read };
@@ -187,5 +188,7 @@ allow ntpd_t systemd_unit_t:service { status start stop enable disable reload };
 
 # semodule baut den Policy-Store im laufenden System neu (Paket-Updates von symfonos-selinux, semodule -B):
 # dabei werden Verzeichnisse des Stores umbenannt und neu beschriftet.
-allow semanage_t semanage_store_t:dir { relabelfrom relabelto };
-allow semanage_t semanage_store_t:file { relabelfrom relabelto };
+# Neu geschriebene Dateien tragen zunächst den SELinux-Benutzer des Aufrufers (unconfined_u); libsemanage setzt
+# danach system_u – das ist ein relabel innerhalb desselben Typs.
+allow semanage_t { semanage_store_t file_context_t policy_config_t selinux_config_t default_context_t }:dir { relabelfrom relabelto };
+allow semanage_t { semanage_store_t file_context_t policy_config_t selinux_config_t default_context_t }:file { relabelfrom relabelto };
