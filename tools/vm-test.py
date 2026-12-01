@@ -337,6 +337,13 @@ INFO = [
                                   "sudo timedatectl show -p NTPSynchronized --value 2>&1; "
                                   "busctl get-property org.freedesktop.timedate1 /org/freedesktop/timedate1 "
                                   "org.freedesktop.timedate1 NTPSynchronized 2>&1"),
+    ("Diagnose timedated (dontaudit kurz aus)",
+     "sudo busctl call org.freedesktop.timedate1 /org/freedesktop/timedate1 org.freedesktop.DBus.Properties GetAll "
+     "s org.freedesktop.timedate1 2>&1 | head -c 300; echo; ls -lZ /dev/rtc* 2>&1 | head -3; "
+     "sudo semodule -DB && timedatectl status >/dev/null 2>&1; sudo systemctl restart uuidd.socket 2>/dev/null; "
+     "sleep 2; sudo ausearch -m avc,user_avc -ts recent 2>/dev/null | grep -o 'avc:  denied.*' | "
+     "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort -u | head -n 15; sudo semodule -B; "
+     "sudo journalctl -b -u systemd-timedated --no-pager -o cat | tail -n 5", 400),
     ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
 ]
 
@@ -356,8 +363,8 @@ def functional_checks(vm, variant: str) -> list[str]:
         log(f"Prüfung {'✓' if ok else '✗'} {name}" + ("" if ok else f" (Exit {rc}):\n{text[-1500:]}"))
         if not ok:
             failed.append(name)
-    for name, cmd in INFO:
-        _, out = vm.run(cmd, 60, SUDO)
+    for name, cmd, *opt in INFO:
+        _, out = vm.run(cmd, opt[0] if opt else 60, SUDO)
         text = re.sub(r"__RC=\d+__", "", out).replace("VMT> ", "")
         log(f"Info {name}:\n{text.strip()[-1500:]}")
     return failed
