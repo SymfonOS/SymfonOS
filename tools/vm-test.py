@@ -315,6 +315,7 @@ CHECKS = [
     ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,
      None, "desktop"),
     ("Grafischer Start", "systemctl get-default", 30, r"graphical\.target", "desktop"),
+    ("Zeitdienst (timedatectl)", "timedatectl show -p Timezone -p NTP --value", 60, None, None),
     ("Keine fehlgeschlagenen Dienste", "systemctl --failed --no-legend --plain; systemctl --failed --no-legend | wc -l",
      60, r"^0$", None),
     ("Netzwerk im Panel (NetworkManager)", "nmcli -t -f STATE general", 60, r"^connected", "desktop"),

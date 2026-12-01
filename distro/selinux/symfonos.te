@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.10)
+policy_module(symfonos, 1.11)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -15,6 +15,7 @@ gen_require(`
 	type ntpd_t, udev_t, iso9660_t, systemd_networkd_var_lib_t, NetworkManager_t;
 	type systemd_sessions_runtime_t, systemd_logind_runtime_t, systemd_machined_runtime_t;
 	type devicekit_disk_t, mount_runtime_t, systemd_locale_t, ipsec_t, ipsec_key_file_t;
+	type systemd_unit_t, semanage_t, semanage_store_t;
 	class dir { getattr search open read watch add_name write setattr relabelfrom relabelto };
 	class file { getattr open read write map execmod relabelfrom relabelto };
 	class lnk_file { getattr read };
@@ -24,7 +25,7 @@ gen_require(`
 	class capability2 perfmon;
 	class unix_dgram_socket { create connect getopt setopt write sendto };
 	class sock_file write;
-	class service status;
+	class service { status start stop enable disable reload };
 	class dbus { acquire_svc send_msg };
 ')
 
@@ -179,3 +180,12 @@ allow systemd_networkd_t cgroup_t:file write;
 allow systemd_pcrphase_t usr_t:file { getattr open read };
 # logind öffnet die EFI-Partition nicht wirklich; kein Rohzugriff auf Datenträger, nur das Rauschen abstellen
 dontaudit systemd_logind_t fixed_disk_device_t:blk_file read;
+
+# systemd-timedated läuft als ntpd_t und fragt den Zustand von systemd-timesyncd.service ab (Eigenschaften
+# NTP/CanNTP; »timedatectl« scheiterte sonst mit »Access denied«); »timedatectl set-ntp« startet/stoppt ihn.
+allow ntpd_t systemd_unit_t:service { status start stop enable disable reload };
+
+# semodule baut den Policy-Store im laufenden System neu (Paket-Updates von symfonos-selinux, semodule -B):
+# dabei werden Verzeichnisse des Stores umbenannt und neu beschriftet.
+allow semanage_t semanage_store_t:dir { relabelfrom relabelto };
+allow semanage_t semanage_store_t:file { relabelfrom relabelto };
