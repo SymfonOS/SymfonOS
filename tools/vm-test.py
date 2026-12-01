@@ -342,8 +342,9 @@ INFO = [
      "sudo busctl call org.freedesktop.timedate1 /org/freedesktop/timedate1 org.freedesktop.DBus.Properties GetAll "
      "s org.freedesktop.timedate1 2>&1 | head -c 300; echo; ls -lZ /dev/rtc* 2>&1 | head -3; "
      "sudo semodule -DB && timedatectl status >/dev/null 2>&1; sudo systemctl restart uuidd.socket 2>/dev/null; "
-     "sleep 2; sudo ausearch -m avc,user_avc -ts recent 2>/dev/null | grep -o 'avc:  denied.*' | "
-     "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort -u | head -n 15; sudo semodule -B; "
+     "sleep 2; sudo ausearch -m avc,user_avc -ts recent 2>/dev/null | grep -o 'avc:  denied.*' | sed -E "
+     "'s/.*denied  (\\{[^}]*\\}) for .*comm=\"([^\"]*)\".*scontext=[^:]*:[^:]*:([^:]*):.*tcontext=[^:]*:[^:]*:([^:]*):.*tclass=([a-z_]*).*/"
+     "\\1 \\2 \\3 -> \\4:\\5/' | sort | uniq -c | sort -rn | head -n 20; sudo semodule -B && echo semodule-B-ok; "
      "sudo journalctl -b -u systemd-timedated --no-pager -o cat | tail -n 5", 400),
     ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
 ]
