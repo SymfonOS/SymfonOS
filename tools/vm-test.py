@@ -328,6 +328,9 @@ INFO = [
     ("AVC-Meldungen seit Start", "sudo ausearch -m avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
                                  "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort | uniq -c | sort -rn | head -n 15"),
     ("Fehler im Journal", "journalctl -b -p 3 --no-pager -o cat | tail -n 15"),
+    ("Zeit synchronisiert (NTP)", "timedatectl show -p NTPSynchronized -p Timezone --value | paste -sd' '"),
+    ("Fehlgeschlagene Dienste", "systemctl --failed --no-legend --plain | head -n 10"),
+    ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
 ]
 
 
