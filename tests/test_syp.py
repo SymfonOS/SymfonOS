@@ -473,6 +473,19 @@ def test_index_freeze_rollback_and_mixup_protection(tmp_path):
         shutil.copy(old / f, repo / f)
     r = syp("-r", root, "sync", check=False)
     assert r.returncode == 1 and "Rollback-Angriff" in r.stderr
+    # Erst-Index vom Installationsmedium (Marke .seed): einmal darf das Online-Repo älter sein, danach nicht mehr
+    sync = root / "var/lib/syp/sync"
+    seed = next(sync.glob("*.index.json.zst")).with_name(next(sync.glob("*.index.json.zst")).name + ".seed")
+    seed.touch()
+    syp("-r", root, "sync")
+    assert not seed.exists()
+    time.sleep(1.1)
+    publish(repo, key, make_pkg(tmp_path, "a", "3-1", key=key))
+    syp("-r", root, "sync")
+    for f in ("index.json.zst", "index.json.zst.sig"):
+        shutil.copy(old / f, repo / f)
+    r = syp("-r", root, "sync", check=False)
+    assert r.returncode == 1 and "Rollback-Angriff" in r.stderr
     # abgelaufener Index -> Freeze-Angriff
     env = dict(os.environ, SYP_INDEX_VALID_DAYS="-1")
     time.sleep(1.1)
