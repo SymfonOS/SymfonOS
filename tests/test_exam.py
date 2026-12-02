@@ -59,3 +59,9 @@ def test_session_uses_cog_and_sdl():
     text = EXAM.read_text()
     assert "cog --platform=wayland --content-filter=" in text
     assert "-display sdl -full-screen" in text and "display gtk" not in text
+
+
+def test_vm_uefi_with_swtpm():
+    text = EXAM.read_text()
+    assert "swtpm socket --tpm2" in text and "-device tpm-tis,tpmdev=tpm0" in text
+    assert "edk2-x86_64-secure-code.fd" in text and "--bios" in text

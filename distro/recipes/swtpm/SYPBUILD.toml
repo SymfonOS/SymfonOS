@@ -1,0 +1,26 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "swtpm"
+version = "0.10.1-1"
+summary = "TPM-Emulator für virtuelle Maschinen (QEMU)"
+license = "BSD-3-Clause"
+url = "https://github.com/stefanberger/swtpm/archive/v0.10.1/"
+depends = ["libtpms", "json-glib", "glib2", "openssl", "gnutls", "libtasn1", "libseccomp"]
+makedepends = ["autoconf", "automake", "libtool", "python"]
+
+[[source]]
+url = "https://github.com/stefanberger/swtpm/archive/v0.10.1/swtpm-0.10.1.tar.gz"
+sha256 = "f8da11cadfed27e26d26c5f58a7b8f2d14d684e691927348906b5891f525c684"
+
+[build]
+build = '''
+cd "$S"
+autoreconf -fi
+./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static --disable-tests --with-openssl --with-gnutls --with-seccomp --without-selinux --without-cuse
+make
+'''
+package = '''
+cd "$S"
+make DESTDIR="$DESTDIR" install
+'''

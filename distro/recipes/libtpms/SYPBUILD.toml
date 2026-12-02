@@ -1,0 +1,26 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "libtpms"
+version = "0.10.1-1"
+summary = "TPM-Bibliothek (TPM 1.2 und 2.0)"
+license = "BSD-3-Clause"
+url = "https://github.com/stefanberger/libtpms/archive/v0.10.1/"
+depends = ["openssl"]
+makedepends = ["autoconf", "automake", "libtool"]
+
+[[source]]
+url = "https://github.com/stefanberger/libtpms/archive/v0.10.1/libtpms-0.10.1.tar.gz"
+sha256 = "ebc24f3191d90f6cf0b4d4200cd876db4bd224b3c565708bbea0a82ee275e0fb"
+
+[build]
+build = '''
+cd "$S"
+autoreconf -fi
+./configure --prefix=/usr --disable-static --with-openssl --with-tpm2
+make
+'''
+package = '''
+cd "$S"
+make DESTDIR="$DESTDIR" install
+'''

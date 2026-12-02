@@ -2,7 +2,7 @@
 # symfonos-exam – abgeschotteter Prüfungsmodus für symfonOS
 #
 #   symfonos-exam start --url URL [--allow DOMAIN]... [--seb DATEI.seb] [--minutes N] [--yes]
-#   symfonos-exam vm --image WINDOWS.qcow2 [--allow DOMAIN]...
+#   symfonos-exam vm --image WINDOWS.qcow2 [--allow DOMAIN]... [--bios]   (UEFI + TPM 2.0 über swtpm, sonst BIOS)
 #   symfonos-exam stop | status | refresh
 #   symfonos-exam boot        (Dienst symfonos-exam-boot: nach einem Neustart Sperren wieder setzen)
 #   symfonos-exam render --url URL --allow DOMAIN...     (Trockenlauf: zeigt Firewall + Policies)
@@ -21,6 +21,10 @@ STOP_UNITS=(bluetooth.service sshd.service ollama.service avahi-daemon.service c
             kdeconnectd.service teamviewerd.service anydesk.service rustdesk.service)
 SEB_APPIMAGE=${SEB_LINUX_APPIMAGE:-/opt/seb-linux/SafeExamBrowser.AppImage}
 COG_FILTER=$STATE/content-filter.json
+# Windows-VM: UEFI-Variablen und TPM-Zustand je Abbild bleiben über Prüfungen hinweg erhalten
+VMSTATE=/var/lib/symfonos-exam-vm
+OVMF_CODE=/usr/share/qemu/edk2-x86_64-secure-code.fd
+OVMF_VARS=/usr/share/qemu/edk2-i386-vars.fd
 
 # Kiosk-Browser: Firefox (Enterprise-Policies), sonst cog (WPE WebKit, Teil des Desktops) mit Inhaltsfilter
 browser_kind() {
@@ -33,7 +37,7 @@ log() { echo ":: $*"; logger -t symfonos-exam -- "$*" 2>/dev/null || true; }
 die() { echo "Fehler: $*" >&2; exit 1; }
 need_root() { [[ $EUID -eq 0 ]] || die "Bitte mit sudo bzw. pkexec ausführen"; }
 
-URL="" SEB="" IMAGE="" MINUTES=0 YES=0 MODE=browser
+URL="" SEB="" IMAGE="" MINUTES=0 YES=0 MODE=browser FIRMWARE=uefi
 ALLOW=()
 parse() {
   while (($#)); do
@@ -42,6 +46,7 @@ parse() {
       --allow) ALLOW+=("$2"); shift 2 ;;
       --seb) SEB=$(realpath "$2"); MODE=seb; shift 2 ;;
       --image) IMAGE=$(realpath "$2"); MODE=vm; shift 2 ;;
+      --bios) FIRMWARE=bios; shift ;;
       --minutes) MINUTES=$2; shift 2 ;;
       --yes|-y) YES=1; shift ;;
       *) die "Unbekannte Option: $1" ;;
@@ -150,6 +155,30 @@ render_policy() {
 EOF
 }
 
+# Befehl für die Windows-VM: UEFI mit Secure Boot und TPM 2.0 (swtpm) wie für Windows 11; --bios für alte Abbilder
+vm_command() {
+  local d="$VMSTATE/$(basename "$IMAGE")" fw="" tpm=""
+  if [[ $FIRMWARE == uefi ]]; then
+    fw="-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on"
+    fw+=" -drive if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE -drive if=pflash,format=raw,unit=1,file=$d/vars.fd"
+    tpm="swtpm socket --tpm2 --tpmstate dir=$d/tpm --ctrl type=unixio,path=$d/tpm.sock --daemon --terminate &&"
+    tpm+=" sleep 1 &&"
+    fw+=" -chardev socket,id=chrtpm,path=$d/tpm.sock -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0"
+  else
+    fw="-machine q35"
+  fi
+  echo "$tpm SDL_VIDEODRIVER=wayland qemu-system-x86_64 -enable-kvm $fw -cpu host -smp 2 -m 4G" \
+       "-drive file=$IMAGE,if=virtio -nic user,model=virtio-net-pci -display sdl -full-screen -usb -device usb-tablet"
+}
+
+prepare_vm() {  # Ablage für UEFI-Variablen und TPM-Zustand (gehört exam)
+  local d="$VMSTATE/$(basename "$IMAGE")"
+  install -d -m 755 "$VMSTATE"
+  install -d -o exam -g exam -m 700 "$d" "$d/tpm"
+  [[ -e $d/vars.fd || $FIRMWARE != uefi ]] || install -o exam -g exam -m 600 "$OVMF_VARS" "$d/vars.fd"
+  chown exam:exam "$IMAGE" 2>/dev/null || true
+}
+
 write_session() {
   local BROWSER
   BROWSER=$(browser_kind)
@@ -162,9 +191,7 @@ BROWSER=$BROWSER
 while [ -e $STATE/active ]; do
   case "$MODE" in
     seb) "$SEB_APPIMAGE" "$SEB" ;;
-    vm)  SDL_VIDEODRIVER=wayland qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 2 -m 4G \\
-           -drive file="$IMAGE",if=virtio -nic user,model=virtio-net-pci \\
-           -display sdl -full-screen -usb -device usb-tablet ;;
+    vm)  $(vm_command) ;;
     *)   if [ "$BROWSER" = firefox ]; then
            firefox --kiosk --no-remote --profile "$EXAM_HOME/ff" "$URL"
          else
@@ -248,7 +275,9 @@ cmd_start() {
              [[ $(browser_kind) != none ]] || die "Kein Kiosk-Browser gefunden (cog oder firefox)" ;;
     seb) [[ -x $SEB_APPIMAGE ]] || die "seb-linux nicht gefunden ($SEB_APPIMAGE). Siehe Handbuch: Prüfungsmodus." ;;
     vm) command -v qemu-system-x86_64 >/dev/null || die "QEMU fehlt: sudo syp install qemu"
-        [[ -r /dev/kvm ]] || die "KVM nicht verfügbar (Virtualisierung im BIOS aktivieren)" ;;
+        [[ -r /dev/kvm ]] || die "KVM nicht verfügbar (Virtualisierung im BIOS aktivieren)"
+        [[ $FIRMWARE == bios ]] || { command -v swtpm >/dev/null || die "swtpm fehlt: sudo syp install swtpm (oder --bios)"
+                                      [[ -r $OVMF_CODE ]] || die "UEFI-Firmware fehlt ($OVMF_CODE)"; } ;;
   esac
   ((${#ALLOW[@]})) || die "Mindestens eine erlaubte Domain nötig (--allow oder --url)"
   if ((!YES)); then
@@ -264,7 +293,8 @@ cmd_start() {
   local started=
   trap '[[ -n $started ]] || { echo "Fehler: Start fehlgeschlagen, Normalbetrieb wird wiederhergestellt" >&2; cmd_stop --yes; }' EXIT
   printf '%s\n' "${ALLOW[@]}" > "$STATE/allow"
-  printf 'MODE=%q\nURL=%q\nSEB=%q\nIMAGE=%q\nSTARTED=%q\n' "$MODE" "$URL" "$SEB" "$IMAGE" "$(date -Iseconds)" > "$STATE/info"
+  printf 'MODE=%q\nURL=%q\nSEB=%q\nIMAGE=%q\nFIRMWARE=%q\nSTARTED=%q\n' "$MODE" "$URL" "$SEB" "$IMAGE" "$FIRMWARE" "$(date -Iseconds)" > "$STATE/info"
+  [[ $MODE == vm ]] && prepare_vm
 
   : > "$STATE/stopped-units"
   sysctl -n kernel.sysrq > "$STATE/sysrq"
