@@ -23,4 +23,21 @@ args=(buildall "$RECIPES" --repo "$PKGREPO" --root "$SYM" -k "$SYP_KEY" --name s
 [[ -n "${ONLY:-}" ]] && args+=(--only "$ONLY")
 [[ -n "${KEEP_GOING:-}" ]] && args+=(--keep-going)
 log "syp ${args[*]}"
-"$SYP" "${args[@]}"
+# Rezepte im Aufbau (noch in keinem ISO-Metapaket): ein Fehlschlag hier hält ISO und Updates nicht auf
+NONBLOCKING=${NONBLOCKING-"seatd wlroots cage unifdef ruby libpsl nghttp2 glib-networking libsoup3 libwpe
+  wpebackend-fdo wpewebkit cog fuse2 libslirp qemu libtpms swtpm xxhash ccache nodejs python-six
+  python-webencodings python-html5lib qt6-webengine seb-linux"}
+out=$(mktemp)
+rc=0
+"$SYP" "${args[@]}" 2>&1 | tee "$out" || rc=${PIPESTATUS[0]}
+if ((rc == 1)); then
+  failed=$(sed -n 's/^   ✗ \([^:]*\):.*/\1/p' "$out" | sort -u)
+  blocking=$(grep -vxF -f <(tr -s ' \n' '\n' <<<"$NONBLOCKING" | sed '/^$/d') <<<"$failed" || true)
+  if [[ -n $failed && -z $blocking ]]; then
+    log "Nur nicht blockierende Rezepte fehlgeschlagen: $(echo $failed)"
+    echo "::warning title=Nicht blockierende Rezepte fehlgeschlagen::$(echo $failed)"
+    grep -Eq '^:: gebaut .* offen [1-9]' "$out" && rc=3 || rc=0
+  fi
+fi
+rm -f "$out"
+exit "$rc"
