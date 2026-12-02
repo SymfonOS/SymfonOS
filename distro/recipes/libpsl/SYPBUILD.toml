@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "libpsl"
+version = "0.21.5-1"
+summary = "Public Suffix List (Cookies, Domains)"
+license = "MIT"
+url = "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/"
+depends = ["icu"]
+makedepends = ["python"]
+
+[[source]]
+url = "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz"
+sha256 = "1dcc9ceae8b128f3c0b3f654decd0e1e891afc6ff81098f227ef260449dae208"
+
+[build]
+style = "autotools"
+configure_flags = "--enable-runtime=libicu --enable-builtin --disable-man"

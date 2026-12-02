@@ -14,9 +14,9 @@
 
 | Option | Umsetzung | Eignung |
 |---|---|---|
-| **A. Prüfungsmodus + Kiosk-Firefox** (Standard) | `sudo symfonos-exam start --url URL --allow DOMAIN` | Prüfungen **ohne** SEB-Pflicht (Moodle-Quiz ohne SEB-Schlüssel, Online-Klausuren mit Domain-Allowlist) |
+| **A. Prüfungsmodus + Kiosk-Browser** (Standard) | `sudo symfonos-exam start --url URL --allow DOMAIN` – cog (WPE WebKit) mit Inhaltsfilter, oder Firefox mit Enterprise-Policies, falls installiert | Prüfungen **ohne** SEB-Pflicht (Moodle-Quiz ohne SEB-Schlüssel, Online-Klausuren mit Domain-Allowlist) |
 | **B. Community-Client seb-linux** | AppImage nach `/opt/seb-linux/SafeExamBrowser.AppImage`, dann `symfonos-exam start --seb pruefung.seb` – läuft im selben gesperrten Kiosk | nur, wenn die Prüfungsorganisation den inoffiziellen Client ausdrücklich zulässt |
-| **C. Windows-VM mit offiziellem SEB** | `symfonos-exam vm --image win11.qcow2 --allow DOMAIN` (QEMU/KVM im Kiosk) | nur, wenn die SEB-Konfiguration virtuelle Maschinen erlaubt; SEB erkennt VMs und blockiert sie sonst. Windows-Lizenz nötig |
+| **C. Windows-VM mit offiziellem SEB** | `sudo syp install qemu`, dann `sudo symfonos-exam vm --image windows.qcow2 --allow DOMAIN` (QEMU/KVM im Kiosk, Anzeige über SDL) | nur, wenn die SEB-Konfiguration virtuelle Maschinen erlaubt; SEB erkennt VMs und blockiert sie sonst. Windows-Lizenz nötig |
 | **D. Wine/Proton** | – | **nicht unterstützt** (nicht lauffähig bzw. von SEB abgelehnt) |
 | **E. Dual-Boot Windows** | Windows auf eigener Partition, Start über das Firmware-Bootmenü | volle Kompatibilität, wenn eine offizielle Plattform zwingend ist |
 
@@ -24,7 +24,7 @@
 
 - **Fenster:** eigener Benutzer `exam`, Sitzung im Kiosk-Compositor `cage` mit genau einem Vollbildfenster. Kein Taskwechsel, kein Panel, kein VT-Wechsel (cage ohne `-s`), SysRq aus. Wird die App geschlossen, startet sie neu.
 - **Netzwerk:** nftables-Tabelle `inet symfonos_exam` mit Policy *drop*. Erlaubt sind nur loopback, DHCP, DNS zu den Systemresolvern und HTTP(S) zu den aufgelösten Adressen der freigegebenen Domains. Die Adressen werden alle 5 Minuten neu aufgelöst (CDNs).
-- **Browser:** Firefox-Enterprise-Policies (Website-Filter mit Allowlist, keine DevTools, kein about:config, keine Add-ons, keine Downloads/Drucken, keine Passwortspeicherung).
+- **Browser:** cog (WPE WebKit) ohne Adressleiste, Menüs und Entwicklerwerkzeuge; ein WebKit-Inhaltsfilter sperrt alle Adressen außer den freigegebenen Domains und ihren Subdomains (`symfonos-exam render` zeigt ihn). Ist Firefox installiert, wird stattdessen Firefox mit Enterprise-Policies verwendet (Website-Filter mit Allowlist, keine DevTools, kein about:config, keine Add-ons, keine Downloads/Drucken, keine Passwortspeicherung). Die Firewall-Allowlist gilt in beiden Fällen zusätzlich.
 - **Hintergrundprozesse:** Bluetooth, SSH, Ollama/Assistent, Avahi, CUPS, KDE Connect und gängige Fernwartungsdienste werden gestoppt und danach wiederhergestellt.
 - **Geräte:** `usb_storage`/`uas` gesperrt (Neuladen verhindert).
 - **Ende:** `sudo symfonos-exam stop` oder automatisch nach `--minutes N`. Der Normalzustand wird wiederhergestellt und das Prüfungs-Home gelöscht.
@@ -47,7 +47,18 @@ Zusätzlich während einer Prüfung:
 - Erzwungene Modulsignaturen und, mit Secure Boot, Kernel-Lockdown verhindern, dass sich zur Laufzeit ein fremdes Kernel-Modul einschleust, um Bildschirm oder Eingaben abzugreifen.
 - Die tägliche Sicherheitsprüfung wertet das vom Prüfungsmodus abgeschaltete SysRq nicht als Abweichung.
 
-In der Quellcode-Distribution steckt der Prüfungsmodus im Paket `symfonos-exam` (Teil von `symfonos-base`).
-Die grafischen Bestandteile `cage`, `firefox`, `sddm`, `qemu-desktop` und `fuse2` sind optionale
-Abhängigkeiten. Sie kommen mit der Desktop-Stufe. Bis dahin liefert das Arch-basierte ISO den
-vollständigen Prüfungsmodus.
+## Pakete in symfonOS
+
+Der Prüfungsmodus steckt im Paket `symfonos-exam` (Teil von `symfonos-base`). Die grafischen Bestandteile sind
+eigene Pakete, aus Quellcode gebaut (`tools/desktop-recipes.py`, Abschnitt »Prüfungsmodus«):
+
+| Paket | Zweck | Option |
+|---|---|---|
+| `cage` (mit `wlroots`, `seatd`) | Kiosk-Compositor: genau ein Vollbildfenster | A, B, C |
+| `cog` (mit `wpewebkit`, `libwpe`, `wpebackend-fdo`, `libsoup3`) | Kiosk-Browser mit Inhaltsfilter | A |
+| `fuse2` | AppImage-Laufzeit für seb-linux | B |
+| `qemu` (nur x86_64-Gäste, mit `libslirp`) | Windows-VM mit dem offiziellen SEB | C (`sudo syp install qemu`) |
+
+Grenzen: Windows 11 verlangt ein TPM 2.0; ein TPM-Emulator (swtpm) ist noch nicht paketiert. Für Option C eignet
+sich daher ein Windows-10-Abbild oder ein Windows-11-Abbild, das ohne TPM-Prüfung installiert wurde. Die Firmware der
+VM (SeaBIOS, edk2/OVMF) stammt wie bei LFS aus dem QEMU-Quellarchiv.

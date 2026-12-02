@@ -1,14 +1,14 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "symfonos-exam"
-version = "1.0-3"
+version = "1.0-4"
 arch = "any"
 summary = "Prüfungsmodus: Kiosk-Sitzung, Firewall-Allowlist, gesperrte USB-Datenträger; Wege zum Safe Exam Browser"
 license = "GPL-3.0-or-later"
 depends = ["bash", "coreutils", "gawk", "nftables", "systemd", "kmod", "procps-ng", "util-linux", "glibc"]
-# Grafischer Teil (Desktop-Stufe): Kiosk-Compositor, Browser, Windows-VM für den offiziellen SEB,
+# Grafischer Teil (Desktop-Stufe): Kiosk-Compositor cage, Kiosk-Browser cog (oder Firefox), Windows-VM (QEMU) für den offiziellen SEB,
 # FUSE für das AppImage des Community-Clients seb-linux
-optdepends = ["cage", "firefox", "sddm", "qemu-desktop", "fuse2"]
+optdepends = ["cage", "cog", "firefox", "sddm", "qemu", "fuse2"]
 
 [[source]]
 path = "@/exam/symfonos-exam"

@@ -1,0 +1,27 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "qemu"
+version = "10.1.0-1"
+summary = "Virtuelle Maschinen (x86_64, KVM) für den Prüfungsmodus mit Windows-VM"
+license = "GPL-2.0-only AND LGPL-2.1-or-later"
+url = "https://download.qemu.org/"
+depends = ["glib2", "pixman", "zlib", "zstd", "sdl2", "libslirp", "libseccomp", "libcap-ng", "libaio", "libusb", "mesa", "libepoxy", "libdrm", "systemd"]
+makedepends = ["python", "ninja", "meson", "bzip2", "flex", "bison"]
+provides = ["qemu-desktop"]
+
+[[source]]
+url = "https://download.qemu.org/qemu-10.1.0.tar.xz"
+sha256 = "TODO"
+
+[build]
+dir = "qemu-10.1.0"
+build = '''
+cd "$S"
+./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libexecdir=/usr/lib/qemu --target-list=x86_64-softmmu --enable-kvm --enable-sdl --disable-gtk --enable-slirp --enable-seccomp --enable-cap-ng --enable-linux-aio --enable-libusb --enable-opengl --enable-zstd --disable-docs --disable-werror --disable-download
+make
+'''
+package = '''
+cd "$S"
+make DESTDIR="$DESTDIR" install
+'''

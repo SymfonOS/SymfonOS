@@ -1,0 +1,21 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "unifdef"
+version = "2.12-1"
+summary = "Entfernt #ifdef-Zweige (für WebKit)"
+license = "BSD-2-Clause"
+url = "https://dotat.at/prog/unifdef/"
+depends = ["glibc"]
+
+[[source]]
+url = "https://dotat.at/prog/unifdef/unifdef-2.12.tar.xz"
+sha256 = "43ce0f02ecdcdc723b2475575563ddb192e988c886d368260bc0a63aee3ac400"
+
+[build]
+style = "make"
+make_flags = "prefix=/usr"
+package = '''
+cd "$S"
+make DESTDIR="$DESTDIR" prefix=/usr install
+'''

@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "libsoup3"
+version = "3.6.5-1"
+summary = "HTTP-Bibliothek (libsoup 3)"
+license = "LGPL-2.0-or-later"
+url = "https://download.gnome.org/sources/libsoup/3.6/"
+depends = ["glib2", "glib-networking", "libpsl", "nghttp2", "sqlite", "brotli", "zlib"]
+makedepends = ["meson"]
+
+[[source]]
+url = "https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.5.tar.xz"
+sha256 = "6891765aac3e949017945c3eaebd8cc8216df772456dc9f460976fbdb7ada234"
+
+[build]
+dir = "libsoup-3.6.5"
+style = "meson"
+configure_flags = "-Dintrospection=disabled -Dvapi=disabled -Dtests=false -Ddocs=disabled -Dsysprof=disabled -Dautobahn=disabled -Dpkcs11_tests=disabled -Dtls_check=false -Dgssapi=disabled -Dntlm=disabled -Dbrotli=enabled"

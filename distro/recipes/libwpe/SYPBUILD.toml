@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "libwpe"
+version = "1.16.2-1"
+summary = "Plattformschnittstelle für WPE WebKit"
+license = "BSD-2-Clause"
+url = "https://wpewebkit.org/releases/"
+depends = ["libxkbcommon", "mesa"]
+makedepends = ["meson"]
+
+[[source]]
+url = "https://wpewebkit.org/releases/libwpe-1.16.2.tar.xz"
+sha256 = "960bdd11c3f2cf5bd91569603ed6d2aa42fd4000ed7cac930a804eac367888d7"
+
+[build]
+style = "meson"
+configure_flags = "-Dbuild-docs=false"
