@@ -157,7 +157,8 @@ EOF
 
 # Befehl für die Windows-VM: UEFI mit Secure Boot und TPM 2.0 (swtpm) wie für Windows 11; --bios für alte Abbilder
 vm_command() {
-  local d="$VMSTATE/$(basename "$IMAGE")" fw="" tpm=""
+  local d fw="" tpm=""
+  d="$VMSTATE/${IMAGE##*/}"
   if [[ $FIRMWARE == uefi ]]; then
     fw="-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on"
     fw+=" -drive if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE -drive if=pflash,format=raw,unit=1,file=$d/vars.fd"
@@ -172,7 +173,7 @@ vm_command() {
 }
 
 prepare_vm() {  # Ablage für UEFI-Variablen und TPM-Zustand (gehört exam)
-  local d="$VMSTATE/$(basename "$IMAGE")"
+  local d="$VMSTATE/${IMAGE##*/}"
   install -d -m 755 "$VMSTATE"
   install -d -o exam -g exam -m 700 "$d" "$d/tpm"
   [[ -e $d/vars.fd || $FIRMWARE != uefi ]] || install -o exam -g exam -m 600 "$OVMF_VARS" "$d/vars.fd"
