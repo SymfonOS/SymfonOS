@@ -2143,13 +2143,15 @@ pkg("qt6-webengine", QT, f"{QT_URL}qtwebengine-everywhere-src-{QT}.tar.xz",
      "libxrandr", "libxtst", "libxshmfence", "libxkbfile", "pciutils", "glib2", "systemd"],
     ["cmake", "ninja", "pkgconf", "perl", "python", "python-html5lib", "nodejs", "gperf", "bison", "flex", "ccache",
      "qt6-tools"],
-    build='export CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=8G CCACHE_BASEDIR="$S" '
+    # DESTDIR ist beim Bauen gesetzt: ohne »unset« installiert der Teilbau das Hilfsprogramm gn ins Paket statt
+    # nach _build/install/bin, und der Chromium-Teil findet es nicht (»Could not find suitable gn to run«)
+    build='unset DESTDIR\nexport CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=8G CCACHE_BASEDIR="$S" '
           'CCACHE_COMPILERCHECK=content CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime,time_macros\n'
           'mkdir -p "$CCACHE_DIR"\n'
           'cmake -S "$S" -B "$S/_build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release '
           '-DCMAKE_SYSTEM_VERSION=6.0 ' + QTWEBENGINE_FLAGS + '\n'
           'cmake --build "$S/_build"\nccache -s || true',
-    package='DESTDIR="$DESTDIR" cmake --install "$S/_build"\n' + QT_LINKS)
+    package='DESTDIR="$DESTDIR" cmake --install "$S/_build"\n' + QT_LINKS, rel=2)
 pkg("seb-linux", "0.6.0", {"url": "https://github.com/Jvr2022/seb-linux/archive/refs/tags/v0.6.0.tar.gz",
                            "filename": "seb-linux-0.6.0.tar.gz"},
     "Safe Exam Browser für Linux (Community-Client, Qt 6 mit Qt WebEngine)", "MPL-2.0",
