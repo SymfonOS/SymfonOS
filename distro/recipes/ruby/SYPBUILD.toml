@@ -1,0 +1,17 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "ruby"
+version = "3.4.5-1"
+summary = "Ruby (Bauwerkzeug für WebKit)"
+license = "Ruby OR BSD-2-Clause"
+url = "https://cache.ruby-lang.org/pub/ruby/3.4/"
+depends = ["glibc", "openssl", "libyaml", "zlib", "libffi", "gdbm", "readline"]
+
+[[source]]
+url = "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.5.tar.xz"
+sha256 = "7b3a905b84b8777aa29f557bada695c3ce108390657e614d2cc9e2fb7e459536"
+
+[build]
+style = "autotools"
+configure_flags = "--enable-shared --disable-rpath --disable-install-doc --with-baseruby=no"

@@ -1993,6 +1993,101 @@ pkg("kimageannotator", "0.7.1", {"url": "https://github.com/ksnip/kImageAnnotato
     style="cmake", flags="-DBUILD_WITH_QT6=ON -DBUILD_SHARED_LIBS=ON")
 
 # ---------------------------------------------------------------------------------------------------
+# Prüfungsmodus (symfonos-exam, docs/SEB.md): Kiosk-Compositor cage, Kiosk-Browser cog (WPE WebKit),
+# FUSE 2 für das AppImage des Community-Clients seb-linux und QEMU für eine Windows-VM mit dem offiziellen SEB
+# ---------------------------------------------------------------------------------------------------
+pkg("fuse2", "2.9.9", "https://github.com/libfuse/libfuse/releases/download/fuse-2.9.9/fuse-2.9.9.tar.gz",
+    "Dateisysteme im Benutzerraum (FUSE 2, für AppImages)", "GPL-2.0-only AND LGPL-2.1-only", ["glibc"],
+    style="autotools", dir="fuse-2.9.9",
+    # glibc ≥ 2.34 deklariert closefrom() selbst; ulockmgr_server bringt eine eigene, gleichnamige Funktion mit
+    pre="sed -i 's/closefrom/fuse_closefrom/g' util/ulockmgr_server.c",
+    flags="--disable-example MOUNT_FUSE_PATH=/usr/bin UDEV_RULES_PATH=/usr/lib/udev/rules.d INIT_D_PATH=/tmp/fuse2-init.d",
+    # /dev/fuse legt devtmpfs an; die udev-Regel liefert fuse3 (99-fuse3.rules), das Init-Skript braucht systemd nicht
+    post='rm -rf "$DESTDIR/dev" "$DESTDIR/tmp" "$DESTDIR/etc" "$DESTDIR/usr/lib/udev"\n'
+         'chmod u+s "$DESTDIR/usr/bin/fusermount"',
+    options={"hardening_reason": "fusermount ist setuid (wie bei Fedora und Arch)"})
+pkg("seatd", "0.9.1", {"url": "https://git.sr.ht/~kennylevinsen/seatd/archive/0.9.1.tar.gz",
+                       "filename": "seatd-0.9.1.tar.gz"},
+    "libseat: Sitzungszugriff auf Grafik- und Eingabegeräte (über logind)", "MIT", ["systemd"], ["meson"],
+    style="meson", dir="seatd-0.9.1",
+    flags="-Dlibseat-logind=systemd -Dlibseat-seatd=disabled -Dlibseat-builtin=disabled -Dserver=disabled "
+          "-Dexamples=disabled -Dman-pages=disabled")
+pkg("wlroots", "0.19.1", "https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/0.19.1/downloads/wlroots-0.19.1.tar.gz",
+    "Bibliothek für Wayland-Compositoren (für cage)", "MIT",
+    ["wayland", "libdrm", "mesa", "libinput", "libxkbcommon", "pixman", "seatd", "libdisplay-info", "systemd", "lcms2"],
+    ["meson", "wayland-protocols", "hwdata"], style="meson",
+    flags="-Dxwayland=disabled -Dexamples=false -Drenderers=gles2 -Dbackends=drm,libinput -Dallocators=gbm "
+          "-Dsession=enabled -Dlibliftoff=disabled -Dxcb-errors=disabled -Dcolor-management=enabled")
+pkg("cage", "0.2.1", "https://github.com/cage-kiosk/cage/releases/download/v0.2.1/cage-0.2.1.tar.gz",
+    "Wayland-Kiosk: genau eine Anwendung im Vollbild (Prüfungsmodus)", "MIT",
+    ["wlroots", "wayland", "pixman", "libxkbcommon"], ["meson", "wayland-protocols"], style="meson",
+    flags="-Dman-pages=disabled")
+pkg("libslirp", "4.9.1", {"url": "https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.1/libslirp-v4.9.1.tar.gz"},
+    "Benutzer-Netzwerk für QEMU (NAT ohne Root)", "BSD-3-Clause", ["glib2"], ["meson"], style="meson",
+    dir="libslirp-v4.9.1")
+# QEMU nur für x86_64-Gäste (Windows-VM mit dem offiziellen SEB); Anzeige über SDL (Wayland, läuft in cage).
+# Die Firmware (SeaBIOS, edk2/OVMF) kommt wie bei LFS aus dem QEMU-Quellarchiv.
+pkg("qemu", "10.1.0", "https://download.qemu.org/qemu-10.1.0.tar.xz",
+    "Virtuelle Maschinen (x86_64, KVM) für den Prüfungsmodus mit Windows-VM", "GPL-2.0-only AND LGPL-2.1-or-later",
+    ["glib2", "pixman", "zlib", "zstd", "sdl2", "libslirp", "libseccomp", "libcap-ng", "libaio", "libusb", "mesa",
+     "libepoxy", "libdrm", "systemd"],
+    ["python", "ninja", "meson", "bzip2", "flex", "bison"], dir="qemu-10.1.0", provides=["qemu-desktop"],
+    build='cd "$S"\n'
+          './configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libexecdir=/usr/lib/qemu '
+          '--target-list=x86_64-softmmu --enable-kvm --enable-sdl --disable-gtk --enable-slirp --enable-seccomp '
+          '--enable-cap-ng --enable-linux-aio --enable-libusb --enable-opengl --enable-zstd --disable-docs '
+          '--disable-werror --disable-download\n'
+          'make',
+    package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
+
+# Kiosk-Browser für den Prüfungsmodus: WPE WebKit (für eingebettete Geräte und Kiosks) mit dem Starter cog.
+# Inhaltsfilter (WebKit Content Blocker) statt Firefox-Richtlinien; die Firewall-Allowlist gilt zusätzlich.
+pkg("unifdef", "2.12", "https://dotat.at/prog/unifdef/unifdef-2.12.tar.xz", "Entfernt #ifdef-Zweige (für WebKit)",
+    "BSD-2-Clause", ["glibc"], style="make", mf="prefix=/usr",
+    package='cd "$S"\nmake DESTDIR="$DESTDIR" prefix=/usr install')
+pkg("ruby", "3.4.5", "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.5.tar.xz", "Ruby (Bauwerkzeug für WebKit)",
+    "Ruby OR BSD-2-Clause", ["glibc", "openssl", "libyaml", "zlib", "libffi", "gdbm", "readline"],
+    style="autotools", flags="--enable-shared --disable-rpath --disable-install-doc --with-baseruby=no")
+pkg("libpsl", "0.21.5", "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz",
+    "Public Suffix List (Cookies, Domains)", "MIT", ["icu"], ["python"], style="autotools",
+    flags="--enable-runtime=libicu --enable-builtin --disable-man")
+pkg("nghttp2", "1.66.0", "https://github.com/nghttp2/nghttp2/releases/download/v1.66.0/nghttp2-1.66.0.tar.xz",
+    "HTTP/2-Bibliothek", "MIT", ["glibc"], style="autotools", flags="--enable-lib-only")
+pkg("glib-networking", "2.80.1", "https://download.gnome.org/sources/glib-networking/2.80/glib-networking-2.80.1.tar.xz",
+    "TLS für GIO (GnuTLS)", "LGPL-2.1-or-later", ["glib2", "gnutls"], ["meson"], style="meson",
+    flags="-Dgnutls=enabled -Dopenssl=disabled -Dlibproxy=disabled -Dgnome_proxy=disabled -Denvironment_proxy=enabled")
+pkg("libsoup3", "3.6.5", "https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.5.tar.xz",
+    "HTTP-Bibliothek (libsoup 3)", "LGPL-2.0-or-later",
+    ["glib2", "glib-networking", "libpsl", "nghttp2", "sqlite", "brotli", "zlib"], ["meson"], style="meson",
+    dir="libsoup-3.6.5",
+    flags="-Dintrospection=disabled -Dvapi=disabled -Dtests=false -Ddocs=disabled -Dsysprof=disabled "
+          "-Dautobahn=disabled -Dpkcs11_tests=disabled -Dtls_check=false -Dgssapi=disabled -Dntlm=disabled "
+          "-Dbrotli=enabled")
+pkg("libwpe", "1.16.2", "https://wpewebkit.org/releases/libwpe-1.16.2.tar.xz", "Plattformschnittstelle für WPE WebKit",
+    "BSD-2-Clause", ["libxkbcommon", "mesa"], ["meson"], style="meson", flags="-Dbuild-docs=false")
+pkg("wpebackend-fdo", "1.16.0", "https://wpewebkit.org/releases/wpebackend-fdo-1.16.0.tar.xz",
+    "Wayland-Backend für WPE WebKit", "BSD-2-Clause", ["libwpe", "wayland", "libepoxy", "glib2", "mesa"],
+    ["meson", "wayland-protocols"], style="meson", flags="-Dbuild_docs=false")
+pkg("wpewebkit", "2.50.0", "https://wpewebkit.org/releases/wpewebkit-2.50.0.tar.xz",
+    "WPE WebKit: Browser-Engine für Kiosk-Anwendungen", "LGPL-2.1-or-later AND BSD-2-Clause",
+    ["glib2", "libsoup3", "libwpe", "wpebackend-fdo", "icu", "harfbuzz", "libjpeg-turbo", "libpng", "libwebp",
+     "libxml2", "libxslt", "sqlite", "zlib", "libgcrypt", "libtasn1", "libepoxy", "mesa", "libdrm", "libxkbcommon",
+     "cairo", "fontconfig", "freetype", "lcms2", "libavif", "libjxl", "bubblewrap", "xdg-dbus-proxy",
+     "libseccomp", "systemd", "wayland"],
+    ["cmake", "ninja", "perl", "python", "ruby", "gperf", "unifdef", "wayland-protocols"], style="cmake",
+    flags="-DPORT=WPE -DENABLE_DOCUMENTATION=OFF -DENABLE_INTROSPECTION=OFF -DENABLE_WEBDRIVER=OFF "
+          "-DENABLE_VIDEO=OFF -DENABLE_WEB_AUDIO=OFF -DENABLE_MEDIA_STREAM=OFF -DENABLE_MEDIA_RECORDER=OFF "
+          "-DENABLE_WEB_CODECS=OFF -DENABLE_MEDIA_SESSION=OFF -DENABLE_GAMEPAD=OFF -DENABLE_SPEECH_SYNTHESIS=OFF "
+          "-DENABLE_ENCRYPTED_MEDIA=OFF -DUSE_ATK=OFF -DUSE_LIBBACKTRACE=OFF -DUSE_SYSPROF_CAPTURE=OFF "
+          "-DUSE_WOFF2=OFF -DENABLE_WPE_PLATFORM=OFF -DENABLE_BUBBLEWRAP_SANDBOX=ON -DENABLE_JOURNALD_LOG=ON "
+          "-DUSE_LIBHYPHEN=OFF -DENABLE_MINIBROWSER=OFF -DENABLE_API_TESTS=OFF -Wno-dev")
+pkg("cog", "0.18.5", "https://wpewebkit.org/releases/cog-0.18.5.tar.xz",
+    "Kiosk-Browser auf WPE WebKit (ohne Adressleiste, mit Inhaltsfilter)", "MIT",
+    ["wpewebkit", "libwpe", "wpebackend-fdo", "libsoup3", "glib2", "wayland", "libxkbcommon", "cairo", "mesa"],
+    ["meson", "wayland-protocols"], style="meson",
+    flags="-Dplatforms=wayland,headless -Dwpe_api=2.0 -Dmanpages=false -Dlibmanette=disabled -Ddocumentation=false")
+
+# ---------------------------------------------------------------------------------------------------
 # Schriften
 # ---------------------------------------------------------------------------------------------------
 FONT_PKG = '''cd "$SRCDIR"

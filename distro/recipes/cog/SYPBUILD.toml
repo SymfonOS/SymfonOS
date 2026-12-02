@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "cog"
+version = "0.18.5-1"
+summary = "Kiosk-Browser auf WPE WebKit (ohne Adressleiste, mit Inhaltsfilter)"
+license = "MIT"
+url = "https://wpewebkit.org/releases/"
+depends = ["wpewebkit", "libwpe", "wpebackend-fdo", "libsoup3", "glib2", "wayland", "libxkbcommon", "cairo", "mesa"]
+makedepends = ["meson", "wayland-protocols"]
+
+[[source]]
+url = "https://wpewebkit.org/releases/cog-0.18.5.tar.xz"
+sha256 = "0ede9d09ab635ac519beec0543378e3fc51b56561a5fb7aa9c0cbca54c31b97c"
+
+[build]
+style = "meson"
+configure_flags = "-Dplatforms=wayland,headless -Dwpe_api=2.0 -Dmanpages=false -Dlibmanette=disabled -Ddocumentation=false"

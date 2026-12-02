@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "wpebackend-fdo"
+version = "1.16.0-1"
+summary = "Wayland-Backend für WPE WebKit"
+license = "BSD-2-Clause"
+url = "https://wpewebkit.org/releases/"
+depends = ["libwpe", "wayland", "libepoxy", "glib2", "mesa"]
+makedepends = ["meson", "wayland-protocols"]
+
+[[source]]
+url = "https://wpewebkit.org/releases/wpebackend-fdo-1.16.0.tar.xz"
+sha256 = "beddf321232d5bd08106c179dbc600f8ce88eb3620b4a59a6329063b78f64635"
+
+[build]
+style = "meson"
+configure_flags = "-Dbuild_docs=false"

@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "cage"
+version = "0.2.1-1"
+summary = "Wayland-Kiosk: genau eine Anwendung im Vollbild (Prüfungsmodus)"
+license = "MIT"
+url = "https://github.com/cage-kiosk/cage/releases/download/v0.2.1/"
+depends = ["wlroots", "wayland", "pixman", "libxkbcommon"]
+makedepends = ["meson", "wayland-protocols"]
+
+[[source]]
+url = "https://github.com/cage-kiosk/cage/releases/download/v0.2.1/cage-0.2.1.tar.gz"
+sha256 = "fc1238e3aa5b82787a95d49cb3e1bac0671e4d3a40090087848f43f3e1f63a98"
+
+[build]
+style = "meson"
+configure_flags = "-Dman-pages=disabled"

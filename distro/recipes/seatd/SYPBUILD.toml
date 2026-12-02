@@ -1,0 +1,20 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "seatd"
+version = "0.9.1-1"
+summary = "libseat: Sitzungszugriff auf Grafik- und Eingabegeräte (über logind)"
+license = "MIT"
+url = "https://git.sr.ht/~kennylevinsen/seatd/archive/"
+depends = ["systemd"]
+makedepends = ["meson"]
+
+[[source]]
+url = "https://git.sr.ht/~kennylevinsen/seatd/archive/0.9.1.tar.gz"
+sha256 = "819979c922a0be258aed133d93920bce6a3d3565a60588d6d372ce9db2712cd3"
+filename = "seatd-0.9.1.tar.gz"
+
+[build]
+dir = "seatd-0.9.1"
+style = "meson"
+configure_flags = "-Dlibseat-logind=systemd -Dlibseat-seatd=disabled -Dlibseat-builtin=disabled -Dserver=disabled -Dexamples=disabled -Dman-pages=disabled"

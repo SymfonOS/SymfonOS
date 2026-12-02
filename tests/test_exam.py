@@ -37,3 +37,25 @@ def test_nft_ruleset_valid(tmp_path):
 def test_requires_root_for_start():
     r = subprocess.run([str(EXAM), "status"], capture_output=True, text=True)
     assert r.returncode == 0 and "nicht aktiv" in r.stdout
+
+
+def test_cog_content_filter():
+    """Inhaltsfilter für cog: alles gesperrt außer den freigegebenen Domains (mit Subdomains), keine »|«."""
+    import re
+    out = render("--url", "https://moodle.example.org/quiz", "--allow", "cdn.example.net")
+    rules = json.loads(out.split("\n")[1])
+    assert rules[0] == {"trigger": {"url-filter": ".*"}, "action": {"type": "block"}}
+    allowed = [re.compile(r["trigger"]["url-filter"]) for r in rules[1:]]
+    assert all(r["action"]["type"] == "ignore-previous-rules" for r in rules[1:])
+    assert all("|" not in r["trigger"]["url-filter"] for r in rules)   # WebKit kennt keine Alternativen
+    ok = lambda u: any(a.search(u) for a in allowed)
+    assert ok("https://moodle.example.org/quiz") and ok("https://www.moodle.example.org/") and ok("https://cdn.example.net:443/x.js")
+    assert ok("data:text/plain,x") and ok("about:blank")
+    assert not ok("https://example.org/") and not ok("https://moodle.example.org.evil.com/")
+    assert not ok("https://evilmoodle.example.org/") and not ok("https://moodleXexample.org/")
+
+
+def test_session_uses_cog_and_sdl():
+    text = EXAM.read_text()
+    assert "cog --platform=wayland --content-filter=" in text
+    assert "-display sdl -full-screen" in text and "display gtk" not in text

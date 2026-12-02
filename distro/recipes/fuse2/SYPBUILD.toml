@@ -1,0 +1,26 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "fuse2"
+version = "2.9.9-1"
+summary = "Dateisysteme im Benutzerraum (FUSE 2, für AppImages)"
+license = "GPL-2.0-only AND LGPL-2.1-only"
+url = "https://github.com/libfuse/libfuse/releases/download/fuse-2.9.9/"
+depends = ["glibc"]
+
+[[source]]
+url = "https://github.com/libfuse/libfuse/releases/download/fuse-2.9.9/fuse-2.9.9.tar.gz"
+sha256 = "d0e69d5d608cc22ff4843791ad097f554dd32540ddc9bed7638cc6fea7c1b4b5"
+
+[build]
+dir = "fuse-2.9.9"
+style = "autotools"
+configure_flags = "--disable-example MOUNT_FUSE_PATH=/usr/bin UDEV_RULES_PATH=/usr/lib/udev/rules.d INIT_D_PATH=/tmp/fuse2-init.d"
+pre_configure = "sed -i 's/closefrom/fuse_closefrom/g' util/ulockmgr_server.c"
+post_install = '''
+rm -rf "$DESTDIR/dev" "$DESTDIR/tmp" "$DESTDIR/etc" "$DESTDIR/usr/lib/udev"
+chmod u+s "$DESTDIR/usr/bin/fusermount"
+'''
+
+[options]
+hardening_reason = "fusermount ist setuid (wie bei Fedora und Arch)"
