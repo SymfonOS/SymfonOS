@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "seatd"
-version = "0.9.1-1"
+version = "0.9.1-2"
 summary = "libseat: Sitzungszugriff auf Grafik- und Eingabegeräte (über logind)"
 license = "MIT"
 url = "https://git.sr.ht/~kennylevinsen/seatd/archive/"
@@ -17,4 +17,4 @@ filename = "seatd-0.9.1.tar.gz"
 [build]
 dir = "seatd-0.9.1"
 style = "meson"
-configure_flags = "-Dlibseat-logind=systemd -Dlibseat-seatd=disabled -Dlibseat-builtin=disabled -Dserver=disabled -Dexamples=disabled -Dman-pages=disabled"
+configure_flags = "-Dlibseat-logind=systemd -Dlibseat-seatd=disabled -Dlibseat-builtin=disabled -Dserver=disabled -Dexamples=disabled -Dman-pages=disabled -Dwerror=false"

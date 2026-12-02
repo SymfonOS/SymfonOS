@@ -2011,7 +2011,9 @@ pkg("seatd", "0.9.1", {"url": "https://git.sr.ht/~kennylevinsen/seatd/archive/0.
     "libseat: Sitzungszugriff auf Grafik- und Eingabegeräte (über logind)", "MIT", ["systemd"], ["meson"],
     style="meson", dir="seatd-0.9.1",
     flags="-Dlibseat-logind=systemd -Dlibseat-seatd=disabled -Dlibseat-builtin=disabled -Dserver=disabled "
-          "-Dexamples=disabled -Dman-pages=disabled")
+          "-Dexamples=disabled -Dman-pages=disabled -Dwerror=false",
+    # meson.build setzt -D_FORTIFY_SOURCE=2, die Bau-Umgebung =3: mit -Werror bricht das ab
+    rel=2)
 pkg("wlroots", "0.19.1", "https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/0.19.1/downloads/wlroots-0.19.1.tar.gz",
     "Bibliothek für Wayland-Compositoren (für cage)", "MIT",
     ["wayland", "libdrm", "mesa", "libinput", "libxkbcommon", "pixman", "seatd", "libdisplay-info", "systemd", "lcms2"],
@@ -2056,7 +2058,8 @@ pkg("swtpm", "0.10.1", {"url": "https://github.com/stefanberger/swtpm/archive/v0
 # Kiosk-Browser für den Prüfungsmodus: WPE WebKit (für eingebettete Geräte und Kiosks) mit dem Starter cog.
 # Inhaltsfilter (WebKit Content Blocker) statt Firefox-Richtlinien; die Firewall-Allowlist gilt zusätzlich.
 pkg("unifdef", "2.12", "https://dotat.at/prog/unifdef/unifdef-2.12.tar.xz", "Entfernt #ifdef-Zweige (für WebKit)",
-    "BSD-2-Clause", ["glibc"], style="make", mf="prefix=/usr",
+    "BSD-2-Clause", ["glibc"], style="make", mf='prefix=/usr CFLAGS="$CFLAGS -std=gnu17"', rel=2,
+    # unifdef.c nennt eine Variable »constexpr« – seit C23 (Standard von GCC 15) ein Schlüsselwort
     package='cd "$S"\nmake DESTDIR="$DESTDIR" prefix=/usr install')
 pkg("ruby", "3.4.5", "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.5.tar.xz", "Ruby (Bauwerkzeug für WebKit)",
     "Ruby OR BSD-2-Clause", ["glibc", "openssl", "libyaml", "zlib", "libffi", "gdbm", "readline"],
