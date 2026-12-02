@@ -57,8 +57,10 @@ eigene Pakete, aus Quellcode gebaut (`tools/desktop-recipes.py`, Abschnitt »Pr�
 | `cage` (mit `wlroots`, `seatd`) | Kiosk-Compositor: genau ein Vollbildfenster | A, B, C |
 | `cog` (mit `wpewebkit`, `libwpe`, `wpebackend-fdo`, `libsoup3`) | Kiosk-Browser mit Inhaltsfilter | A |
 | `fuse2` | AppImage-Laufzeit für seb-linux | B |
-| `qemu` (nur x86_64-Gäste, mit `libslirp`) | Windows-VM mit dem offiziellen SEB | C (`sudo syp install qemu`) |
+| `qemu` (nur x86_64-Gäste, mit `libslirp`) | Windows-VM mit dem offiziellen SEB | C (`sudo syp install qemu swtpm`) |
+| `swtpm` (mit `libtpms`) | TPM 2.0 für die Windows-VM (Windows 11) | C |
 
-Grenzen: Windows 11 verlangt ein TPM 2.0; ein TPM-Emulator (swtpm) ist noch nicht paketiert. Für Option C eignet
-sich daher ein Windows-10-Abbild oder ein Windows-11-Abbild, das ohne TPM-Prüfung installiert wurde. Die Firmware der
-VM (SeaBIOS, edk2/OVMF) stammt wie bei LFS aus dem QEMU-Quellarchiv.
+Die Windows-VM startet mit UEFI (Secure Boot, edk2/OVMF) und einem TPM 2.0 aus swtpm, wie es Windows 11 verlangt;
+UEFI-Variablen und TPM-Zustand bleiben je Abbild unter `/var/lib/symfonos-exam-vm` erhalten. Ältere, im BIOS-Modus
+installierte Abbilder startet `--bios`. Die Firmware der VM (SeaBIOS, edk2/OVMF) stammt wie bei LFS aus dem
+QEMU-Quellarchiv.

@@ -2040,6 +2040,19 @@ pkg("qemu", "10.1.0", "https://download.qemu.org/qemu-10.1.0.tar.xz",
           'make',
     package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
 
+# TPM-2.0-Emulator für die Windows-VM (Windows 11 verlangt ein TPM); GitHub-Archive ohne configure
+pkg("libtpms", "0.10.1", {"url": "https://github.com/stefanberger/libtpms/archive/v0.10.1/libtpms-0.10.1.tar.gz"},
+    "TPM-Bibliothek (TPM 1.2 und 2.0)", "BSD-3-Clause", ["openssl"], ["autoconf", "automake", "libtool"],
+    build='cd "$S"\nautoreconf -fi\n./configure --prefix=/usr --disable-static --with-openssl --with-tpm2\nmake',
+    package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
+pkg("swtpm", "0.10.1", {"url": "https://github.com/stefanberger/swtpm/archive/v0.10.1/swtpm-0.10.1.tar.gz"},
+    "TPM-Emulator für virtuelle Maschinen (QEMU)", "BSD-3-Clause",
+    ["libtpms", "json-glib", "glib2", "openssl", "gnutls", "libtasn1", "libseccomp"],
+    ["autoconf", "automake", "libtool", "python"],
+    build='cd "$S"\nautoreconf -fi\n./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static '
+          '--disable-tests --with-openssl --with-gnutls --with-seccomp --without-selinux --without-cuse\nmake',
+    package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
+
 # Kiosk-Browser für den Prüfungsmodus: WPE WebKit (für eingebettete Geräte und Kiosks) mit dem Starter cog.
 # Inhaltsfilter (WebKit Content Blocker) statt Firefox-Richtlinien; die Firewall-Allowlist gilt zusätzlich.
 pkg("unifdef", "2.12", "https://dotat.at/prog/unifdef/unifdef-2.12.tar.xz", "Entfernt #ifdef-Zweige (für WebKit)",
