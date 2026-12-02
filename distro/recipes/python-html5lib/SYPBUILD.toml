@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-html5lib"
+version = "1.1-1"
+arch = "any"
+summary = "HTML5-Parser (Bauwerkzeug für Qt WebEngine)"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/h/html5lib/"
+depends = ["python", "python-six", "python-webencodings"]
+makedepends = ["python-setuptools", "python-wheel"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/h/html5lib/html5lib-1.1.tar.gz"
+sha256 = "b2e5b40261e20f354d198eae92afc10d750afb487ed5e50f9c4eaf07c184146f"
+
+[build]
+style = "python"

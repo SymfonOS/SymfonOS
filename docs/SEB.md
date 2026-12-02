@@ -15,7 +15,7 @@
 | Option | Umsetzung | Eignung |
 |---|---|---|
 | **A. Prüfungsmodus + Kiosk-Browser** (Standard) | `sudo symfonos-exam start --url URL --allow DOMAIN` – cog (WPE WebKit) mit Inhaltsfilter, oder Firefox mit Enterprise-Policies, falls installiert | Prüfungen **ohne** SEB-Pflicht (Moodle-Quiz ohne SEB-Schlüssel, Online-Klausuren mit Domain-Allowlist) |
-| **B. Community-Client seb-linux** | AppImage nach `/opt/seb-linux/SafeExamBrowser.AppImage`, dann `symfonos-exam start --seb pruefung.seb` – läuft im selben gesperrten Kiosk | nur, wenn die Prüfungsorganisation den inoffiziellen Client ausdrücklich zulässt |
+| **B. Safe Exam Browser direkt im System** (seb-linux) | Paket `seb-linux` (aus Quellcode, mit Qt WebEngine), dann `sudo symfonos-exam start --seb pruefung.seb` oder `--seb sebs://…` – läuft im gesperrten Kiosk, die Startadresse der Prüfung wird automatisch freigegeben | Prüfungen mit SEB-Pflicht, sofern die Prüfungsorganisation den Linux-Client zulässt (er berechnet Browser Exam Key und Config Key) |
 | **C. Windows-VM mit offiziellem SEB** | `sudo syp install qemu`, dann `sudo symfonos-exam vm --image windows.qcow2 --allow DOMAIN` (QEMU/KVM im Kiosk, Anzeige über SDL) | nur, wenn die SEB-Konfiguration virtuelle Maschinen erlaubt; SEB erkennt VMs und blockiert sie sonst. Windows-Lizenz nötig |
 | **D. Wine/Proton** | – | **nicht unterstützt** (nicht lauffähig bzw. von SEB abgelehnt) |
 | **E. Dual-Boot Windows** | Windows auf eigener Partition, Start über das Firmware-Bootmenü | volle Kompatibilität, wenn eine offizielle Plattform zwingend ist |
@@ -50,13 +50,16 @@ Zusätzlich während einer Prüfung:
 ## Pakete in symfonOS
 
 Der Prüfungsmodus steckt im Paket `symfonos-exam` (Teil von `symfonos-base`). Die grafischen Bestandteile sind
-eigene Pakete, aus Quellcode gebaut (`tools/desktop-recipes.py`, Abschnitt »Prüfungsmodus«):
+eigene Pakete, aus Quellcode gebaut (`tools/desktop-recipes.py`, Abschnitt »Prüfungsmodus«). seb-linux braucht
+Qt WebEngine: sein WebKitGTK-Zweig ist nur ein Platzhalter, der keine Seite anzeigt. Qt WebEngine (Chromium) baut auf
+einem CI-Rechner länger als eine Bauetappe; ccache im Bau-chroot trägt den Fortschritt in die nächste Etappe.
 
 | Paket | Zweck | Option |
 |---|---|---|
 | `cage` (mit `wlroots`, `seatd`) | Kiosk-Compositor: genau ein Vollbildfenster | A, B, C |
 | `cog` (mit `wpewebkit`, `libwpe`, `wpebackend-fdo`, `libsoup3`) | Kiosk-Browser mit Inhaltsfilter | A |
-| `fuse2` | AppImage-Laufzeit für seb-linux | B |
+| `seb-linux` (mit `qt6-webengine`) | Safe Exam Browser direkt im System | B |
+| `fuse2` | nur für das AppImage von seb-linux (Ausweichmöglichkeit) | B |
 | `qemu` (nur x86_64-Gäste, mit `libslirp`) | Windows-VM mit dem offiziellen SEB | C (`sudo syp install qemu swtpm`) |
 | `swtpm` (mit `libtpms`) | TPM 2.0 für die Windows-VM (Windows 11) | C |
 

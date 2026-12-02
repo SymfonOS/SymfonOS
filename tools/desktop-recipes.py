@@ -2100,6 +2100,61 @@ pkg("cog", "0.18.5", "https://wpewebkit.org/releases/cog-0.18.5.tar.xz",
     ["meson", "wayland-protocols"], style="meson",
     flags="-Dplatforms=wayland,headless -Dwpe_api=2.0 -Dmanpages=false -Dlibmanette=disabled -Ddocumentation=false")
 
+# Safe Exam Browser direkt im System: der Linux-Client seb-linux (Qt 6). Er braucht Qt WebEngine – sein
+# WebKitGTK-Zweig ist nur ein Platzhalter. Qt WebEngine (Chromium) baut auf einem CI-Rechner länger als eine
+# Bauetappe; ccache im Bau-chroot (/var/cache/ccache-qtwebengine, Teil des Zwischenstands) trägt die bereits
+# übersetzten Teile in die nächste Etappe, bis der Bau einmal durchläuft.
+pkg("xxhash", "0.8.3", {"url": "https://github.com/Cyan4973/xxHash/archive/v0.8.3/xxHash-0.8.3.tar.gz"},
+    "Schnelle Prüfsummen (für ccache)", "BSD-2-Clause", ["glibc"], style="make", dir="xxHash-0.8.3",
+    mf="PREFIX=/usr", package='cd "$S"\nmake DESTDIR="$DESTDIR" PREFIX=/usr install\nrm -f "$DESTDIR"/usr/lib/libxxhash.a')
+pkg("ccache", "4.11.3", "https://github.com/ccache/ccache/releases/download/v4.11.3/ccache-4.11.3.tar.xz",
+    "Compiler-Cache (setzt den Bau von Qt WebEngine über mehrere Etappen fort)", "GPL-3.0-or-later",
+    ["zstd", "xxhash"], ["cmake", "ninja"], style="cmake",
+    flags="-DDEPS=LOCAL -DREDIS_STORAGE_BACKEND=OFF -DHTTP_STORAGE_BACKEND=OFF -DENABLE_TESTING=OFF "
+          "-DENABLE_DOCUMENTATION=OFF")
+pkg("nodejs", "22.20.0", "https://nodejs.org/dist/v22.20.0/node-v22.20.0.tar.xz",
+    "Node.js (Bauwerkzeug für Qt WebEngine)", "MIT", ["openssl", "zlib", "brotli", "icu", "nghttp2", "gcc"],
+    ["python", "ninja"], dir="node-v22.20.0",
+    build='cd "$S"\n./configure --prefix=/usr --shared-openssl --shared-zlib --shared-brotli --shared-nghttp2 '
+          '--with-intl=system-icu --openssl-use-def-ca-store --ninja\nmake',
+    package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
+pkg("python-six", "1.17.0", "https://files.pythonhosted.org/packages/source/s/six/six-1.17.0.tar.gz",
+    "Python-2/3-Kompatibilität", "MIT", ["python"], ["python-setuptools", "python-wheel"], style="python", arch="any")
+pkg("python-webencodings", "0.5.1", "https://files.pythonhosted.org/packages/source/w/webencodings/webencodings-0.5.1.tar.gz",
+    "Zeichenkodierungen nach WHATWG", "BSD-3-Clause", ["python"], ["python-setuptools", "python-wheel"],
+    style="python", arch="any")
+pkg("python-html5lib", "1.1", "https://files.pythonhosted.org/packages/source/h/html5lib/html5lib-1.1.tar.gz",
+    "HTML5-Parser (Bauwerkzeug für Qt WebEngine)", "MIT", ["python", "python-six", "python-webencodings"],
+    ["python-setuptools", "python-wheel"], style="python", arch="any")
+QTWEBENGINE_FLAGS = ("-DQT_BUILD_TESTS=OFF -DQT_BUILD_EXAMPLES=OFF -DQT_GENERATE_SBOM=OFF "
+                     "-DFEATURE_qtpdf_build=OFF -DFEATURE_webengine_proprietary_codecs=OFF "
+                     "-DFEATURE_webengine_kerberos=OFF -DFEATURE_webengine_spellchecker=OFF "
+                     "-DFEATURE_webengine_system_icu=ON -DFEATURE_webengine_system_libevent=OFF "
+                     "-DFEATURE_webengine_system_ffmpeg=OFF -DFEATURE_webengine_system_libvpx=OFF "
+                     "-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache")
+pkg("qt6-webengine", QT, f"{QT_URL}qtwebengine-everywhere-src-{QT}.tar.xz",
+    "Qt WebEngine (Chromium) – Browser-Engine für den Safe Exam Browser", "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+    ["qt6-base", "qt6-declarative", "qt6-webchannel", "qt6-positioning", "nss", "nspr", "dbus", "fontconfig",
+     "freetype", "harfbuzz", "icu", "libjpeg-turbo", "libpng", "libwebp", "libxml2", "libxslt", "lcms2", "zlib",
+     "opus", "alsa-lib", "pulseaudio", "pipewire", "libdrm", "mesa", "libxkbcommon", "libxcomposite", "libxdamage",
+     "libxrandr", "libxtst", "libxshmfence", "libxkbfile", "pciutils", "glib2", "systemd"],
+    ["cmake", "ninja", "pkgconf", "perl", "python", "python-html5lib", "nodejs", "gperf", "bison", "flex", "ccache",
+     "qt6-tools"],
+    build='export CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=8G CCACHE_BASEDIR="$S" '
+          'CCACHE_COMPILERCHECK=content CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime,time_macros\n'
+          'mkdir -p "$CCACHE_DIR"\n'
+          'cmake -S "$S" -B "$S/_build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release '
+          '-DCMAKE_SYSTEM_VERSION=6.0 ' + QTWEBENGINE_FLAGS + '\n'
+          'cmake --build "$S/_build"\nccache -s || true',
+    package='DESTDIR="$DESTDIR" cmake --install "$S/_build"\n' + QT_LINKS)
+pkg("seb-linux", "0.6.0", {"url": "https://github.com/Jvr2022/seb-linux/archive/refs/tags/v0.6.0.tar.gz",
+                           "filename": "seb-linux-0.6.0.tar.gz"},
+    "Safe Exam Browser für Linux (Community-Client, Qt 6 mit Qt WebEngine)", "MPL-2.0",
+    ["qt6-base", "qt6-webengine", "zlib", "hicolor-icon-theme", "shared-mime-info"], ["qt6-tools"],
+    dir="seb-linux-0.6.0",
+    build='cd "$S"\n/usr/lib/qt6/bin/qmake seb-linux-qt.pro CONFIG+=force_qtwebengine\nmake',
+    package='cd "$S"\nmake INSTALL_ROOT="$DESTDIR" install')
+
 # ---------------------------------------------------------------------------------------------------
 # Schriften
 # ---------------------------------------------------------------------------------------------------

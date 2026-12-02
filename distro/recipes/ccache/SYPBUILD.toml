@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "ccache"
+version = "4.11.3-1"
+summary = "Compiler-Cache (setzt den Bau von Qt WebEngine über mehrere Etappen fort)"
+license = "GPL-3.0-or-later"
+url = "https://github.com/ccache/ccache/releases/download/v4.11.3/"
+depends = ["zstd", "xxhash"]
+makedepends = ["cmake", "ninja"]
+
+[[source]]
+url = "https://github.com/ccache/ccache/releases/download/v4.11.3/ccache-4.11.3.tar.xz"
+sha256 = "d5a340e199977b7b1e89c0add794132c977fdc2ecc7ca5451e03d43627a1b1be"
+
+[build]
+style = "cmake"
+configure_flags = "-DDEPS=LOCAL -DREDIS_STORAGE_BACKEND=OFF -DHTTP_STORAGE_BACKEND=OFF -DENABLE_TESTING=OFF -DENABLE_DOCUMENTATION=OFF"

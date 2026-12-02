@@ -1,0 +1,23 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "xxhash"
+version = "0.8.3-1"
+summary = "Schnelle Prüfsummen (für ccache)"
+license = "BSD-2-Clause"
+url = "https://github.com/Cyan4973/xxHash/archive/v0.8.3/"
+depends = ["glibc"]
+
+[[source]]
+url = "https://github.com/Cyan4973/xxHash/archive/v0.8.3/xxHash-0.8.3.tar.gz"
+sha256 = "TODO"
+
+[build]
+dir = "xxHash-0.8.3"
+style = "make"
+make_flags = "PREFIX=/usr"
+package = '''
+cd "$S"
+make DESTDIR="$DESTDIR" PREFIX=/usr install
+rm -f "$DESTDIR"/usr/lib/libxxhash.a
+'''

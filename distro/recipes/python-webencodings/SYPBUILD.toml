@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-webencodings"
+version = "0.5.1-1"
+arch = "any"
+summary = "Zeichenkodierungen nach WHATWG"
+license = "BSD-3-Clause"
+url = "https://files.pythonhosted.org/packages/source/w/webencodings/"
+depends = ["python"]
+makedepends = ["python-setuptools", "python-wheel"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/w/webencodings/webencodings-0.5.1.tar.gz"
+sha256 = "b36a1c245f2d304965eb4e0a82848379241dc04b865afcc4aab16748587e1923"
+
+[build]
+style = "python"

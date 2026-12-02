@@ -1,0 +1,27 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "seb-linux"
+version = "0.6.0-1"
+summary = "Safe Exam Browser für Linux (Community-Client, Qt 6 mit Qt WebEngine)"
+license = "MPL-2.0"
+url = "https://github.com/Jvr2022/seb-linux/archive/refs/tags/"
+depends = ["qt6-base", "qt6-webengine", "zlib", "hicolor-icon-theme", "shared-mime-info"]
+makedepends = ["qt6-tools"]
+
+[[source]]
+url = "https://github.com/Jvr2022/seb-linux/archive/refs/tags/v0.6.0.tar.gz"
+sha256 = "e1c0752e52b6dd73b611427240f3c3a83bf8a0027b918c4ce191577a66e6b24c"
+filename = "seb-linux-0.6.0.tar.gz"
+
+[build]
+dir = "seb-linux-0.6.0"
+build = '''
+cd "$S"
+/usr/lib/qt6/bin/qmake seb-linux-qt.pro CONFIG+=force_qtwebengine
+make
+'''
+package = '''
+cd "$S"
+make INSTALL_ROOT="$DESTDIR" install
+'''

@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-six"
+version = "1.17.0-1"
+arch = "any"
+summary = "Python-2/3-Kompatibilität"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/s/six/"
+depends = ["python"]
+makedepends = ["python-setuptools", "python-wheel"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/s/six/six-1.17.0.tar.gz"
+sha256 = "ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81"
+
+[build]
+style = "python"
