@@ -2057,7 +2057,10 @@ pkg("swtpm", "0.10.1", {"url": "https://github.com/stefanberger/swtpm/archive/v0
 
 # Große C++-Bauten (WebKit, Chromium) brauchen länger als eine CI-Etappe: ccache im Bau-chroot (Teil des
 # Zwischenstands) übernimmt die schon übersetzten Teile in die nächste Etappe. DESTDIR gilt erst beim Paketieren.
-CCACHE_BUILD = ('unset DESTDIR\nexport CCACHE_DIR=/var/cache/ccache-{name} CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" '
+# Mit voller Parallelität erstickten WebKit/Chromium den CI-Rechner (»runner lost communication«): 3 Jobs,
+# niedrige Priorität (NINJAFLAGS gilt auch für den Chromium-Teil von Qt WebEngine)
+HEAVY_BUILD = 'nice -n 15 cmake --build "$S/_build" -j3'
+CCACHE_BUILD = ('unset DESTDIR\nexport NINJAFLAGS=-j3 CCACHE_DIR=/var/cache/ccache-{name} CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" '
                 'CCACHE_COMPILERCHECK=content CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime,time_macros\n'
                 'mkdir -p "$CCACHE_DIR"\n')
 # Kiosk-Browser für den Prüfungsmodus: WPE WebKit (für eingebettete Geräte und Kiosks) mit dem Starter cog.
@@ -2105,7 +2108,7 @@ pkg("wpewebkit", "2.50.0", "https://wpewebkit.org/releases/wpewebkit-2.50.0.tar.
           "-DENABLE_WEB_CODECS=OFF -DENABLE_MEDIA_SESSION=OFF -DENABLE_GAMEPAD=OFF -DENABLE_SPEECH_SYNTHESIS=OFF "
           "-DENABLE_ENCRYPTED_MEDIA=OFF -DUSE_ATK=OFF -DUSE_LIBBACKTRACE=OFF -DUSE_SYSPROF_CAPTURE=OFF "
           "-DUSE_WOFF2=OFF -DENABLE_WPE_PLATFORM=OFF -DENABLE_BUBBLEWRAP_SANDBOX=ON -DENABLE_JOURNALD_LOG=ON "
-          "-DUSE_LIBHYPHEN=OFF -DENABLE_MINIBROWSER=OFF -DENABLE_API_TESTS=OFF -Wno-dev" + '\ncmake --build "$S/_build"\nccache -s || true',
+          "-DUSE_LIBHYPHEN=OFF -DENABLE_MINIBROWSER=OFF -DENABLE_API_TESTS=OFF -Wno-dev" + '\n' + HEAVY_BUILD + '\nccache -s || true',
     package='DESTDIR="$DESTDIR" cmake --install "$S/_build"')
 pkg("cog", "0.18.5", "https://wpewebkit.org/releases/cog-0.18.5.tar.xz",
     "Kiosk-Browser auf WPE WebKit (ohne Adressleiste, mit Inhaltsfilter)", "MIT",
@@ -2155,12 +2158,12 @@ pkg("qt6-webengine", QT, f"{QT_URL}qtwebengine-everywhere-src-{QT}.tar.xz",
      "qt6-tools"],
     # DESTDIR ist beim Bauen gesetzt: ohne »unset« installiert der Teilbau das Hilfsprogramm gn ins Paket statt
     # nach _build/install/bin, und der Chromium-Teil findet es nicht (»Could not find suitable gn to run«)
-    build='unset DESTDIR\nexport CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" '
+    build='unset DESTDIR\nexport NINJAFLAGS=-j3 CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" '
           'CCACHE_COMPILERCHECK=content CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime,time_macros\n'
           'mkdir -p "$CCACHE_DIR"\n'
           'cmake -S "$S" -B "$S/_build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release '
           '-DCMAKE_SYSTEM_VERSION=6.0 ' + QTWEBENGINE_FLAGS + '\n'
-          'cmake --build "$S/_build"\nccache -s || true',
+          + HEAVY_BUILD + '\nccache -s || true',
     package='DESTDIR="$DESTDIR" cmake --install "$S/_build"\n' + QT_LINKS, rel=2)
 pkg("seb-linux", "0.6.0", {"url": "https://github.com/Jvr2022/seb-linux/archive/refs/tags/v0.6.0.tar.gz",
                            "filename": "seb-linux-0.6.0.tar.gz"},

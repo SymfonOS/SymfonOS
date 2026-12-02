@@ -16,10 +16,10 @@ sha256 = "99cb0792abc2e39b299d73d8e2aa076b9ebcd55c3f4a4b5fd514eef5a62d03ab"
 [build]
 build = '''
 unset DESTDIR
-export CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" CCACHE_COMPILERCHECK=content CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime,time_macros
+export NINJAFLAGS=-j3 CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" CCACHE_COMPILERCHECK=content CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime,time_macros
 mkdir -p "$CCACHE_DIR"
 cmake -S "$S" -B "$S/_build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_VERSION=6.0 -DQT_BUILD_TESTS=OFF -DQT_BUILD_EXAMPLES=OFF -DQT_GENERATE_SBOM=OFF -DFEATURE_qtpdf_build=OFF -DFEATURE_webengine_proprietary_codecs=OFF -DFEATURE_webengine_kerberos=OFF -DFEATURE_webengine_spellchecker=OFF -DFEATURE_webengine_system_icu=ON -DFEATURE_webengine_system_libevent=OFF -DFEATURE_webengine_system_ffmpeg=OFF -DFEATURE_webengine_system_libvpx=OFF -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-cmake --build "$S/_build"
+nice -n 15 cmake --build "$S/_build" -j3
 ccache -s || true
 '''
 package = '''
