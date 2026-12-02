@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # symfonos-exam – abgeschotteter Prüfungsmodus für symfonOS
 #
-#   symfonos-exam start --url URL [--allow DOMAIN]... [--seb DATEI.seb] [--minutes N] [--yes]
+#   symfonos-exam start --url URL [--allow DOMAIN]... [--minutes N] [--yes]
+#   symfonos-exam start --seb DATEI.seb|sebs://LINK [--allow DOMAIN]...   (Safe Exam Browser direkt im System)
 #   symfonos-exam vm --image WINDOWS.qcow2 [--allow DOMAIN]... [--bios]   (UEFI + TPM 2.0 über swtpm, sonst BIOS)
 #   symfonos-exam stop | status | refresh
 #   symfonos-exam boot        (Dienst symfonos-exam-boot: nach einem Neustart Sperren wieder setzen)
@@ -19,7 +20,28 @@ MODPROBE=/run/modprobe.d/symfonos-exam.conf
 EXAM_HOME=/var/lib/symfonos-exam
 STOP_UNITS=(bluetooth.service sshd.service ollama.service avahi-daemon.service cups.service
             kdeconnectd.service teamviewerd.service anydesk.service rustdesk.service)
+# Safe Exam Browser direkt im System (Paket seb-linux, Qt WebEngine); das AppImage nur als Ausweichmöglichkeit
+SEB_BIN=/usr/bin/safe-exam-browser
 SEB_APPIMAGE=${SEB_LINUX_APPIMAGE:-/opt/seb-linux/SafeExamBrowser.AppImage}
+
+seb_command() {
+  if [[ -x $SEB_BIN ]]; then echo "$SEB_BIN"
+  elif [[ -x $SEB_APPIMAGE ]]; then echo "$SEB_APPIMAGE"
+  fi
+}
+
+# Startadresse aus einer unverschlüsselten .seb-Datei (XML-plist oder JSON) bzw. einem seb(s)://-Link
+seb_start_host() {
+  local src=$1 url=""
+  if [[ $src =~ ^sebs?:// ]]; then
+    url=${src/#seb:/http:}; url=${url/#sebs:/https:}
+  elif [[ -r $src ]]; then
+    url=$(tr -d '\n' < "$src" | sed -n 's|.*<key>startURL</key>[[:space:]]*<string>\([^<]*\)</string>.*|\1|p')
+    [[ -n $url ]] || url=$(tr -d '\n' < "$src" | sed -n 's|.*"startURL"[[:space:]]*:[[:space:]]*"\([^"]*\)".*|\1|p')
+  fi
+  [[ -n $url ]] || return 0
+  url=${url#*://}; url=${url%%/*}; echo "${url%%:*}"
+}
 COG_FILTER=$STATE/content-filter.json
 # Windows-VM: UEFI-Variablen und TPM-Zustand je Abbild bleiben über Prüfungen hinweg erhalten
 VMSTATE=/var/lib/symfonos-exam-vm
@@ -44,7 +66,7 @@ parse() {
     case "$1" in
       --url) URL=$2; shift 2 ;;
       --allow) ALLOW+=("$2"); shift 2 ;;
-      --seb) SEB=$(realpath "$2"); MODE=seb; shift 2 ;;
+      --seb) if [[ $2 =~ ^sebs?:// ]]; then SEB=$2; else SEB=$(realpath "$2"); fi; MODE=seb; shift 2 ;;
       --image) IMAGE=$(realpath "$2"); MODE=vm; shift 2 ;;
       --bios) FIRMWARE=bios; shift ;;
       --minutes) MINUTES=$2; shift 2 ;;
@@ -55,6 +77,10 @@ parse() {
   if [[ -n $URL ]]; then
     local host=${URL#*://}; host=${host%%/*}; host=${host%%:*}
     ALLOW+=("$host")
+  fi
+  if [[ $MODE == seb ]]; then
+    local h; h=$(seb_start_host "$SEB")
+    [[ -n $h ]] && ALLOW+=("$h")
   fi
   # Duplikate entfernen
   mapfile -t ALLOW < <(printf '%s\n' "${ALLOW[@]}" | awk 'NF && !seen[$0]++')
@@ -191,7 +217,7 @@ export MOZ_ENABLE_WAYLAND=1 HOME=$EXAM_HOME
 BROWSER=$BROWSER
 while [ -e $STATE/active ]; do
   case "$MODE" in
-    seb) "$SEB_APPIMAGE" "$SEB" ;;
+    seb) QT_QPA_PLATFORM=wayland $(seb_command) "$SEB" ;;
     vm)  $(vm_command) ;;
     *)   if [ "$BROWSER" = firefox ]; then
            firefox --kiosk --no-remote --profile "$EXAM_HOME/ff" "$URL"
@@ -274,7 +300,7 @@ cmd_start() {
   case $MODE in
     browser) [[ -n $URL ]] || die "--url fehlt"
              [[ $(browser_kind) != none ]] || die "Kein Kiosk-Browser gefunden (cog oder firefox)" ;;
-    seb) [[ -x $SEB_APPIMAGE ]] || die "seb-linux nicht gefunden ($SEB_APPIMAGE). Siehe Handbuch: Prüfungsmodus." ;;
+    seb) [[ -n $(seb_command) ]] || die "Safe Exam Browser fehlt: sudo syp install seb-linux" ;;
     vm) command -v qemu-system-x86_64 >/dev/null || die "QEMU fehlt: sudo syp install qemu"
         [[ -r /dev/kvm ]] || die "KVM nicht verfügbar (Virtualisierung im BIOS aktivieren)"
         [[ $FIRMWARE == bios ]] || { command -v swtpm >/dev/null || die "swtpm fehlt: sudo syp install swtpm (oder --bios)"

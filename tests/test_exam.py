@@ -65,3 +65,15 @@ def test_vm_uefi_with_swtpm():
     text = EXAM.read_text()
     assert "swtpm socket --tpm2" in text and "-device tpm-tis,tpmdev=tpm0" in text
     assert "edk2-x86_64-secure-code.fd" in text and "--bios" in text
+
+
+def test_seb_start_host_allowed(tmp_path):
+    """--seb gibt die Startadresse der Prüfung frei (unverschlüsselte .seb-Datei oder sebs://-Link)."""
+    seb = tmp_path / "pruefung.seb"
+    seb.write_text('<?xml version="1.0"?>\n<plist version="1.0"><dict>\n<key>startURL</key>\n'
+                   '<string>https://moodle.uni.example/mod/quiz/view.php?id=7</string>\n</dict></plist>\n')
+    out = render("--seb", str(seb))
+    assert "moodle\\\\.uni\\\\.example" in out
+    out = render("--seb", "sebs://exam.example.org/pruefung.seb")
+    assert "exam\\\\.example\\\\.org" in out
+    assert "/usr/bin/safe-exam-browser" in EXAM.read_text()

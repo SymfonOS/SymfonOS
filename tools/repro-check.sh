@@ -28,7 +28,7 @@ import os, sys, time, tomllib
 recipes, cache, pool, n, max_mb = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
 only = [x for x in sys.argv[6].split(",") if x]
 max_pkg = float(sys.argv[7])
-SLOW = {"python-pyqt6"}
+SLOW = {"python-pyqt6", "qt6-webengine", "wpewebkit", "nodejs"}
 have = {f: os.path.join(d, f) for d, _, fs in os.walk(pool) for f in fs if f.endswith(".syp")}
 cand = []
 for d in sorted(os.listdir(recipes)):
