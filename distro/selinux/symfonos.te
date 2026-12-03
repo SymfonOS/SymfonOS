@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.16)
+policy_module(symfonos, 1.17)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -135,7 +135,7 @@ gen_require(`
 	type systemd_networkd_t, systemd_pcrphase_t, xkb_var_lib_t, dosfs_t, local_login_t, init_t;
 	type cgroup_t, mount_runtime_t, nsfs_t, etc_t, auditctl_t, auditd_log_t, devicekit_disk_t;
 	type systemd_locale_t, systemd_logind_t;
-	class file { getattr open read };
+	class file { getattr open read ioctl };
 	class dir { getattr search open read };
 	class lnk_file { getattr read };
 	class key search;
@@ -151,7 +151,7 @@ allow systemd_networkd_t mount_runtime_t:dir search;
 # systemd-logind prüft die EFI-Partition (/efi, vfat) wie /boot
 allow systemd_logind_t dosfs_t:dir { getattr search open read };
 # Boot-Einträge aus /efi/loader (loader.conf, entries/*.conf) für »Neustart in …«
-allow systemd_logind_t dosfs_t:file { getattr open read };
+allow systemd_logind_t dosfs_t:file { getattr open read ioctl };
 # systemd-tpm2-setup: Namensräume prüfen, OpenSSL-Konfiguration über den Verweis der Krypto-Richtlinie lesen
 allow systemd_pcrphase_t nsfs_t:file getattr;
 allow systemd_pcrphase_t etc_t:lnk_file { getattr read };
@@ -208,3 +208,14 @@ allow systemd_tmpfiles_t uuidd_var_lib_t:dir { create getattr setattr open read 
 # polkitd fragt PID 1 nach der Unit eines Prozesses (GetUnitByPIDFD, Sitzungserkennung für Berechtigungen);
 # systemd prüft dafür »system status« (USER_AVC im Desktop-Test).
 allow policykit_t init_t:system status;
+
+gen_require(`
+	type unconfined_t, systemd_user_runtime_dir_t, user_tmp_t;
+	class user_namespace create;
+	class sock_file { getattr unlink };
+')
+# Sandboxen mit bubblewrap (WebKit/cog im Prüfungsmodus, Flatpak-Programme, Qt WebEngine) legen einen
+# User-Namespace an; ohne diese Regel scheitern sie mit »bwrap: Creating new namespace failed: Permission denied«
+allow unconfined_t self:user_namespace create;
+# systemd-user-runtime-dir räumt /run/user/UID beim Abmelden auf (Sockets von PipeWire und Wayland)
+allow systemd_user_runtime_dir_t user_tmp_t:sock_file { getattr unlink };
