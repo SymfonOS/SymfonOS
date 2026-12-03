@@ -105,12 +105,24 @@ sig = ".asc"
 keys = ["EC3CFE88F6CA0788774F5C1D1AA44BE649DE760A"]
 sig = ".sig"
 
+[cage]
+keys = ["34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48"]
+sig = ".sig"
+
 ["cairomm1.0"]
 keys = ["6CB445A816504714AA4962579EBA155FCC12D2C0"]
 sig = ".asc"
 
+[ccache]
+keys = ["5A939A71A46792CF57866A51996DDA075594ADB8"]
+sig = ".asc"
+
 [checkpolicy]
 keys = ["68D21823342A13683AEB3E4EFB4C685B5DC1C13E"]
+sig = ".asc"
+
+[cog]
+keys = ["5AA3BC334FD7E3369E7C77B291C559DBE4C9123B"]
 sig = ".asc"
 
 [coreutils]
@@ -234,6 +246,10 @@ sig = ".sig"
 [freetype]
 keys = ["E30674707856409FF1948010BE6C3AAC63AD8E3F"]
 sig = ".sig"
+
+[fuse2]
+keys = ["ED31791B2C5C1613AF388B8AD113FCAC3C4E599F"]
+sig = ".asc"
 
 [gawk]
 keys = ["D1967C63788713177D861ED7DF597815937EC0D2"]
@@ -805,6 +821,10 @@ sig = "git-tag"
 keys = ["D07BD8662C56CB291B316EB2F5675605C74E02CF"]
 sig = ".sig"
 
+[libpsl]
+keys = ["1CB27DBC98614B2D5841646D08302DB6A2670428"]
+sig = ".sig"
+
 [libqmi]
 keys = ["3A948E16E8860C68CD68441D734614319E26A433"]
 sig = "git-tag"
@@ -837,6 +857,10 @@ sig = ".asc"
 keys = ["E0FFBD975397F77A32AB76ECB6301D9E1BBEAC08"]
 sig = ".sig"
 
+[libslirp]
+keys = ["900CB024B67931D40F82304BD0178C767D069EE6"]
+sig = "git-tag"
+
 [libsm]
 keys = ["4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E"]
 sig = ".sig"
@@ -861,6 +885,10 @@ sig = ".sig"
 keys = ["FA26CA784BE188927F22B99F6570EA01146F7354"]
 sig = ".sig"
 
+[libtpms]
+keys = ["B818B9CADF9089C2D5CEC66B75AD65802A0B4211"]
+sig = "git-tag"
+
 [libunistring]
 keys = ["9001B85AF9E1B83DF1BDA942F5BE8B267C6A406D"]
 sig = ".sig"
@@ -883,6 +911,10 @@ sig = ".sig"
 
 [libwebp]
 keys = ["6B0E6B70976DE303EDF2F601F9C3D6BDB8232B5D"]
+sig = ".asc"
+
+[libwpe]
+keys = ["5AA3BC334FD7E3369E7C77B291C559DBE4C9123B"]
 sig = ".asc"
 
 [libx11]
@@ -1133,6 +1165,10 @@ sig = ".sig"
 keys = ["8C5F7146A1757A65E2422A94D70D1A666ACF2B21"]
 sig = ".sig"
 
+[nghttp2]
+keys = ["F4F3B91474D1EB29889BD0EF7E8403D5D673C366"]
+sig = ".asc"
+
 [npth]
 keys = ["6DAA6E64A76D2840571B4902528897B826403ADA"]
 sig = ".sig"
@@ -1279,6 +1315,10 @@ sig = ".asc"
 keys = ["CB9387521E1EE0127DA804843FDBB55084CC5D84"]
 sig = ".sig"
 
+[qemu]
+keys = ["CEACC9E15534EBABB82D3FA03353C9CEF108B584"]
+sig = ".sig"
+
 [qpdf]
 keys = ["C2C96B10011FE009E6D1DF828A75D10998012C7E"]
 sig = ".asc"
@@ -1369,6 +1409,10 @@ sig = ".sig"
 keys = ["59D1E9CCBA2B376704FDD35BA9F4C021CEA470FB"]
 sig = ".sig"
 
+[swtpm]
+keys = ["B818B9CADF9089C2D5CEC66B75AD65802A0B4211"]
+sig = "git-tag"
+
 [syndication]
 keys = ["90A968ACA84537CC27B99EAF2C8DF587A6D4AAC1"]
 sig = ".sig"
@@ -1438,6 +1482,18 @@ keys = ["B3F2469D78D78BD09D366F37C94035C21B4F2AEB"]
 sig = ".sign"
 uncompressed = true
 tar_sig = true
+
+[wlroots]
+keys = ["34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48"]
+sig = ".sig"
+
+[wpebackend-fdo]
+keys = ["5AA3BC334FD7E3369E7C77B291C559DBE4C9123B"]
+sig = ".asc"
+
+[wpewebkit]
+keys = ["5AA3BC334FD7E3369E7C77B291C559DBE4C9123B"]
+sig = ".asc"
 
 [xauth]
 keys = ["4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E"]
