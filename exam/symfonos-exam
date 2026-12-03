@@ -244,6 +244,12 @@ Relogin=true
 EOF
 }
 
+# Display-Manager neu starten; die Startbegrenzung von systemd zählt auch frühere Abmeldungen mit
+restart_dm() {
+  systemctl reset-failed display-manager.service 2>/dev/null || true
+  systemctl restart display-manager
+}
+
 # Laufzeit-Sperren (gehen bei einem Neustart verloren): Firewall, Dienste, USB, SysRq
 lockdown() {
   mapfile -t ALLOW < "$STATE/allow"
@@ -260,6 +266,8 @@ lockdown() {
   log "USB-Datenträger sperren, SysRq aus"
   install -d /run/modprobe.d
   printf 'install usb_storage /bin/false\ninstall uas /bin/false\n' > "$MODPROBE"
+  # unter sudo angelegt trüge die Datei user_tmpfs_t: modprobe (kmod_t) dürfte sie nicht lesen
+  if command -v chcon >/dev/null && selinuxenabled 2>/dev/null; then chcon -t modules_conf_t "$MODPROBE" || true; fi
   modprobe -r uas usb_storage 2>/dev/null || true
   sysctl -q kernel.sysrq=0
 }
@@ -317,8 +325,9 @@ cmd_start() {
   # Ab hier ist das System verändert: »active« zuerst anlegen, damit »stop« alles zurücknimmt; scheitert ein
   # Schritt, stellt der EXIT-Trap den Normalbetrieb sofort wieder her (sonst bliebe die Firewall-Sperre stehen)
   touch "$STATE/active"
-  local started=
-  trap '[[ -n $started ]] || { echo "Fehler: Start fehlgeschlagen, Normalbetrieb wird wiederhergestellt" >&2; cmd_stop --yes; }' EXIT
+  # global (nicht local): der EXIT-Trap läuft erst nach dem Ende der Funktion
+  EXAM_STARTED=
+  trap '[[ -n $EXAM_STARTED ]] || { echo "Fehler: Start fehlgeschlagen, Normalbetrieb wird wiederhergestellt" >&2; cmd_stop --yes; }' EXIT
   printf '%s\n' "${ALLOW[@]}" > "$STATE/allow"
   printf 'MODE=%q\nURL=%q\nSEB=%q\nIMAGE=%q\nFIRMWARE=%q\nSTARTED=%q\n' "$MODE" "$URL" "$SEB" "$IMAGE" "$FIRMWARE" "$(date -Iseconds)" > "$STATE/info"
   [[ $MODE == vm ]] && prepare_vm
@@ -339,9 +348,9 @@ cmd_start() {
   fi
   write_session
   timers
-  started=1
+  EXAM_STARTED=1
   log "Prüfungssitzung startet"
-  systemctl restart display-manager
+  restart_dm
 }
 
 cmd_refresh() {  # CDN-Adressen ändern sich: Allowlist regelmäßig neu auflösen
@@ -371,7 +380,7 @@ cmd_stop() {
   fi
   loginctl terminate-user exam 2>/dev/null || true
   rm -rf "${EXAM_HOME:?}"/* "$STATE"
-  systemctl restart display-manager
+  restart_dm
   log "Normalbetrieb wiederhergestellt"
 }
 

@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.15)
+policy_module(symfonos, 1.16)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -136,7 +136,7 @@ gen_require(`
 	type cgroup_t, mount_runtime_t, nsfs_t, etc_t, auditctl_t, auditd_log_t, devicekit_disk_t;
 	type systemd_locale_t, systemd_logind_t;
 	class file { getattr open read };
-	class dir { getattr search };
+	class dir { getattr search open read };
 	class lnk_file { getattr read };
 	class key search;
 ')
@@ -149,7 +149,9 @@ allow systemd_locale_t xkb_var_lib_t:lnk_file { getattr read };
 allow systemd_networkd_t cgroup_t:file { getattr open read };
 allow systemd_networkd_t mount_runtime_t:dir search;
 # systemd-logind prüft die EFI-Partition (/efi, vfat) wie /boot
-allow systemd_logind_t dosfs_t:dir { getattr search };
+allow systemd_logind_t dosfs_t:dir { getattr search open read };
+# Boot-Einträge aus /efi/loader (loader.conf, entries/*.conf) für »Neustart in …«
+allow systemd_logind_t dosfs_t:file { getattr open read };
 # systemd-tpm2-setup: Namensräume prüfen, OpenSSL-Konfiguration über den Verweis der Krypto-Richtlinie lesen
 allow systemd_pcrphase_t nsfs_t:file getattr;
 allow systemd_pcrphase_t etc_t:lnk_file { getattr read };
