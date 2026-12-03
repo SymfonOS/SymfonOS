@@ -339,6 +339,16 @@ CHECKS = [
      "sudo symfonos-exam stop --yes >/dev/null 2>&1; sleep 3; "
      "sudo nft list table inet symfonos_exam >/dev/null 2>&1 && echo sperre-noch-aktiv || echo sperre-aufgehoben",
      300, r"kiosk-ok\s+sperre-aufgehoben", "desktop"),
+    # Safe Exam Browser direkt im System: unverschlüsselte .seb-Datei mit Startadresse, Kiosk mit seb-linux
+    ("Prüfungsmodus mit Safe Exam Browser",
+     "printf '%s\\n' '<?xml version=\"1.0\" encoding=\"UTF-8\"?>' '<plist version=\"1.0\"><dict>' "
+     "'<key>startURL</key><string>https://github.com/</string>' '</dict></plist>' > /tmp/pruefung.seb; "
+     "sudo symfonos-exam start --seb /tmp/pruefung.seb --yes --minutes 10 >/dev/null 2>&1; sleep 45; "
+     "pgrep -u exam -x cage >/dev/null && pgrep -u exam -f safe-exam-browser >/dev/null && echo seb-ok; "
+     "sudo tail -n 15 /var/lib/symfonos-exam/session.log > /tmp/seb-diag.txt 2>&1; "
+     "sudo symfonos-exam stop --yes >/dev/null 2>&1; sleep 3; "
+     "sudo nft list table inet symfonos_exam >/dev/null 2>&1 && echo sperre-noch-aktiv || echo sperre-aufgehoben",
+     300, r"seb-ok\s+sperre-aufgehoben", "desktop"),
 ]
 # nur berichten, nicht scheitern lassen
 INFO = [
@@ -362,6 +372,7 @@ INFO = [
      "'s/.*denied  (\\{[^}]*\\}) for .*comm=\"([^\"]*)\".*scontext=[^:]*:[^:]*:([^:]*):.*tcontext=[^:]*:[^:]*:([^:]*):.*tclass=([a-z_]*).*/"
      "\\1 \\2 \\3 -> \\4:\\5/' | sort | uniq -c | sort -rn | head -n 20; sudo semodule -B && echo semodule-B-ok; "
      "sudo journalctl -b -u systemd-timedated --no-pager -o cat | tail -n 5", 400),
+    ("Diagnose Safe Exam Browser", "cat /tmp/seb-diag.txt 2>/dev/null | tr -d '_' | tail -n 15"),
     ("Diagnose Prüfungsmodus", "cat /tmp/exam-diag.txt 2>/dev/null | tr -d '_' | tail -n 60", 60),
     ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
 ]
