@@ -57,7 +57,7 @@ def test_cog_content_filter():
 
 def test_session_uses_cog_and_sdl():
     text = EXAM.read_text()
-    assert "cog --platform=wayland --content-filter=" in text
+    assert "cog --platform=wl --content-filter=" in text
     assert "-display sdl -full-screen" in text and "display gtk" not in text
 
 
