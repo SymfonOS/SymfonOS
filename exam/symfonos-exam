@@ -223,7 +223,7 @@ while [ -e $STATE/active ]; do
     *)   if [ "$BROWSER" = firefox ]; then
            firefox --kiosk --no-remote --profile "$EXAM_HOME/ff" "$URL"
          else
-           cog --platform=wayland --content-filter=$COG_FILTER --enable-sandbox "$URL"
+           cog --platform=wl --content-filter=$COG_FILTER --enable-sandbox "$URL"
          fi ;;
   esac
   sleep 1
