@@ -331,7 +331,10 @@ CHECKS = [
      "sudo symfonos-exam start --url https://github.com --yes --minutes 10 >/dev/null 2>&1; sleep 45; "
      "{ systemctl is-active display-manager; cat /etc/sddm.conf.d/90-symfonos-exam.conf; "
      "ls -l /usr/share/wayland-sessions/; loginctl list-sessions --no-legend; pgrep -a -u exam; "
-     "sudo journalctl -b -u sddm --no-pager -o cat | tail -n 40; } > /tmp/exam-diag.txt 2>&1; "
+     "u=$(id -u exam); ls /run/user/$u; w=$(ls /run/user/$u 2>/dev/null | grep -m1 '^wayland-[0-9]*$'); "
+     "sudo -u exam env XDG_RUNTIME_DIR=/run/user/$u WAYLAND_DISPLAY=$w timeout 15 cog --platform=wayland "
+     "https://github.com 2>&1 | tail -n 25; sudo tail -n 25 /var/lib/symfonos-exam/session.log; } "
+     "> /tmp/exam-diag.txt 2>&1; "
      "pgrep -u exam -x cage >/dev/null && pgrep -u exam -x cog >/dev/null && echo kiosk-ok; "
      "sudo symfonos-exam stop --yes >/dev/null 2>&1; sleep 3; "
      "sudo nft list table inet symfonos_exam >/dev/null 2>&1 && echo sperre-noch-aktiv || echo sperre-aufgehoben",
@@ -359,7 +362,7 @@ INFO = [
      "'s/.*denied  (\\{[^}]*\\}) for .*comm=\"([^\"]*)\".*scontext=[^:]*:[^:]*:([^:]*):.*tcontext=[^:]*:[^:]*:([^:]*):.*tclass=([a-z_]*).*/"
      "\\1 \\2 \\3 -> \\4:\\5/' | sort | uniq -c | sort -rn | head -n 20; sudo semodule -B && echo semodule-B-ok; "
      "sudo journalctl -b -u systemd-timedated --no-pager -o cat | tail -n 5", 400),
-    ("Diagnose Prüfungsmodus", "cat /tmp/exam-diag.txt 2>/dev/null | tr -d '_' | tail -n 60"),
+    ("Diagnose Prüfungsmodus", "cat /tmp/exam-diag.txt 2>/dev/null | tr -d '_' | tail -n 60", 60),
     ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
 ]
 

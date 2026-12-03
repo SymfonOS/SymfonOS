@@ -214,6 +214,7 @@ write_session() {
 #!/bin/sh
 # Wird als Benutzer exam in cage ausgeführt; startet die Anwendung bei Absturz/Schließen neu.
 export MOZ_ENABLE_WAYLAND=1 HOME=$EXAM_HOME
+exec >>"$EXAM_HOME/session.log" 2>&1   # Fehler des Browsers nachvollziehbar (wird mit der Prüfung gelöscht)
 BROWSER=$BROWSER
 while [ -e $STATE/active ]; do
   case "$MODE" in
