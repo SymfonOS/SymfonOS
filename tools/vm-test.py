@@ -329,7 +329,9 @@ CHECKS = [
     # zuletzt: startet die Kiosk-Sitzung (Neustart des Display-Managers, Firewall-Allowlist) und beendet sie wieder
     ("Prüfungsmodus (Kiosk mit cog)",
      "sudo symfonos-exam start --url https://github.com --yes --minutes 10 >/dev/null && sleep 30 && "
-     "pgrep -u exam -x cage >/dev/null && pgrep -u exam -x cog >/dev/null && echo kiosk-ok; "
+     "pgrep -u exam -x cage >/dev/null && pgrep -u exam -x cog >/dev/null && echo kiosk-ok || "
+     "{ systemctl is-active display-manager; journalctl -b -u sddm --no-pager -o cat | tail -n 15; "
+     "pgrep -a -u exam | head; }; "
      "sudo symfonos-exam stop --yes >/dev/null; sleep 3; "
      "sudo nft list table inet symfonos_exam >/dev/null 2>&1 && echo sperre-noch-aktiv || echo sperre-aufgehoben",
      240, r"kiosk-ok\s+sperre-aufgehoben", "desktop"),
