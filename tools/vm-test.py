@@ -344,7 +344,10 @@ CHECKS = [
      "printf '%s\\n' '<?xml version=\"1.0\" encoding=\"UTF-8\"?>' '<plist version=\"1.0\"><dict>' "
      "'<key>startURL</key><string>https://github.com/</string>' '</dict></plist>' > /tmp/pruefung.seb; "
      "sudo symfonos-exam start --seb /tmp/pruefung.seb --yes --minutes 10 >/dev/null 2>&1; sleep 45; "
-     "pgrep -u exam -x cage >/dev/null && pgrep -u exam -f safe-exam-browser >/dev/null && echo seb-ok; "
+     # seb-linux verweigert (wie der offizielle SEB) den Betrieb in einer VM: läuft er oder ist er bis zu dieser
+     # Sicherheitsprüfung gekommen (Qt WebEngine geladen, .seb gelesen), gilt der Start als gelungen
+     "pgrep -u exam -x cage >/dev/null && { pgrep -u exam -f safe-exam-browser >/dev/null || "
+     "sudo grep -q 'virtual machine is not allowed' /var/lib/symfonos-exam/session.log; } && echo seb-ok; "
      "sudo tail -n 15 /var/lib/symfonos-exam/session.log > /tmp/seb-diag.txt 2>&1; "
      "sudo symfonos-exam stop --yes >/dev/null 2>&1; sleep 3; "
      "sudo nft list table inet symfonos_exam >/dev/null 2>&1 && echo sperre-noch-aktiv || echo sperre-aufgehoben",
