@@ -50,7 +50,8 @@ Zusätzlich während einer Prüfung:
 ## Pakete in symfonOS
 
 Der Prüfungsmodus steckt im Paket `symfonos-exam` (Teil von `symfonos-base`). Die grafischen Bestandteile sind
-eigene Pakete, aus Quellcode gebaut (`tools/desktop-recipes.py`, Abschnitt »Prüfungsmodus«). seb-linux braucht
+eigene Pakete, aus Quellcode gebaut (`tools/desktop-recipes.py`, Abschnitt »Prüfungsmodus«). cage, cog, seb-linux und
+fuse2 sind seit dem 03.12.2026 Teil des Desktop-ISO; der VM-Test startet den Prüfungsmodus und beendet ihn wieder. seb-linux braucht
 Qt WebEngine: sein WebKitGTK-Zweig ist nur ein Platzhalter, der keine Seite anzeigt. Qt WebEngine (Chromium) baut auf
 einem CI-Rechner länger als eine Bauetappe; ccache im Bau-chroot trägt den Fortschritt in die nächste Etappe.
 

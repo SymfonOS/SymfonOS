@@ -23,10 +23,8 @@ args=(buildall "$RECIPES" --repo "$PKGREPO" --root "$SYM" -k "$SYP_KEY" --name s
 [[ -n "${ONLY:-}" ]] && args+=(--only "$ONLY")
 [[ -n "${KEEP_GOING:-}" ]] && args+=(--keep-going)
 log "syp ${args[*]}"
-# Rezepte im Aufbau (noch in keinem ISO-Metapaket): ein Fehlschlag hier hält ISO und Updates nicht auf
-NONBLOCKING=${NONBLOCKING-"seatd wlroots cage unifdef ruby libpsl nghttp2 glib-networking libsoup3 libwpe
-  wpebackend-fdo wpewebkit cog fuse2 libslirp qemu libtpms swtpm xxhash ccache nodejs python-six
-  python-webencodings python-html5lib qt6-webengine seb-linux"}
+# Rezepte, die in keinem ISO-Metapaket stehen (optional nachinstallierbar): ein Fehlschlag hält ISO und Updates nicht auf
+NONBLOCKING=${NONBLOCKING-"qemu libslirp libtpms swtpm"}
 out=$(mktemp)
 rc=0
 "$SYP" "${args[@]}" 2>&1 | tee "$out" || rc=${PIPESTATUS[0]}

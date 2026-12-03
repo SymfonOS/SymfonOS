@@ -2256,10 +2256,11 @@ DESKTOP = ["symfonos-base", "symfonos-desktop-config", "plasma-desktop", "plasma
            "kactivitymanagerd", "kglobalacceld", "kimageformats", "qt6-imageformats", "qt6-translations",
            "qt6-wayland", "mesa", "vulkan-loader", "libva", "pipewire", "wireplumber", "alsa-utils", "ffmpeg",
            "xdg-user-dirs", "networkmanager", "networkmanager-openvpn", "networkmanager-l2tp", "openconnect", "plasma-nm", "bluez", "bluedevil", "rtkit", "wireless-regdb", "udisks2", "cups", "cups-filters", "nss-mdns", "print-manager", "flatpak", "discover", "flatpak-kcm", "konsole", "dolphin", "kate", "ark", "gwenview", "okular", "dragon", "haruna", "elisa", "kdenlive", "krita", "blender", "ardour", "spectacle", "symfonos-tools", "kcalc", "kcharselect",
+           "cage", "cog", "seb-linux", "fuse2",
            "inter-font", "jetbrains-mono-font", "dejavu-fonts", "noto-color-emoji", "hunspell", "upower",
            "accountsservice", "polkit"]
 pkg("symfonos-desktop", "2025.10", [], "symfonOS-Desktop (KDE Plasma 6, Wayland, PipeWire)", "GPL-3.0-or-later",
-    DESKTOP, arch="any", style="meta", rel=23)
+    DESKTOP, arch="any", style="meta", rel=24)
 
 # ---------------------------------------------------------------------------------------------------
 # Rezepte schreiben
