@@ -34,7 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Seite erzeugen
-        run: tools/karma-page.py site
+        run: |
+          tools/karma-page.py site
+          tools/nachbau-berichte.py site site   # unabhängige Nachbauten (Issues mit Label »nachbau«)
       - name: GitHub Pages eingeschaltet?
         id: pages
         run: |

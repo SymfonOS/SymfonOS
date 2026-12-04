@@ -1,0 +1,44 @@
+name: Nachbau-Berichte
+
+# Unabhängige Nachbauten (tools/nachbau.sh --einreichen): jeder neue oder geänderte Bericht wird ausgewertet,
+# bekommt eine Zusammenfassung als Kommentar und ein Label (nachbau-gleich, nachbau-abweichung …).
+# Die Übersicht aller Berichte erzeugt der Workflow »Karma-Seite« (nachbau.html).
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  pruefen:
+    if: contains(github.event.issue.labels.*.name, 'nachbau')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMMER: ${{ github.event.issue.number }}
+      BERICHT: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Auswerten
+        run: |
+          # Inhalt des Issues nur über eine Datei – nie in die Shell einsetzen
+          printf '%s' "$BERICHT" > bericht.txt
+          tools/nachbau-berichte.py pruefen bericht.txt > ergebnis.txt
+          label=$(head -1 ergebnis.txt)
+          tail -n +2 ergebnis.txt > kommentar.md
+          printf '\n\n<!-- nachbau-auswertung -->\n' >> kommentar.md
+          for l in nachbau-gleich nachbau-abweichung nachbau-unvollstaendig nachbau-unlesbar; do
+            [ "$l" = "$label" ] || gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$NUMMER/labels/$l" >/dev/null 2>&1 || true
+          done
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMMER/labels" -f "labels[]=$label" >/dev/null
+          # eine Auswertung je Bericht: vorhandenen Kommentar ersetzen
+          alt=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMMER/comments" \
+                  -q '[.[] | select(.body | contains("<!-- nachbau-auswertung -->")) | .id][0] // empty')
+          if [ -n "$alt" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$alt" -F body=@kommentar.md >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMMER/comments" -F body=@kommentar.md >/dev/null
+          fi
+          echo "::notice title=Nachbau-Bericht #$NUMMER::$label"

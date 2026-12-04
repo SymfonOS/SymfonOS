@@ -120,7 +120,7 @@ Anmeldung läuft über GitHub, je Konto zählt eine Stimme.</p>
 {body}
 </tbody></table></div>
 <footer>{len(updates)} Updates · Stand {stamp} · <a href="https://github.com/{e(repo)}/issues?q=is%3Aissue+is%3Aopen+label%3Atesting">alle testing-Issues</a> ·
-<a href="updates.json">updates.json</a> · <a href="feed.xml">Feed</a></footer>
+<a href="updates.json">updates.json</a> · <a href="feed.xml">Feed</a> · <a href="nachbau.html">Unabhängige Nachbauten</a></footer>
 </main><script>
 document.getElementById('q').addEventListener('input',function(){{var q=this.value.toLowerCase();
 document.querySelectorAll('tbody tr[data-name]').forEach(function(r){{

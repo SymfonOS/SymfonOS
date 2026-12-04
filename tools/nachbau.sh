@@ -4,6 +4,9 @@
 # einfach glauben will (wie die Rebuilder von Arch und Debian).
 #
 #   tools/nachbau.sh [PAKET ...]          # ohne Pakete: Stichprobe von N kleinen Paketen (rotierend je Tag)
+#   tools/nachbau.sh --einreichen [...]   # dazu das Ergebnis als Issue »nachbau: …« einreichen (braucht gh, angemeldet)
+#                                         # Übersicht aller eingereichten Nachbauten: Karma-Seite, nachbau.html
+#   Täglich auf dem eigenen Rechner: tools/nachbau/symfonos-nachbau.{service,timer} (systemd --user)
 #
 # Ablauf: signierten Index des stable-Repos laden und mit distro/keys/symfonos-release.pub prüfen; Bauumgebung
 # aus genau diesem Repo aufsetzen (alle Pakete, wie die Bauumgebung der CI); jedes Paket mit `syp build --chroot`
@@ -26,6 +29,8 @@
 # Die Rezepte müssen zur veröffentlichten Version passen (sonst wird das Paket übersprungen und genannt):
 # den Checkout auf den Stand des Releases bringen, z. B. `git checkout main && git pull`.
 set -euo pipefail
+SUBMIT=0
+if [ "${1:-}" = "--einreichen" ]; then SUBMIT=1; shift; fi
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SYP="$ROOT/csrc/bin/syp"
 RECIPES=${NACHBAU_RECIPES:-$ROOT/distro/recipes}
@@ -183,6 +188,16 @@ done < "$WORK/pick.tsv"
   echo "Ergebnis: ${#same[@]} gleich, ${#diff[@]} abweichend, ${#fail[@]} nicht gebaut"
 } >> "$OUT"
 cat "$OUT"
+if ((SUBMIT)); then
+  if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+    title="nachbau: $(date -u +%Y-%m-%d) – ${#same[@]} gleich, ${#diff[@]} abweichend, ${#fail[@]} nicht gebaut"
+    { cat "$OUT"; echo; echo "Stand des Checkouts: $(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo ?)"; } > "$OUT.issue"
+    gh issue create --repo "${NACHBAU_GH_REPO:-SymfonOS/SymfonOS}" --label nachbau --title "$title" \
+      --body-file "$OUT.issue" && echo ":: Bericht eingereicht"
+  else
+    echo "!! zum Einreichen gh installieren und mit »gh auth login« anmelden; Bericht liegt in $OUT" >&2
+  fi
+fi
 [ ${#diff[@]} -eq 0 ] || exit 1
 [ ${#same[@]} -gt 0 ] || exit 2
 exit 0
