@@ -1,0 +1,25 @@
+name: Nachbau-Bericht
+description: Ergebnis eines unabhängigen Nachbaus (tools/nachbau.sh) einreichen
+title: "nachbau: "
+labels: ["nachbau"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Nachbauen! `tools/nachbau.sh` baut veröffentlichte Pakete auf deinem Rechner aus den Rezepten nach
+        und vergleicht sie mit den veröffentlichten. Mit `tools/nachbau.sh --einreichen` wird dieses Issue automatisch
+        angelegt; sonst den Inhalt von `nachbau.txt` unten einfügen.
+  - type: textarea
+    id: bericht
+    attributes:
+      label: Bericht (Inhalt von nachbau.txt)
+      description: Beginnt mit »### Nachbau JJJJ-MM-TT«, je Paket eine Zeile »- NAME VERSION: gleich« bzw. »ABWEICHEND«.
+      render: markdown
+    validations:
+      required: true
+  - type: input
+    id: stand
+    attributes:
+      label: Stand des Checkouts (git rev-parse HEAD)
+    validations:
+      required: false

@@ -1,0 +1,17 @@
+# Täglicher unabhängiger Nachbau auf dem eigenen Rechner (systemd --user):
+#   mkdir -p ~/.config/systemd/user && cp tools/nachbau/symfonos-nachbau.* ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now symfonos-nachbau.timer
+# Voraussetzungen: Checkout von symfonOS unter ~/symfonOS (sonst WorkingDirectory anpassen), gh angemeldet
+# (gh auth login), sudo ohne Passwort für den Bau im chroot oder NACHBAU_ROOT=- (Bau auf dem Host).
+[Unit]
+Description=symfonOS: veröffentlichte Pakete unabhängig nachbauen und das Ergebnis einreichen
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/symfonOS
+ExecStartPre=/usr/bin/git pull --ff-only
+ExecStart=/usr/bin/bash tools/nachbau.sh --einreichen
+Nice=15
+IOSchedulingClass=idle
