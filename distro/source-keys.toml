@@ -1169,6 +1169,11 @@ sig = ".sig"
 keys = ["F4F3B91474D1EB29889BD0EF7E8403D5D673C366"]
 sig = ".asc"
 
+[nodejs]
+keys = ["C82FA3AE1CBEDC6BE46B9360C43CEC45C17AB93C"]
+sig = ".sig"
+sums = "SHASUMS256.txt"
+
 [npth]
 keys = ["6DAA6E64A76D2840571B4902528897B826403ADA"]
 sig = ".sig"
