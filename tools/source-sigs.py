@@ -51,7 +51,7 @@ KEYDIR = ROOT / "distro" / "keys" / "upstream"
 LOOKASIDE = os.environ.get("SYP_LOOKASIDE", "https://github.com/SymfonOS/SymfonOS/releases/download/sources")
 SUFFIXES = (".sig", ".asc", ".sign")
 # signierte Prüfsummenlisten neben dem Archiv (viele GitHub-Releases signieren nur diese)
-SUMS_FILES = ("SHA256SUMS", "SHA256SUMS.txt", "sha256sums.txt", "checksums.txt", "SHA512SUMS")
+SUMS_FILES = ("SHA256SUMS", "SHA256SUMS.txt", "SHASUMS256.txt", "sha256sums.txt", "checksums.txt", "SHA512SUMS")
 SUMS_SIGS = (".asc", ".sig", ".gpg")
 KEYSERVERS = tuple(os.environ.get("SOURCE_SIGS_KEYSERVERS", "").split()) or (
     "https://keyserver.ubuntu.com/pks/lookup?op=get&options=mr&search=0x{fpr}",
@@ -499,6 +499,7 @@ def discover_sums(name: str, src: dict) -> tuple[dict | None, bytes | None, str 
     das Archiv mit der schon festgeschriebenen sha256 nennt."""
     url = src["url"]
     base = url.rsplit("/", 1)[0]
+    miss = None
     for sf in SUMS_FILES:
         try:
             sums = fetch(f"{base}/{sf}", tries=2)
@@ -527,8 +528,9 @@ def discover_sums(name: str, src: dict) -> tuple[dict | None, bytes | None, str 
                     return ({"keys": [fpr], "sig": suf, "sums": sf},
                             small if verify(sig, sums, [small]) == fpr else key,
                             f"neu   {name}: {sf}{suf} – Schlüssel {fpr}")
-            return None, None, f"ohne  {name}: {sf}{suf} vorhanden, aber kein passender Schlüssel"
-    return None, None, None
+            # z. B. Node.js: SHASUMS256.txt.asc ist klarsigniert, die abgetrennte Signatur heißt .sig
+            miss = f"ohne  {name}: {sf}{suf} vorhanden, aber kein passender Schlüssel"
+    return None, None, miss
 
 
 def discover(names: list[str]) -> int:

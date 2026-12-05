@@ -197,6 +197,26 @@ def test_signed_checksum_list(tmp_path):
     assert tool(root, "check", "p").returncode == 0
 
 
+def test_clearsigned_list_then_detached(tmp_path):
+    """Node.js: SHASUMS256.txt.asc ist klarsigniert (keine abgetrennte Signatur), die .sig daneben gilt."""
+    root, srv, ks = tmp_path / "repo", tmp_path / "srv", tmp_path / "ks"
+    for d in (srv, ks, root / "lookaside"):
+        d.mkdir(parents=True)
+    fpr, pub = mkkey(tmp_path / "g", "Rel <rel@example.invalid>")
+    (ks / fpr).write_bytes(pub)
+    data = b"node 1\n"
+    (srv / "node-1.tar.xz").write_bytes(data)
+    (srv / "SHASUMS256.txt").write_text(f"{hashlib.sha256(data).hexdigest()}  node-1.tar.xz\n")
+    subprocess.run(["gpg", "--homedir", tmp_path / "g", "--batch", "--yes", "--clearsign", "-o",
+                    srv / "SHASUMS256.txt.asc", srv / "SHASUMS256.txt"], check=True, capture_output=True)
+    sign(tmp_path / "g", srv / "SHASUMS256.txt", srv / "SHASUMS256.txt.sig")
+    recipe(root, "node", f"file://{srv}/node-1.tar.xz", data)
+    r = tool(root, "discover", SOURCE_SIGS_KEYSERVERS=f"file://{ks}/{{fpr}}")
+    assert "neu   node: SHASUMS256.txt.sig" in r.stdout, r.stdout + r.stderr
+    r = tool(root, "check")
+    assert r.returncode == 0 and "1 gültig" in r.stdout, r.stdout + r.stderr
+
+
 def test_signature_next_to_uncompressed_name(tmp_path):
     """kernel.org: NAME.tar.sign signiert das entpackte NAME.tar, ausgeliefert wird NAME.tar.xz."""
     import lzma
