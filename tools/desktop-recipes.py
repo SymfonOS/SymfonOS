@@ -185,8 +185,10 @@ pkg("nettle", "3.10.2", "https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz", "
     "LGPL-3.0-or-later OR GPL-2.0-or-later", ["glibc", "gmp"], style="autotools")
 pkg("gnutls", "3.8.10", "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.10.tar.xz", "TLS-Bibliothek (GnuTLS)",
     "LGPL-2.1-or-later", ["nettle", "libtasn1", "libunistring", "gmp", "zlib", "zstd", "brotli"],
-    style="autotools", flags="--with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt "
-                             "--with-included-unistring=no --without-p11-kit --disable-guile --disable-doc")
+    # Systemprioritätsdatei = Back-end der Krypto-Richtlinie (update-crypto-policies, Paket crypto-policies)
+    style="autotools", flags="--with-system-priority-file=/etc/crypto-policies/back-ends/gnutls.config "
+                             "--with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt "
+                             "--with-included-unistring=no --without-p11-kit --disable-guile --disable-doc", rel=2)
 pkg("brotli", "1.1.0", {"url": "https://github.com/google/brotli/archive/v1.1.0/brotli-1.1.0.tar.gz"},
     "Brotli-Kompression", "MIT", ["glibc"], ["cmake"], style="cmake")
 pkg("libnl", "3.11.0", "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz",

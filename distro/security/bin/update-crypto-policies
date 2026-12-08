@@ -6,14 +6,15 @@
 #   update-crypto-policies --check         prüft, ob die Back-ends zur Konfiguration passen
 #   update-crypto-policies                 Back-ends aus /etc/crypto-policies/config neu verlinken
 #
-# Back-ends: /etc/crypto-policies/back-ends/{opensslcnf,openssh,openssh-server}.config
-# (gelesen von /etc/ssl/openssl.cnf und den SSH-Drop-ins in /etc/ssh/ssh{,d}_config.d/).
+# Back-ends: /etc/crypto-policies/back-ends/{opensslcnf,openssh,openssh-server,gnutls}.config
+# (gelesen von /etc/ssl/openssl.cnf, den SSH-Drop-ins in /etc/ssh/ssh{,d}_config.d/ und von GnuTLS als
+# Systemprioritätsdatei, siehe --with-system-priority-file im Rezept gnutls).
 set -eu
 
 ROOT=${CRYPTO_POLICIES_ROOT:-}
 SHARE=$ROOT/usr/share/crypto-policies
 ETC=$ROOT/etc/crypto-policies
-BACKENDS="opensslcnf.config openssh.config openssh-server.config"
+BACKENDS="opensslcnf.config openssh.config openssh-server.config gnutls.config"
 
 die() { echo "update-crypto-policies: $*" >&2; exit 1; }
 

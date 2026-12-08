@@ -1,9 +1,9 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "crypto-policies"
-version = "1.0-1"
+version = "1.0-2"
 arch = "any"
-summary = "Systemweite Krypto-Richtlinien DEFAULT/FUTURE/LEGACY für OpenSSL und OpenSSH (wie Fedora)"
+summary = "Systemweite Krypto-Richtlinien DEFAULT/FUTURE/LEGACY für OpenSSL, OpenSSH und GnuTLS (wie Fedora)"
 license = "GPL-3.0-or-later"
 depends = []
 backup = ["etc/crypto-policies/config"]
