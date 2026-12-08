@@ -17,6 +17,8 @@ STATE=/var/lib/symfonos-exam-state
 SDDM_CONF=/etc/sddm.conf.d/90-symfonos-exam.conf
 FF_POLICY=/etc/firefox/policies/policies.json
 MODPROBE=/run/modprobe.d/symfonos-exam.conf
+# Neue USB-Geräte nicht zulassen (Schalter des Kernels; schon angeschlossene Tastatur und Maus bleiben erlaubt)
+USB_DEFAULT=/sys/module/usbcore/parameters/authorized_default
 EXAM_HOME=/var/lib/symfonos-exam
 STOP_UNITS=(bluetooth.service sshd.service ollama.service avahi-daemon.service cups.service
             kdeconnectd.service teamviewerd.service anydesk.service rustdesk.service)
@@ -270,6 +272,13 @@ lockdown() {
   # unter sudo angelegt trüge die Datei user_tmpfs_t: modprobe (kmod_t) dürfte sie nicht lesen
   if command -v chcon >/dev/null && selinuxenabled 2>/dev/null; then chcon -t modules_conf_t "$MODPROBE" || true; fi
   modprobe -r uas usb_storage 2>/dev/null || true
+  # Gegen eingesteckte Tasten-Emulatoren (»BadUSB«) und Zweittastaturen: neue USB-Geräte bleiben unautorisiert,
+  # auch an später erscheinenden Bussen (Dock). Nach einem Neustart gelten erst die dann angeschlossenen Geräte.
+  log "Neue USB-Geräte sperren"
+  local f
+  for f in "$USB_DEFAULT" /sys/bus/usb/devices/usb*/authorized_default; do
+    if [[ -e $f ]]; then echo 0 > "$f" 2>/dev/null || log "Warnung: $f nicht setzbar"; fi
+  done
   sysctl -q kernel.sysrq=0
 }
 
@@ -335,6 +344,9 @@ cmd_start() {
 
   : > "$STATE/stopped-units"
   sysctl -n kernel.sysrq > "$STATE/sysrq"
+  for f in "$USB_DEFAULT" /sys/bus/usb/devices/usb*/authorized_default; do
+    if [[ -e $f ]]; then printf '%s %s\n' "$f" "$(cat "$f")"; fi
+  done > "$STATE/usb-authorized"
   ((MINUTES > 0)) && echo "END=$(( $(date +%s) + MINUTES * 60 ))" >> "$STATE/info"
   lockdown
 
@@ -376,6 +388,9 @@ cmd_stop() {
   if [[ -e $STATE/policies.json.bak ]]; then mv "$STATE/policies.json.bak" "$FF_POLICY"; else rm -f "$FF_POLICY"; fi
   nft delete table inet symfonos_exam 2>/dev/null || true
   [[ -e $STATE/sysrq ]] && sysctl -q kernel.sysrq="$(cat "$STATE/sysrq")"
+  if [[ -e $STATE/usb-authorized ]]; then
+    while read -r f v; do if [[ -e $f ]]; then echo "$v" > "$f" 2>/dev/null || true; fi; done < "$STATE/usb-authorized"
+  fi
   if [[ -e $STATE/stopped-units ]]; then
     while read -r u; do [[ -n $u ]] && systemctl start "$u" || true; done < "$STATE/stopped-units"
   fi

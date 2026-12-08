@@ -26,7 +26,7 @@
 - **Netzwerk:** nftables-Tabelle `inet symfonos_exam` mit Policy *drop*. Erlaubt sind nur loopback, DHCP, DNS zu den Systemresolvern und HTTP(S) zu den aufgelösten Adressen der freigegebenen Domains. Die Adressen werden alle 5 Minuten neu aufgelöst (CDNs).
 - **Browser:** cog (WPE WebKit) ohne Adressleiste, Menüs und Entwicklerwerkzeuge; ein WebKit-Inhaltsfilter sperrt alle Adressen außer den freigegebenen Domains und ihren Subdomains (`symfonos-exam render` zeigt ihn). Ist Firefox installiert, wird stattdessen Firefox mit Enterprise-Policies verwendet (Website-Filter mit Allowlist, keine DevTools, kein about:config, keine Add-ons, keine Downloads/Drucken, keine Passwortspeicherung). Die Firewall-Allowlist gilt in beiden Fällen zusätzlich.
 - **Hintergrundprozesse:** Bluetooth, SSH, Ollama/Assistent, Avahi, CUPS, KDE Connect und gängige Fernwartungsdienste werden gestoppt und danach wiederhergestellt.
-- **Geräte:** `usb_storage`/`uas` gesperrt (Neuladen verhindert).
+- **Geräte:** `usb_storage`/`uas` gesperrt (Neuladen verhindert). Neu eingesteckte USB-Geräte werden nicht zugelassen (`authorized_default` = 0, auch für später erscheinende Busse): eine zweite Tastatur oder ein Tasten-Emulator (»BadUSB«) bleibt wirkungslos, schon angeschlossene Geräte funktionieren weiter. Nach dem Beenden gilt wieder der alte Wert.
 - **Ende:** `sudo symfonos-exam stop` oder automatisch nach `--minutes N`. Der Normalzustand wird wiederhergestellt und das Prüfungs-Home gelöscht.
 - **Grenzen:** Lokale Root-Rechte heben jede Sperre auf. Der Modus schützt vor Bedienung im laufenden Betrieb, nicht vor einem Besitzer mit Admin-Rechten oder einem Live-USB-Stick. Für beaufsichtigte Prüfungen an Leihgeräten sollte das Gerät ohne Admin-Konto für Prüflinge betrieben werden.
 
