@@ -73,6 +73,28 @@ def test_openssl_parses_all_policies(cp_root):
         assert "TLS_AES_256_GCM_SHA384" in r.stdout
 
 
+def test_gnutls_parses_all_policies(cp_root):
+    """GnuTLS liest die Richtlinie als Systemprioritätsdatei; ungültige Einträge ließen sie sonst still unwirksam."""
+    if shutil.which("gnutls-cli") is None:
+        pytest.skip("gnutls-cli fehlt")
+    env = {"CRYPTO_POLICIES_ROOT": str(cp_root)}
+    link = cp_root / "etc/crypto-policies/back-ends/gnutls.config"
+    for p in ("DEFAULT", "FUTURE", "LEGACY"):
+        run(UCP, "--set", p, env=env)
+        assert os.readlink(link) == f"../../../usr/share/crypto-policies/{p}/gnutls.config"
+        genv = {"GNUTLS_SYSTEM_PRIORITY_FILE": str(link), "GNUTLS_SYSTEM_PRIORITY_FAIL_ON_INVALID": "1"}
+        for prio in ("@SYSTEM", "NORMAL"):        # die Sperrliste gilt auch für eigene Prioritätszeichenketten
+            r = run("gnutls-cli", "--priority", prio, "-l", env=genv, check=False)
+            assert r.returncode == 0, r.stderr
+            assert "VERS-TLS1.3" in r.stdout and "VERS-TLS1.1" not in r.stdout and "VERS-TLS1.0" not in r.stdout
+            suites = [ln for ln in r.stdout.splitlines() if ln.startswith("TLS_")]
+            assert suites and not any("3DES" in s for s in suites)
+            if p != "LEGACY":
+                assert not any("CBC_SHA1" in s for s in suites)
+            if p == "FUTURE":
+                assert not any("CBC" in s for s in suites) and "GROUP-SECP256R1" not in r.stdout
+
+
 def test_firewall_rules(tmp_path):
     env = {"SYMFONOS_ROOT": str(tmp_path)}
     run(SECTOOL, "firewall", "allow", "22/tcp", "SSH", env=env)

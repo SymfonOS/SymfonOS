@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "gnutls"
-version = "3.8.10-1"
+version = "3.8.10-2"
 summary = "TLS-Bibliothek (GnuTLS)"
 license = "LGPL-2.1-or-later"
 url = "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/"
@@ -14,4 +14,4 @@ sha256 = "db7fab7cce791e7727ebbef2334301c821d79a550ec55c9ef096b610b03eb6b7"
 
 [build]
 style = "autotools"
-configure_flags = "--with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt --with-included-unistring=no --without-p11-kit --disable-guile --disable-doc"
+configure_flags = "--with-system-priority-file=/etc/crypto-policies/back-ends/gnutls.config --with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt --with-included-unistring=no --without-p11-kit --disable-guile --disable-doc"

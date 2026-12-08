@@ -56,7 +56,7 @@ Jedes Paket wird nach dem Bauen geprüft, vergleichbar mit Fedoras *annocheck* u
 - DNS über systemd-resolved: DNSSEC `allow-downgrade`, DNS-over-TLS opportunistisch, LLMNR/mDNS aus
 
 ### 6. Kryptographie (`crypto-policies`)
-Eine systemweite Richtlinie für OpenSSL (und damit curl, syp und Python) sowie OpenSSH, wie bei Fedora:
+Eine systemweite Richtlinie für OpenSSL (und damit curl, syp und Python), OpenSSH und GnuTLS (glib-networking und damit WebKit/cog im Prüfungsmodus, CUPS, NetworkManager, OpenConnect, GnuPG), wie bei Fedora:
 
 | Richtlinie | TLS | Schlüsseltausch | RSA mindestens | Sonstiges |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ Eine systemweite Richtlinie für OpenSSL (und damit curl, syp und Python) sowie 
 | `FUTURE` | 1.2 (nur AEAD) / 1.3 | nur Hybrid + X25519/X448 und starke Gruppen | 3072 | SECLEVEL 3, keine CBC-Suiten |
 | `LEGACY` | 1.2 / 1.3 | zusätzlich DH-group14 | 2048 | SHA-1-Signaturen und CBC erlaubt, nur für Altgeräte |
 
-Umschalten: `sudo update-crypto-policies --set FUTURE` (oder `symfonos-security crypto FUTURE`). TLS 1.0 und 1.1 gibt es in keiner Richtlinie.
+Umschalten: `sudo update-crypto-policies --set FUTURE` (oder `symfonos-security crypto FUTURE`). TLS 1.0 und 1.1 gibt es in keiner Richtlinie. GnuTLS liest die Richtlinie als Systemprioritätsdatei (`/etc/crypto-policies/back-ends/gnutls.config`) im Sperrlisten-Modus: die Sperren gelten auch für Programme mit eigener Prioritätszeichenkette (etwa `NORMAL`); die CI prüft alle drei Richtlinien mit `gnutls-cli` so, dass ein ungültiger Eintrag auffällt.
 
 ### 7. Start und Datenträger
 - **Festplattenverschlüsselung standardmäßig**: LUKS2, AES-256-XTS, mit systemd-boot **Argon2id** (speicherhart). Nur bei GRUB ist PBKDF2 nötig, weil GRUB kein Argon2 kann.
@@ -86,7 +86,7 @@ Umschalten: `sudo update-crypto-policies --set FUTURE` (oder `symfonos-security 
 | Compiler-Härtung | `redhat-rpm-config`, annocheck | gleichwertige Flags, Prüfung bricht Bau ab | ✓ gleichwertig, strenger beim Abbruch |
 | Kernel-Härtung | Fedora-Konfiguration | KSPP-nah, strengere Vorgaben (`INIT_ON_ALLOC`, `MODULE_SIG_FORCE`) | ✓ strenger |
 | Paketsignaturen | GPG je RPM, signierte Repo-Metadaten (optional) | Ed25519 je Paket **und** signierter Index mit Ablauf/Rollback-Schutz | ✓ strenger |
-| Krypto-Richtlinien | crypto-policies (inkl. GnuTLS, NSS, Java) | OpenSSL + OpenSSH | ◐ weniger Back-ends (GnuTLS/NSS folgen mit dem Desktop) |
+| Krypto-Richtlinien | crypto-policies (inkl. GnuTLS, NSS, Java) | OpenSSL, OpenSSH und GnuTLS | ◐ NSS (Firefox, Thunderbird) noch ohne Anbindung |
 | Firewall | firewalld, Zone *FedoraWorkstation* (Ports 1025–65535 offen) | nftables, eingehend gesperrt | ✓ strenger |
 | Passwörter | pwquality, yescrypt, faillock (über authselect) | gleich, `enforce_for_root` | ✓ gleichwertig |
 | Secure Boot | **shim mit Microsoft-Signatur**, läuft sofort | eigene Schlüssel, Einrichtung durch den Benutzer | ⚠ Lücke im Komfort |
