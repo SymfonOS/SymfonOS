@@ -358,6 +358,12 @@ CHECKS = [
 ]
 # nur berichten, nicht scheitern lassen
 INFO = [
+    # vorerst nur Bericht: Soundkarte, PipeWire-Ausgänge, ein Systemklang über PipeWire (Desktop-VM mit HDA);
+    # vor den AVC-Meldungen, damit Verweigerungen beim Abspielen dort erscheinen
+    ("Audio (PipeWire)", "cat /proc/asound/cards 2>&1 | head -n 4; export XDG_RUNTIME_DIR=/run/user/$(id -u); "
+                         "wpctl status 2>&1 | sed -n '/^Audio/,/^Video/p' | head -n 20; "
+                         "f=$(ls /usr/share/sounds/*/stereo/*.og[ag] 2>/dev/null | head -n 1); echo \"Klang: $f\"; "
+                         "[ -n \"$f\" ] && { timeout 15 pw-play \"$f\"; echo pw-play-rc=$?; }", 60),
     ("SELinux (1 = enforcing)", "cat /sys/fs/selinux/enforce"),
     ("AVC-Meldungen seit Start", "sudo ausearch -m avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
                                  "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort | uniq -c | sort -rn | head -n 15"),
@@ -381,11 +387,6 @@ INFO = [
     ("Diagnose Safe Exam Browser", "cat /tmp/seb-diag.txt 2>/dev/null | tr -d '_' | tail -n 15"),
     ("Diagnose Prüfungsmodus", "cat /tmp/exam-diag.txt 2>/dev/null | tr -d '_' | tail -n 60", 60),
     ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
-    # vorerst nur Bericht: Soundkarte, PipeWire-Ausgänge, ein Systemklang über PipeWire (Desktop-VM mit HDA)
-    ("Audio (PipeWire)", "cat /proc/asound/cards 2>&1 | head -n 4; export XDG_RUNTIME_DIR=/run/user/$(id -u); "
-                         "wpctl status 2>&1 | sed -n '/^Audio/,/^Video/p' | head -n 20; "
-                         "f=$(ls /usr/share/sounds/*/stereo/*.og[ag] 2>/dev/null | head -n 1); echo \"Klang: $f\"; "
-                         "[ -n \"$f\" ] && { timeout 15 pw-play \"$f\"; echo pw-play-rc=$?; }", 60),
 ]
 
 
