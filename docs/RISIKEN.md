@@ -32,7 +32,7 @@ Infrastruktur: GitHub Pages reicht für den Start. Bei vollständigen Repos (~60
 ## Lizenzfragen
 
 - **Eigener Code**: GPL-3.0-or-later. Artwork: CC-BY-SA-4.0.
-- **Weiterverteilung von Arch-Binärpaketen**: Erlaubt bei freien Lizenzen. GPL/LGPL verlangen, dass der *korrespondierende Quellcode* verfügbar ist. Deshalb sollten die Arch-PKGBUILDs und Quell-Tarballs zu jeder Version gespiegelt werden (Quellcode-Spiegel ist Pflicht vor dem öffentlichen Release, offen). Zusätzlich dürfen keine Arch-Marken im Branding auftauchen.
+- **Korrespondierender Quellcode (GPL/LGPL)**: symfonOS baut alle Pakete selbst aus Quellcode (keine Arch-Binärpakete mehr). Jedes Quellarchiv, das ein Rezept nennt, liegt unter seiner sha256 im GitHub-Release »sources« (`tools/lookaside-sync.sh`, bei jedem Bootstrap; Stand 08.12.2026: 637 von 637), die Rezepte und Patches im Repo. Zusätzlich dürfen keine Arch-Marken im Branding auftauchen.
 - **Lizenzprüfung**: `tools/license-report.py` markiert unklare oder unfreie Lizenzen. In der CI blockiert der Bericht neue Unfrei-Pakete im Standard-Image.
 - **Proprietäre Software** ist nicht vorinstalliert:
   - *NVIDIA*: Die Kernelmodule sind offen (MIT/GPL), der Userspace ist proprietär. Er wird erst auf dem Zielgerät per `symfonos-hwsetup` installiert, analog zu Fedora/Ubuntu (Opt-in).
