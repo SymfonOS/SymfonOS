@@ -326,6 +326,13 @@ CHECKS = [
      r"Netzwerk-Symbol", "desktop"),
     ("Handbuch: Updates testen", "printf 'wie kann ich updates testen und abstimmen\\n/exit\\n' | symfonos-assist 2>&1 | head -40",
      120, r"▸ (Updates testen|Abstimmen)", "desktop"),
+    # Audio: HDA-Soundkarte der Desktop-VM, PipeWire-Ausgang, ein Systemklang über PipeWire (seit drei sauberen
+    # Läufen am 08.12.2026 ein Gate; Verweigerungen beim Abspielen erscheinen in den AVC-Meldungen danach)
+    ("Audio (PipeWire)", "cat /proc/asound/cards 2>&1 | head -n 4; export XDG_RUNTIME_DIR=/run/user/$(id -u); "
+                         "wpctl status 2>&1 | sed -n '/^Audio/,/^Video/p' | head -n 20; "
+                         "f=$(ls /usr/share/sounds/*/stereo/*.og[ag] 2>/dev/null | head -n 1); echo \"Klang: $f\"; "
+                         "[ -n \"$f\" ] && { timeout 15 pw-play \"$f\"; echo pw-play-rc=$?; }", 60,
+     r"HDA[\s\S]*Sinks:\s*\n.*\d+\.[\s\S]*pw-play-rc=0", "desktop"),
     # zuletzt: startet die Kiosk-Sitzung (Neustart des Display-Managers, Firewall-Allowlist) und beendet sie wieder
     ("Prüfungsmodus (Kiosk mit cog)",
      "sudo symfonos-exam start --url https://github.com --yes --minutes 10 >/dev/null 2>&1; sleep 45; "
@@ -358,12 +365,6 @@ CHECKS = [
 ]
 # nur berichten, nicht scheitern lassen
 INFO = [
-    # vorerst nur Bericht: Soundkarte, PipeWire-Ausgänge, ein Systemklang über PipeWire (Desktop-VM mit HDA);
-    # vor den AVC-Meldungen, damit Verweigerungen beim Abspielen dort erscheinen
-    ("Audio (PipeWire)", "cat /proc/asound/cards 2>&1 | head -n 4; export XDG_RUNTIME_DIR=/run/user/$(id -u); "
-                         "wpctl status 2>&1 | sed -n '/^Audio/,/^Video/p' | head -n 20; "
-                         "f=$(ls /usr/share/sounds/*/stereo/*.og[ag] 2>/dev/null | head -n 1); echo \"Klang: $f\"; "
-                         "[ -n \"$f\" ] && { timeout 15 pw-play \"$f\"; echo pw-play-rc=$?; }", 60),
     ("SELinux (1 = enforcing)", "cat /sys/fs/selinux/enforce"),
     ("AVC-Meldungen seit Start", "sudo ausearch -m avc -ts boot 2>/dev/null | grep -o 'avc:  denied.*' | "
                                  "sed -E 's/ pid=[0-9]+//; s/ ino=[0-9]+//' | sort | uniq -c | sort -rn | head -n 15"),
