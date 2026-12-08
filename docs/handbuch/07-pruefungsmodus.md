@@ -7,6 +7,7 @@
 - Kiosk-Browser cog: keine Adressleiste, keine Menüs, keine Entwicklerwerkzeuge; ein Inhaltsfilter lässt nur die freigegebenen Domains (und ihre Subdomains) zu
 - Firewall erlaubt nur die freigegebenen Domains (nftables), DNS nur über den lokalen Resolver
 - Bildschirmaufnahme, Fernzugriff, Assistent, Bluetooth und USB-Datenträger werden gestoppt bzw. gesperrt
+- neu eingesteckte USB-Geräte werden nicht zugelassen (gegen Zweittastaturen und Tasten-Emulatoren); Tastatur und Maus vor dem Start anschließen – ein während der Prüfung abgezogenes Gerät funktioniert erst nach `symfonos-exam stop` wieder
 - Beenden mit `sudo symfonos-exam stop` (Rechner wird in den Normalzustand zurückgesetzt), oder automatisch mit `--minutes N`
 Status: `symfonos-exam status`. Vorab ansehen, was gesperrt und freigegeben wird: `symfonos-exam render --url … --allow …`.
 
