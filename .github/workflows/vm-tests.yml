@@ -37,7 +37,11 @@ jobs:
           - { name: desktop-uefi-systemd-boot-luks, iso: desktop, firmware: uefi, boot: systemd-boot, encrypt: "--encrypt" }
     name: ${{ matrix.name }}
     steps:
+      # Tests im Stand des Bootstraps, der das Abbild gebaut hat (nicht des inzwischen neueren main):
+      # sonst prüft ein neuer Test ein Abbild ohne die zugehörige Änderung
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: QEMU und OVMF
         run: |
           tools/apt-install.sh qemu-system-x86 qemu-utils ovmf xorriso imagemagick tesseract-ocr swtpm swtpm-tools
