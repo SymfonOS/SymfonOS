@@ -381,6 +381,11 @@ INFO = [
     ("Diagnose Safe Exam Browser", "cat /tmp/seb-diag.txt 2>/dev/null | tr -d '_' | tail -n 15"),
     ("Diagnose Prüfungsmodus", "cat /tmp/exam-diag.txt 2>/dev/null | tr -d '_' | tail -n 60", 60),
     ("Startzeit", "systemd-analyze 2>/dev/null | head -n 1"),
+    # vorerst nur Bericht: Soundkarte, PipeWire-Ausgänge, ein Systemklang über PipeWire (Desktop-VM mit HDA)
+    ("Audio (PipeWire)", "cat /proc/asound/cards 2>&1 | head -n 4; export XDG_RUNTIME_DIR=/run/user/$(id -u); "
+                         "wpctl status 2>&1 | sed -n '/^Audio/,/^Video/p' | head -n 20; "
+                         "f=$(ls /usr/share/sounds/*/stereo/*.og[ag] 2>/dev/null | head -n 1); echo \"Klang: $f\"; "
+                         "[ -n \"$f\" ] && { timeout 15 pw-play \"$f\"; echo pw-play-rc=$?; }", 60),
 ]
 
 
@@ -438,6 +443,9 @@ def main():
             "-m", a.memory, "-smp", "2", "-vga", "std",
             "-drive", f"file={disk},format=qcow2,if=none,id=hd0", "-device", "virtio-blk-pci,drive=hd0,bootindex=2",
             "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0"]
+    if a.variant == "desktop":
+        # Soundkarte (Intel HDA) ohne Ausgabe auf dem Runner: PipeWire und SELinux im Audiobetrieb prüfen
+        base += ["-audiodev", "none,id=snd0", "-device", "ich9-intel-hda", "-device", "hda-output,audiodev=snd0"]
     if a.firmware == "uefi":
         code = next((p for p in OVMF_CODE if os.path.exists(p)), None)
         vars_src = next((p for p in OVMF_VARS if os.path.exists(p)), None)
