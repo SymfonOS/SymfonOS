@@ -86,7 +86,7 @@ Umschalten: `sudo update-crypto-policies --set FUTURE` (oder `symfonos-security 
 | Compiler-Härtung | `redhat-rpm-config`, annocheck | gleichwertige Flags, Prüfung bricht Bau ab | ✓ gleichwertig, strenger beim Abbruch |
 | Kernel-Härtung | Fedora-Konfiguration | KSPP-nah, strengere Vorgaben (`INIT_ON_ALLOC`, `MODULE_SIG_FORCE`) | ✓ strenger |
 | Paketsignaturen | GPG je RPM, signierte Repo-Metadaten (optional) | Ed25519 je Paket **und** signierter Index mit Ablauf/Rollback-Schutz | ✓ strenger |
-| Krypto-Richtlinien | crypto-policies (inkl. GnuTLS, NSS, Java) | OpenSSL, OpenSSH und GnuTLS | ◐ NSS (Firefox, Thunderbird) noch ohne Anbindung |
+| Krypto-Richtlinien | crypto-policies (inkl. GnuTLS, NSS, Java) | OpenSSL, OpenSSH und GnuTLS | ◐ ohne NSS: das System-NSS dient nur Qt WebEngine (Safe Exam Browser) als Zertifikatsspeicher; TLS macht dort BoringSSL, das wie Chromium unter Fedora keiner Systemrichtlinie folgt. Firefox bringt sein eigenes NSS mit |
 | Firewall | firewalld, Zone *FedoraWorkstation* (Ports 1025–65535 offen) | nftables, eingehend gesperrt | ✓ strenger |
 | Passwörter | pwquality, yescrypt, faillock (über authselect) | gleich, `enforce_for_root` | ✓ gleichwertig |
 | Secure Boot | **shim mit Microsoft-Signatur**, läuft sofort | eigene Schlüssel, Einrichtung durch den Benutzer | ⚠ Lücke im Komfort |
