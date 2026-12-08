@@ -11,7 +11,7 @@
 | **Sicherheit der Signaturschlüssel** | Kompromittierter CI-Schlüssel = signierte Schadpakete | Schlüssel nur als GitHub-Secret, Rotation über das Paket `symfonos-keyring` (neuer Schlüssel erst verteilen, dann damit signieren), getrennter Offline-Root-Schlüssel (offen), reproduzierbare Pakete |
 | **Secure Boot** | Viele Geräte booten das ISO nicht ohne Deaktivierung von Secure Boot | shim + MOK bzw. sbctl (Phase 8) |
 | **KI-Assistent** | Halluzinierte Befehle; Prompt-Injection über Logs | Befehle nur vorgeschlagen, Einzelbestätigung, Risikoklasse „gefährlich“ verlangt AUSFÜHREN; Logs als Daten markiert; nur lokale Endpunkte erlaubt |
-| **Modell-Download** | URL/Datei ändert sich, Integrität | sha256 im Skript pinnen (offen), Spiegel im eigenen Repo |
+| **Modell-Download** | URL/Datei ändert sich, Integrität | Commit des Hugging-Face-Repos und sha256 in `symfonos-assist-model` festgehalten, wöchentlich geprüft (Workflow »Modell-Pins«); Spiegel im eigenen Repo (offen) |
 | **SEB** | Kein offizieller Linux-Support; Prüfungsorganisationen lehnen Alternativen ab | Prüfungsmodus klar als „ohne SEB-Pflicht“ kennzeichnen; VM/Dual-Boot dokumentiert |
 | **Rechtliches Branding** | „symfonOS“ ist nicht markenrechtlich geprüft | vor öffentlichem Release recherchieren (DPMA/EUIPO) |
 
