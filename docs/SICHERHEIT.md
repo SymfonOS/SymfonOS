@@ -102,7 +102,7 @@ Umschalten: `sudo update-crypto-policies --set FUTURE` (oder `symfonos-security 
 3. **Echtheit der Quellen.** Prüfsummen werden beim ersten Laden festgehalten (Trust on first use). Wo das Projekt signiert, prüft `tools/source-sigs.py` zusätzlich die Upstream-Signatur (Archiv, signierte Prüfsummenliste oder signierter Git-Tag; 394 von 631 Paketen, siehe [QUALITAET.md](QUALITAET.md)). Die übrigen bleiben beim Trust on first use.
 4. **Reproduzierbarkeit.** Die CI baut nach jeder Veröffentlichung eine Stichprobe neu und vergleicht bitgenau; der Workflow »Nachbau« baut wöchentlich auf einem fremden Runner nach (`tools/nachbau.sh`). Offen sind Nachbauten durch Dritte.
 5. **dbus mit Audit-Anbindung** (seit Dezember 2026, dbus 1.16.2-4 mit libcap-ng): Verweigerungen der SELinux-Prüfungen von dbus landen im Audit-Log.
-6. **IMA/EVM** sind im Kernel aktiv, laden aber noch keine Appraisal-Richtlinie. Es gibt außerdem weder fapolicyd noch USBGuard.
+6. **IMA/EVM** sind im Kernel aktiv, laden aber noch keine Appraisal-Richtlinie. Es gibt außerdem weder fapolicyd noch USBGuard; nur der Prüfungsmodus sperrt neu eingesteckte USB-Geräte (Kernel-Schalter `authorized_default`).
 7. **Noch nicht auf echter Hardware gebootet.** Die Quellcode-Distro wird in der CI gebaut. Kernel-Konfiguration, UKI-Start und TPM-Entsperrung müssen erst auf Testgeräten bestätigt werden, bevor sie als stabil gelten.
 
 ## Zusammenspiel mit dem Prüfungsmodus (SEB)

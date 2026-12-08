@@ -335,10 +335,13 @@ CHECKS = [
      "sudo -u exam env XDG_RUNTIME_DIR=/run/user/$u WAYLAND_DISPLAY=$w timeout 15 cog --platform=wl "
      "https://github.com 2>&1 | tail -n 25; sudo tail -n 25 /var/lib/symfonos-exam/session.log; } "
      "> /tmp/exam-diag.txt 2>&1; "
+     # neue USB-Geräte sind während der Prüfung gesperrt (0), danach gilt wieder der alte Wert
+     "echo usb=$(cat /sys/module/usbcore/parameters/authorized_default 2>/dev/null || echo fehlt); "
      "pgrep -u exam -x cage >/dev/null && pgrep -u exam -x cog >/dev/null && echo kiosk-ok; "
      "sudo symfonos-exam stop --yes >/dev/null 2>&1; sleep 3; "
-     "sudo nft list table inet symfonos_exam >/dev/null 2>&1 && echo sperre-noch-aktiv || echo sperre-aufgehoben",
-     300, r"kiosk-ok\s+sperre-aufgehoben", "desktop"),
+     "sudo nft list table inet symfonos_exam >/dev/null 2>&1 && echo sperre-noch-aktiv || echo sperre-aufgehoben; "
+     "echo usb=$(cat /sys/module/usbcore/parameters/authorized_default 2>/dev/null || echo fehlt)",
+     300, r"usb=(0|fehlt)\s+kiosk-ok\s+sperre-aufgehoben\s+usb=(-1|[12]|fehlt)\b", "desktop"),
     # Safe Exam Browser direkt im System: unverschlüsselte .seb-Datei mit Startadresse, Kiosk mit seb-linux
     ("Prüfungsmodus mit Safe Exam Browser",
      "printf '%s\\n' '<?xml version=\"1.0\" encoding=\"UTF-8\"?>' '<plist version=\"1.0\"><dict>' "
