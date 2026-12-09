@@ -1522,8 +1522,11 @@ pl("spectacle", KF_GUI + ["kguiaddons", "kstatusnotifieritem", "prison", "layer-
                           "qt6-multimedia", "wayland", "libxcb", "xcb-util", "xcb-util-image", "xcb-util-cursor",
                           "purpose"], "Bildschirmfotos", mk=["plasma-wayland-protocols", "wayland-protocols", "kdoctools"])
 pl("kdeplasma-addons", ["plasma-workspace", "libplasma", "kholidays", "knewstuff", "kunitconversion", "krunner",
-                        "libqalculate", "kirigami-addons", "purpose", "icu", "qt6-5compat"],
-   "Zusätzliche Plasma-Miniprogramme")
+                        "libqalculate", "kirigami-addons", "purpose", "icu", "qt6-5compat",
+                        # Wörterbuch-Miniprogramm nur mit Qt WebEngine; fest, damit jeder Bau gleich ausfällt
+                        # (Nachbau 09.12.2026: veröffentlichtes 6.4.4-1 ohne, Nachbau mit dict-Plugin)
+                        "qt6-webengine"],
+   "Zusätzliche Plasma-Miniprogramme", rel=2)
 pl("ocean-sound-theme", [], "Ocean-Systemklänge", arch="any", license="CC-BY-SA-4.0")
 
 pkg("socat", "1.8.0.3", "http://www.dest-unreach.org/socat/download/socat-1.8.0.3.tar.gz", "Datenkanäle (für pam_kwallet)",
