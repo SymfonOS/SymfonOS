@@ -5,6 +5,7 @@
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 int crypto_init(void) {
     if (sodium_init() < 0) {
@@ -135,9 +136,73 @@ static int cmpname(const void *a, const void *b) {
     return strcmp((*(struct dirent *const *)a)->d_name, (*(struct dirent *const *)b)->d_name);
 }
 
-void keyring_load_dir(const char *dir, keyring *kr) {
+/* Zertifikat: ein (offline gehaltener) Root-Schlüssel bestätigt einen Signaturschlüssel bis zu einem Datum.
+ * Signiert wird genau dieser Text: "syp-key-cert v1\nid: ID\nkey: B64\nexpires: JJJJ-MM-TT\n". */
+static char *cert_message(const pubkey *k, const char *expires) {
+    char *p64 = b64(k->pk, sizeof k->pk);
+    char *m = xasprintf("syp-key-cert v1\nid: %s\nkey: %s\nexpires: %s\n", k->id, p64, expires);
+    free(p64);
+    return m;
+}
+
+static int valid_date(const char *d) {
+    if (!d || strlen(d) != 10 || d[4] != '-' || d[7] != '-') return 0;
+    for (int i = 0; i < 10; i++)
+        if (i != 4 && i != 7 && (d[i] < '0' || d[i] > '9')) return 0;
+    return 1;
+}
+
+int cert_create(const seckey *root, const pubkey *k, const char *expires, const char *out) {
+    if (!valid_date(expires)) {
+        set_error("Ablaufdatum im Format JJJJ-MM-TT angeben (--expires)");
+        return -1;
+    }
+    char *msg = cert_message(k, expires);
+    unsigned char sig[crypto_sign_BYTES];
+    crypto_sign_detached(sig, NULL, (const unsigned char *)msg, strlen(msg), root->sk);
+    char *s64 = b64(sig, sizeof sig), *p64 = b64(k->pk, sizeof k->pk);
+    char *txt = xasprintf("syp-key-cert v1\nid: %s\nkey: %s\nexpires: %s\nroot: %s\nsig: %s\n", k->id, p64,
+                          expires, root->id, s64);
+    int rc = write_file(out, txt, strlen(txt), 0644);
+    free(msg);
+    free(s64);
+    free(p64);
+    free(txt);
+    return rc ? -1 : 0;
+}
+
+/* 0 = gültig; sonst set_error. today: "JJJJ-MM-TT" (UTC) */
+int cert_check(const keyring *roots, const pubkey *k, const char *path, const char *today) {
+    hmap m;
+    if (read_kv(path, "syp-key-cert v1", &m)) return -1;
+    const char *id = hm_get(&m, "id"), *exp = hm_get(&m, "expires"), *rid = hm_get(&m, "root"),
+               *s64 = hm_get(&m, "sig");
+    int rc = -1;
+    unsigned char raw[crypto_sign_BYTES];
+    const pubkey *root = NULL;
+    for (size_t i = 0; rid && i < roots->n; i++)
+        if (!strcmp(roots->keys[i].id, rid)) root = &roots->keys[i];
+    if (!id || strcmp(id, k->id)) set_error("%s: Zertifikat gehört zu einem anderen Schlüssel", path);
+    else if (!valid_date(exp)) set_error("%s: ungültiges Ablaufdatum", path);
+    else if (!root) set_error("%s: unbekannter Root-Schlüssel '%s'", path, rid ? rid : "");
+    else if (!s64 || unb64(s64, raw, sizeof raw)) set_error("%s: Signatur fehlt", path);
+    else {
+        char *msg = cert_message(k, exp);
+        if (crypto_sign_verify_detached(raw, (const unsigned char *)msg, strlen(msg), root->pk))
+            set_error("%s: Signatur des Root-Schlüssels ungültig", path);
+        else if (strcmp(exp, today) < 0) set_error("%s: abgelaufen am %s", path, exp);
+        else rc = 0;
+        free(msg);
+    }
+    kv_free(&m);
+    return rc;
+}
+
+/* Lädt DIR/NAME.pub (sortiert); paths (optional) erhält je Schlüssel den Dateipfad */
+static void load_pubs(const char *dir, keyring *kr, char ***paths) {
     kr->keys = NULL;
     kr->n = 0;
+    if (paths) *paths = NULL;
     struct dirent **list;
     int n = scandir(dir, &list, NULL, NULL);
     if (n < 0) return;
@@ -148,6 +213,11 @@ void keyring_load_dir(const char *dir, keyring *kr) {
             pubkey k;
             if (pubkey_load(p, &k) == 0) {
                 kr->keys = xrealloc(kr->keys, (kr->n + 1) * sizeof(pubkey));
+                if (paths) {
+                    *paths = xrealloc(*paths, (kr->n + 1) * sizeof(char *));
+                    (*paths)[kr->n] = p;
+                    p = NULL;
+                }
                 kr->keys[kr->n++] = k;
             } else {
                 fprintf(stderr, "Warnung: %s\n", last_error());
@@ -157,6 +227,41 @@ void keyring_load_dir(const char *dir, keyring *kr) {
         free(list[i]);
     }
     free(list);
+}
+
+/* Signaturschlüssel aus DIR/NAME.pub. Liegen Root-Schlüssel in DIR/root/NAME.pub, gilt ein Signaturschlüssel nur mit
+ * gültigem, nicht abgelaufenem Zertifikat DIR/NAME.pub.cert eines dieser Root-Schlüssel (Datum in UTC).
+ * Root-Schlüssel selbst signieren keine Pakete. */
+void keyring_load_dir(const char *dir, keyring *kr) {
+    char **paths = NULL;
+    load_pubs(dir, kr, &paths);
+    size_t npaths = kr->n;
+    char *rd = path_join(dir, "root");
+    keyring roots;
+    load_pubs(rd, &roots, NULL);
+    free(rd);
+    if (roots.n) {
+        char today[11];
+        time_t t = time(NULL);
+        strftime(today, sizeof today, "%Y-%m-%d", gmtime(&t));
+        size_t keep = 0;
+        for (size_t i = 0; i < kr->n; i++) {
+            char *cp = xasprintf("%s.cert", paths[i]);
+            if (cert_check(&roots, &kr->keys[i], cp, today) == 0) {
+                kr->keys[keep++] = kr->keys[i];
+            } else {
+                fprintf(stderr, "Warnung: Schlüssel %s nicht vom Root-Schlüssel bestätigt – ignoriert (%s)\n",
+                        kr->keys[i].id, last_error());
+                free(kr->keys[i].comment);
+            }
+            free(cp);
+        }
+        kr->n = keep;
+        for (size_t i = 0; i < roots.n; i++) free(roots.keys[i].comment);
+        free(roots.keys);
+    }
+    for (size_t i = 0; i < npaths; i++) free(paths[i]);
+    free(paths);
 }
 
 jval *sign_data(const seckey *k, const void *data, size_t len) {

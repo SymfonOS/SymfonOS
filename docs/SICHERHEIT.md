@@ -25,6 +25,7 @@ symfonos-secureboot status      # Firmware, Schlüssel, unsignierte EFI-Dateien
 | Sicherheitshinweise | Feld `security = ["CVE-…"]` im Rezept; `syp audit`, `syp upgrade --security` |
 | Automatische Sicherheitsupdates | optional: `symfonos-security autoupdate on` (täglich, nur mit Netzteil, nie im Prüfungsmodus) |
 | Atomare Transaktionen | Konfliktprüfung vor jeder Änderung, Btrfs-Snapshot davor, `syp rollback` |
+| Offline-Root-Schlüssel | optional: liegt in `/etc/syp/keys/root/` ein Root-Schlüssel, gelten nur Signaturschlüssel mit gültigem, nicht abgelaufenem Zertifikat (`NAME.pub.cert`, `syp certify`); ein gestohlener CI-Schlüssel ist so nach Ablauf wertlos, siehe [Offline-Root-Schlüssel einrichten](#offline-root-schlüssel-einrichten) |
 
 ### 2. Gebaute Programme (Prüfung in `syp build`)
 Jedes Paket wird nach dem Bauen geprüft, vergleichbar mit Fedoras *annocheck* und *rpmlint*:
@@ -104,6 +105,19 @@ Umschalten: `sudo update-crypto-policies --set FUTURE` (oder `symfonos-security 
 5. **dbus mit Audit-Anbindung** (seit Dezember 2026, dbus 1.16.2-4 mit libcap-ng): Verweigerungen der SELinux-Prüfungen von dbus landen im Audit-Log.
 6. **IMA/EVM** sind im Kernel aktiv, laden aber noch keine Appraisal-Richtlinie. Es gibt außerdem weder fapolicyd noch USBGuard; nur der Prüfungsmodus sperrt neu eingesteckte USB-Geräte (Kernel-Schalter `authorized_default`).
 7. **Noch nicht auf echter Hardware gebootet.** Die Quellcode-Distro wird in der CI gebaut. Kernel-Konfiguration, UKI-Start und TPM-Entsperrung müssen erst auf Testgeräten bestätigt werden, bevor sie als stabil gelten.
+
+## Offline-Root-Schlüssel einrichten
+
+Der Root-Schlüssel bleibt offline (USB-Stick im Schrank, nie auf einem Rechner mit Netz oder in GitHub). Er bestätigt nur, welche Signaturschlüssel bis wann gelten:
+
+```sh
+syp keygen root --comment "symfonOS Root"                   # auf einem Rechner ohne Netz
+syp certify root.key distro/keys/symfonos-release.pub --expires 2027-12-31
+cp root.pub distro/keys/root.pub                            # öffentlicher Teil ins Repo
+# symfonos-release.pub.cert ebenfalls nach distro/keys/
+```
+
+Dann im Rezept `distro/recipes/symfonos-keyring/SYPBUILD.toml` beide Dateien als `[[source]]` ergänzen, `root.pub` nach `/etc/syp/keys/root/` und `symfonos-release.pub.cert` neben `symfonos-release.pub` installieren, die Version erhöhen und `python3 tools/local-sources.py` ausführen. Ab dann lehnt `syp` jeden Signaturschlüssel ohne gültiges Zertifikat ab („nicht vom Root-Schlüssel bestätigt – ignoriert“). Vor Ablauf ein neues Zertifikat ausstellen und eine neue `symfonos-keyring`-Version veröffentlichen; bei einem gestohlenen CI-Schlüssel neuen Schlüssel erzeugen, zertifizieren und den alten ohne Zertifikat lassen. Ohne Root-Schlüssel verhält sich `syp` wie bisher.
 
 ## Zusammenspiel mit dem Prüfungsmodus (SEB)
 

@@ -800,6 +800,7 @@ static void usage(void) {
          "  pack DIR INFO.json        Verzeichnis als .syp packen (-o, -k)\n"
          "  keygen AUSGABE            Signaturschlüssel erzeugen (--comment)\n"
          "  pubkey GEHEIM AUSGABE     Öffentlichen Schlüssel aus einem geheimen ableiten\n"
+         "  certify ROOT.key S.pub    Signaturschlüssel mit dem Offline-Root-Schlüssel bestätigen (--expires, -o)\n"
          "  repo-add REPO [PAKET...]  Pakete ins Repo aufnehmen, Index signieren (--name, --arch, -k)\n"
          "  repo-show REPO            Index als JSON ausgeben (--pub: nur mit gültiger Signatur)\n"
          "  vercmp A B                Versionen vergleichen (-1, 0, 1)\n\n"
@@ -850,7 +851,7 @@ int main(int argc, char **argv) {
     int as_dep = 0, cascade = 0, nosync = 0, explicit_only = 0, nocheck = 0, update_sums = 0, keep_work = 0, system = 0;
     int limit = 30, keep = -1;
     const char *out = NULL, *key = NULL, *comment = "", *rname = "symfonos", *arch = "x86_64", *chroot_dir = NULL;
-    const char *pubopt = NULL;
+    const char *pubopt = NULL, *expires = NULL;
     for (; i < argc; i++) {
         const char *a = argv[i];
         int more = i + 1 < argc;
@@ -877,6 +878,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--comment") && more) comment = argv[++i];
         else if (!strcmp(a, "--name") && more) rname = argv[++i];
         else if (!strcmp(a, "--pub") && more) pubopt = argv[++i];
+        else if (!strcmp(a, "--expires") && more) expires = argv[++i];
         else if (!strcmp(a, "--arch") && more) arch = argv[++i];
         else if (!strcmp(a, "--chroot") && more) chroot_dir = argv[++i];
         else if (a[0] == '-' && a[1] && strcmp(a, "-")) die("Unbekannte Option für %s: %s", cmd, a);
@@ -899,6 +901,19 @@ int main(int argc, char **argv) {
         free(tmp);
         if (rc) die("%s", last_error());
         printf(":: %s (%s)\n", pos.v[1], k.id);
+        return 0;
+    }
+    if (!strcmp(cmd, "certify")) {
+        if (pos.n != 2 || !expires) die("Aufruf: syp certify ROOT.key SIGNATUR.pub --expires JJJJ-MM-TT [-o AUSGABE]");
+        seckey r;
+        pubkey k;
+        if (seckey_load(pos.v[0], &r)) die("%s", last_error());
+        if (pubkey_load(pos.v[1], &k)) die("%s", last_error());
+        char *o = out ? xstrdup(out) : xasprintf("%s.cert", pos.v[1]);
+        if (cert_create(&r, &k, expires, o)) die("%s", last_error());
+        sodium_memzero(r.sk, sizeof r.sk);
+        printf(":: %s: Schlüssel %s bestätigt durch Root-Schlüssel %s bis %s\n", o, k.id, r.id, expires);
+        free(o);
         return 0;
     }
     if (!strcmp(cmd, "keygen")) {
