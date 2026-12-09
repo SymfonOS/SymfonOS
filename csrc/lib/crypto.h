@@ -29,7 +29,9 @@ int seckey_generate(seckey *k, const char *comment);
 int seckey_load(const char *path, seckey *k);
 int seckey_save(const seckey *k, const char *secret_path, const char *public_path);
 int pubkey_load(const char *path, pubkey *k);
-void keyring_load_dir(const char *dir, keyring *kr);
+void keyring_load_dir(const char *dir, keyring *kr);   /* mit DIR/root: nur zertifizierte Schlüssel */
+int cert_create(const seckey *root, const pubkey *k, const char *expires, const char *out);
+int cert_check(const keyring *roots, const pubkey *k, const char *path, const char *today);
 jval *sign_data(const seckey *k, const void *data, size_t len);       /* {"key_id","alg","sig"} */
 const pubkey *verify_data(const keyring *kr, const void *data, size_t len, const jval *sig); /* NULL + set_error */
 int sign_file(const seckey *k, const char *path);                     /* schreibt path.sig */

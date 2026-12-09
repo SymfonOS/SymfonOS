@@ -1005,3 +1005,60 @@ def test_build_maps_random_workdir(tmp_path):
         with tarfile.open(next((tmp_path / f"o{n}").glob("fp-*.syp"))) as tf:
             outs.append({f["path"]: f.get("sha256") for f in json.loads(tf.extractfile(".FILES.json").read())})
     assert outs[0]["usr/lib/fp/f.o"] == outs[1]["usr/lib/fp/f.o"]
+
+
+def _root_setup(tmp_path):
+    key, pub = keygen(tmp_path)
+    rkey, rpub = keygen(tmp_path, "root")
+    repo_dir = tmp_path / "repo"
+    root = setup_root(tmp_path, repo_dir, pub)
+    publish(repo_dir, key, make_pkg(tmp_path, "a", "1-1", key=key))
+    return key, pub, rkey, rpub, root
+
+
+def test_root_key_absent_keeps_old_behaviour(tmp_path):
+    *_, root = _root_setup(tmp_path)
+    syp("-r", root, "sync")
+
+
+def test_root_key_certified_signing_key_accepted(tmp_path):
+    key, pub, rkey, rpub, root = _root_setup(tmp_path)
+    (root / "etc/syp/keys/root").mkdir()
+    (root / "etc/syp/keys/root/root.pub").write_text(rpub.read_text())
+    syp("certify", rkey, root / "etc/syp/keys/test.pub", "--expires", "2099-12-31")
+    assert "syp-key-cert v1" in (root / "etc/syp/keys/test.pub.cert").read_text()
+    syp("-r", root, "sync")
+    syp("-r", root, "-y", "install", "a")
+
+
+def test_root_key_rejects_uncertified_expired_and_foreign(tmp_path):
+    key, pub, rkey, rpub, root = _root_setup(tmp_path)
+    keys = root / "etc/syp/keys"
+    (keys / "root").mkdir()
+    (keys / "root/root.pub").write_text(rpub.read_text())
+    # ohne Zertifikat
+    r = syp("-r", root, "sync", check=False)
+    assert r.returncode == 1 and "nicht vom Root-Schlüssel bestätigt" in r.stderr
+    assert "Unbekannter Signaturschlüssel" in r.stderr
+    # abgelaufen
+    syp("certify", rkey, keys / "test.pub", "--expires", "2020-01-01")
+    r = syp("-r", root, "sync", check=False)
+    assert r.returncode == 1 and "Unbekannter Signaturschlüssel" in r.stderr
+    # von fremdem Root bestätigt
+    fkey, _ = keygen(tmp_path, "fremd")
+    syp("certify", fkey, keys / "test.pub", "--expires", "2099-12-31")
+    r = syp("-r", root, "sync", check=False)
+    assert r.returncode == 1 and "Unbekannter Signaturschlüssel" in r.stderr
+    # manipuliertes Zertifikat (Ablaufdatum geändert)
+    syp("certify", rkey, keys / "test.pub", "--expires", "2021-01-01")
+    c = keys / "test.pub.cert"
+    c.write_text(c.read_text().replace("2021-01-01", "2099-12-31"))
+    r = syp("-r", root, "sync", check=False)
+    assert r.returncode == 1 and "Unbekannter Signaturschlüssel" in r.stderr
+
+
+def test_certify_requires_valid_expiry(tmp_path):
+    rkey, _ = keygen(tmp_path, "root")
+    _, pub = keygen(tmp_path)
+    assert syp("certify", rkey, pub, check=False).returncode != 0
+    assert syp("certify", rkey, pub, "--expires", "morgen", check=False).returncode != 0
