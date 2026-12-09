@@ -2,11 +2,11 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "kdeplasma-addons"
-version = "6.4.4-1"
+version = "6.4.4-2"
 summary = "Zusätzliche Plasma-Miniprogramme"
 license = "GPL-2.0-or-later"
 url = "https://download.kde.org/stable/plasma/6.4.4/"
-depends = ["qt6-base", "plasma-workspace", "libplasma", "kholidays", "knewstuff", "kunitconversion", "krunner", "libqalculate", "kirigami-addons", "purpose", "icu", "qt6-5compat"]
+depends = ["qt6-base", "plasma-workspace", "libplasma", "kholidays", "knewstuff", "kunitconversion", "krunner", "libqalculate", "kirigami-addons", "purpose", "icu", "qt6-5compat", "qt6-webengine"]
 makedepends = ["extra-cmake-modules", "qt6-tools", "cmake", "ninja", "pkgconf", "gettext"]
 
 [[source]]
