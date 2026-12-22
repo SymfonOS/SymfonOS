@@ -6,6 +6,7 @@ import os
 import pty
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -22,7 +23,6 @@ READ_ONLY_SUB = {
     "systemctl": {"", "status*", "list-units*", "list-unit-files*", "is-active*", "is-enabled*", "is-failed*", "show*",
                   "cat*", "list-timers*"},
     "syp": {"info*", "search*", "list*", "files*", "owns*", "history*", "doctor", "verify*"},
-    "snapper": {"list"},
     "btrfs": {"device stats*", "device usage*", "filesystem show*", "filesystem df*", "filesystem usage*",
               "filesystem du*", "subvolume list*", "subvolume show*"},
     "nmcli": {"", "device", "device status", "device show*", "device wifi", "device wifi list*", "connection",
@@ -34,6 +34,7 @@ READ_ONLY_SUB = {
     "loginctl": {"", "list-sessions", "list-users", "session-status*", "user-status*", "show-session*", "show-user*"},
     "pactl": {"info", "list*", "stat", "get-default-sink", "get-default-source"},
     "wpctl": {"status", "inspect*", "get-volume*"},
+    "rfkill": {"", "list"},
 }
 # Optionen, mit denen auch ein sonst lesendes Programm etwas verändert
 CHANGING_OPTIONS = {
@@ -70,6 +71,7 @@ def _hidden(c: str) -> bool:
 class Proposal:
     command: str
     risk: str            # lesend | ändernd | gefährlich
+    problem: str = ""    # warum er nicht ausgeführt werden kann (erfundener Befehl, Platzhalter)
 
     @property
     def needs_strong_confirm(self) -> bool:
@@ -124,8 +126,34 @@ def _commands(lines: list[str]) -> list[Proposal]:
         line = line.strip().removeprefix("$ ").strip()
         # Unsichtbares im Befehl: angezeigt würde etwas anderes als ausgeführt – gar nicht erst vorschlagen
         if line and not line.startswith("#") and not any(_hidden(c) for c in line.replace("\t", " ")):
-            out.append(Proposal(line, classify(line)))
+            out.append(Proposal(line, classify(line), problem(line)))
     return out
+
+
+# Befehle von syp für Nutzer (csrc/syp/main.c; tests/test_assist.py vergleicht)
+SYP_COMMANDS = {"sync", "install", "in", "remove", "rm", "upgrade", "up", "audit", "autoremove", "search", "s", "info",
+                "list", "ls", "files", "owns", "verify", "history", "rollback", "clean", "doctor"}
+
+
+def problem(cmd: str) -> str:
+    """Kleine Sprachmodelle erfinden Befehle und lassen Platzhalter stehen: das gar nicht erst ausführen."""
+    if re.search(r"<[^<>\s/|&;][^<>|&;]*>|\[[A-ZÄÖÜ][\w-]+\]|…|\.{3}(?=\s|$)|\bpfad/zu\b|/path/to\b", cmd):
+        return "Platzhalter zuerst durch die richtige Angabe ersetzen"
+    try:
+        argv = shlex.split(cmd)
+    except ValueError:
+        return "Anführungszeichen passen nicht zusammen"
+    while argv and (argv[0] in ("sudo", "pkexec", "env") or re.match(r"\w+=", argv[0])):
+        argv.pop(0)
+    if not argv or not re.fullmatch(r"[\w./+-]+", argv[0]):
+        return ""                                   # Shell-Konstrukt: nicht zu beurteilen
+    if shutil.which(argv[0], path=os.environ.get("PATH", "") + ":/usr/sbin:/sbin") is None and \
+            subprocess.run(["bash", "-c", 'type -t -- "$1"', "-", argv[0]], capture_output=True).returncode:
+        return f"»{argv[0]}« gibt es auf diesem Rechner nicht"
+    words = [a for a in argv[1:] if not a.startswith("-")]
+    if argv[0] == "syp" and words and words[0] not in SYP_COMMANDS:
+        return f"syp kennt »{words[0]}« nicht"
+    return ""
 
 
 def confirm_cli(p: Proposal, ask=input) -> bool:

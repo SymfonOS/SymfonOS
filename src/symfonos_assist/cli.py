@@ -27,6 +27,9 @@ def offer_commands(a: Assistant, ask=input, _done: set[str] | None = None) -> No
     for p in a.proposals():
         if p.command in done:   # schon ausgeführt (z. B. Auswertung gescheitert, alte Antwort): nicht erneut anbieten
             continue
+        if p.problem:
+            print(f"\n  Nicht ausführbar: {p.command}\n  → {p.problem}")
+            continue
         if safety.confirm_cli(p, ask):
             done.add(p.command)
             code, out = safety.run_cli(p)

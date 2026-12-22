@@ -105,6 +105,7 @@ class Window(QMainWindow):
         job.token.connect(self.on_token)
         job.done.connect(lambda result, err: self._finished(job, result, err, on_result))
         self.send_btn.setText("Stopp")
+        self.state.setText("◌ denkt nach …")      # nach einer Pause lädt der Dienst erst das Modell: das dauert
         self.diag_btn.setEnabled(False)
         job.start()
 
@@ -119,6 +120,7 @@ class Window(QMainWindow):
 
     def _idle(self):
         self.job = None
+        self.refresh_state()
         self.send_btn.setText("Senden")
         self.diag_btn.setEnabled(True)
 
@@ -219,9 +221,11 @@ class Window(QMainWindow):
         h = QHBoxLayout(f)
         color = {"lesend": "ok", "ändernd": "warn", "gefährlich": "err"}[p.risk]
         lab = QLabel(f'<code>{html.escape(p.command)}</code> '
-                     f'<span style="color:{self.c[color]}">· {p.risk}</span>')
+                     f'<span style="color:{self.c[color]}">· {html.escape(p.problem or p.risk)}</span>')
+        lab.setWordWrap(True)
         lab.setTextInteractionFlags(Qt.TextSelectableByMouse)
         run = QPushButton("Ausführen …")
+        run.setEnabled(not p.problem)
         run.clicked.connect(lambda: self.run(p, f))
         skip = QPushButton("Ablehnen")
         skip.clicked.connect(f.deleteLater)

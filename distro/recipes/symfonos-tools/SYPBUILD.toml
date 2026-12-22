@@ -19,7 +19,7 @@ path = "@/docs/handbuch"
 
 [build]
 build = ":"
-# Der Assistent nutzt llama.cpp (llama-server auf 127.0.0.1:8080); das Modell lädt »symfonos-assist-model« bei Bedarf
+# Der Assistent nutzt llama.cpp (llama-server hinter /run/symfonos-assist/llm.sock); das Modell lädt »symfonos-assist-model« bei Bedarf
 package = '''
 site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 install -d "$DESTDIR$site"
@@ -49,7 +49,7 @@ cp -r "$SRCDIR/handbuch/." "$DESTDIR/usr/share/doc/symfonos/"
 install -Dm644 /dev/stdin "$DESTDIR/etc/symfonos/assist.toml" <<'TOML'
 # Lokaler Assistent – nur lokale Endpunkte erlaubt. Modell einrichten: sudo symfonos-assist-model
 backend = "llamacpp"
-url = "http://127.0.0.1:8080"
+url = "unix:/run/symfonos-assist/llm.sock"
 model = "symfonos-assist"
 temperature = 0.2
 context = 8192
@@ -62,24 +62,24 @@ ConditionPathExists=/var/lib/symfonos-assist/models/model.gguf
 After=network.target
 
 [Service]
-# Schlüssel bei jedem Start neu: ohne ihn könnte jede Webseite im Browser das Modell über 127.0.0.1 benutzen
-# (llama-server erlaubt ab Werk alle Herkünfte). Programme des Nutzers lesen ihn, Webseiten können das nicht.
+# Kein Netz, nur eine Socket-Datei: Webseiten im Browser erreichen das Modell nicht (über 127.0.0.1 könnten sie es,
+# llama-server erlaubt ab Werk alle Herkünfte), und es kann selbst nichts verschicken. IPAddressDeny genügt nicht:
+# ohne CGROUP_BPF im Kernel ist es wirkungslos.
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
 RuntimeDirectory=symfonos-assist
 RuntimeDirectoryMode=0755
-UMask=0022
-ExecStartPre=/bin/sh -c 'head -c 32 /dev/urandom | sha256sum | cut -c1-64 > /run/symfonos-assist/key'
+UMask=0000
+# Speicher: --cache-ram, weil der Zwischenspeicher für alte Gespräche sonst auf bis zu 8 GB wächst; --no-repack und
+# -ctk/-ctv q8_0 sparen beim kleinen Modell 1,5 GB; nach 10 Minuten ohne Frage gibt der Dienst das Modell ganz frei
 # --reasoning off: das kleine Modell denkt sonst minutenlang nach, ohne dass etwas zu sehen ist
-ExecStart=/usr/bin/llama-server --model /var/lib/symfonos-assist/models/model.gguf --alias symfonos-assist --host 127.0.0.1 --port 8080 --api-key-file /run/symfonos-assist/key --cors-origins localhost --no-slots --offline --ctx-size 8192 --jinja --reasoning off --no-ui
+ExecStart=/usr/bin/llama-server --model /var/lib/symfonos-assist/models/model.gguf --alias symfonos-assist --host /run/symfonos-assist/llm.sock --no-slots --offline --ctx-size 8192 --parallel 1 --cache-ram 256 --no-repack -ctk q8_0 -ctv q8_0 --sleep-idle-seconds 600 --jinja --reasoning off --no-ui
 DynamicUser=yes
-# nur Verbindungen auf diesem Rechner: das Modell kann nichts ins Internet schicken
-IPAddressDeny=any
-IPAddressAllow=localhost
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=no
 NoNewPrivileges=yes
-RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 Restart=on-failure
 
 [Install]

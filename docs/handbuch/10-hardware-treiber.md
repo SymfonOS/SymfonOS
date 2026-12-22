@@ -1,8 +1,7 @@
 # Hardware, Treiber und Firmware
 
-- Firmware (`linux-firmware`, `sof-firmware`, `alsa-firmware`) und CPU-Microcode (`intel-ucode`, `amd-ucode`) sind vorinstalliert.
-- AMD- und Intel-Grafik laufen mit Mesa (Vulkan: `vulkan-radeon`, `vulkan-intel`).
-- **NVIDIA**: `symfonos-hwsetup` erkennt die Karte beim ersten Start und installiert `nvidia-open-dkms` (ab Turing/RTX 20) bzw. empfiehlt `nouveau` für ältere Karten. Erneut ausführen: `sudo symfonos-hwsetup`.
-- Drucker: CUPS mit IPP Everywhere (treiberlos); Scanner über sane-airscan.
-- Fingerabdruck: fprintd (Systemeinstellungen › Benutzer).
-- Fehlende Firmware im Log („Direct firmware load failed“): `sudo syp upgrade`.
+- Firmware für Grafik, WLAN und Bluetooth ist vorinstalliert (`linux-firmware`).
+- AMD- und Intel-Grafik laufen mit Mesa (OpenGL und Vulkan).
+- **NVIDIA**: läuft mit dem freien Treiber `nouveau`. Den Hersteller-Treiber von NVIDIA (und damit CUDA) gibt es für symfonOS noch nicht.
+- Drucker: Netzwerk- und USB-Drucker mit IPP Everywhere/AirPrint laufen treiberlos über CUPS. Einrichten unter Systemeinstellungen › Drucker. Scanner werden noch nicht unterstützt.
+- Fehlende Firmware im Protokoll („Direct firmware load failed“): `sudo syp upgrade`.

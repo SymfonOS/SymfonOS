@@ -1,9 +1,9 @@
 # Internet und Netzwerk
 
-## Ins Internet kommen (WLAN)
+## Mit dem WLAN verbinden (ins Internet kommen)
 Oben rechts in der Leiste auf das Netzwerk-Symbol klicken, das WLAN auswählen und das Passwort eingeben. Mit Netzwerkkabel ist der Rechner automatisch verbunden. Ohne grafische Oberfläche (Basissystem): `iwctl station wlan0 scan`, `iwctl station wlan0 get-networks`, dann `iwctl station wlan0 connect <Name>`.
 
-## WLAN im Terminal (NetworkManager)
+## Im Terminal verbinden (NetworkManager)
 - `nmcli device wifi list` – Netze in Reichweite
 - `nmcli device wifi connect <Name> --ask` – verbinden, das Passwort wird abgefragt
 - `nmcli connection show` – gespeicherte Verbindungen

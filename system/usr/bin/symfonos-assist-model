@@ -54,9 +54,9 @@ elif [[ ! -e "$DIR/$choice.gguf" ]]; then
   mv "$part" "$DIR/$choice.gguf"
 fi
 ln -sf "$DIR/$choice.gguf" "$DIR/model.gguf"
-bereit() {   # bereit URL: bis zu drei Minuten auf den Dienst warten (Laden von einer langsamen Platte)
+bereit() {   # bereit CURL-ANGABEN: bis zu drei Minuten auf den Dienst warten (Laden von einer langsamen Platte)
   for _ in $(seq 180); do
-    curl -sf --noproxy '*' "$1" >/dev/null && return 0
+    curl -sf --noproxy '*' "$@" >/dev/null && return 0
     sleep 1
   done
   return 1
@@ -69,7 +69,7 @@ else
   # llama.cpp: llama-server lädt model.gguf direkt; neu starten, damit ein anderes Modell greift
   systemctl enable symfonos-assist-llm.service
   systemctl restart symfonos-assist-llm.service
-  if ! bereit http://127.0.0.1:8080/health; then
+  if ! bereit --unix-socket /run/symfonos-assist/llm.sock http://localhost/health; then
     echo "Der Dienst antwortet nicht: systemctl status symfonos-assist-llm" >&2
     exit 1
   fi

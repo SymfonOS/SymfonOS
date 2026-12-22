@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import pty
+import re
 import socket
 import subprocess
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from symfonos_assist import llm, safety, system
-from symfonos_assist.agent import Assistant, as_data
+from symfonos_assist.agent import EXAMPLE, Assistant, as_data
 from symfonos_assist.cli import offer_commands
 from symfonos_assist.rag import Chunk, Index
 
@@ -111,6 +112,40 @@ def test_real_docs_indexed():
     assert any("syp" in c.text for _, c in idx.search("Paket installieren"))
 
 
+@pytest.mark.parametrize("frage,treffer", [
+    ("Wie mache ich ein Update rückgängig?", "Eine Paketänderung zurücknehmen"),      # Beispiel aus dem Handbuch
+    ("Mein Ton knackst in Ardour", "Knacksen und Aussetzer"),                         # Beispiel im Eingabefeld
+    ("Wie mache ich ein Backup?", "Datensicherung"), ("Wie lösche ich ein Programm?", "Pakete entfernen"),
+    ("kein Ton", "Kein Ton"), ("Wie komme ich ins WLAN?", "Mit dem WLAN verbinden"),
+    ("Meine Festplatte ist voll", "Datenträger voll"), ("Drucker einrichten", "Hardware, Treiber"),
+])
+def test_handbook_search_understands_everyday_words(frage, treffer):
+    hits = Index.build([ROOT / "docs/handbuch"]).search(frage, 2)
+    assert any(c.heading.startswith(treffer) for _, c in hits), [c.heading for _, c in hits]
+
+
+def test_invented_commands_are_not_runnable(monkeypatch, tmp_path):
+    for n in ("syp", "sudo", "df"):
+        (tmp_path / n).write_text("#!/bin/sh\n")
+        (tmp_path / n).chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    for ok in ("sudo syp install krita", "syp -n upgrade", "df -h /", "cd /tmp", "for i in 1 2; do echo $i; done"):
+        assert not safety.problem(ok), ok
+    for bad in ("syp backup", "sudo gibtsnicht-xy --an", "sudo syp remove <Paketname>", "syp rollback <nr>",
+                "symfonos-exam start --seb sebs://...", "echo 'offen"):
+        assert safety.problem(bad), bad
+    ran = []
+    monkeypatch.setattr(safety, "run_cli", lambda p: ran.append(p))
+    a = Assistant(llm.Settings(), Index([]))
+    a.history = [{"role": "assistant", "content": "```bash\nsyp backup\n```"}]
+    offer_commands(a, ask=lambda _: "ja")
+    assert ran == []
+    # die Liste passt zum Programm
+    src = (ROOT / "csrc/syp/main.c").read_text()
+    known = set(re.findall(r'!strcmp\(cmd, "([\w-]+)"\)', src[src.index('!strcmp(cmd, "sync")') - 5:]))
+    assert safety.SYP_COMMANDS <= known
+
+
 def test_log_rules():
     hits = system.analyze("kernel: Failed to start bluetooth.service\nwrite error: No space left on device")
     titles = {f.title for f, _ in hits}
@@ -151,8 +186,9 @@ def test_chat_roundtrip_with_fake_ollama(monkeypatch, tmp_path):
     a = Assistant(index=Index([Chunk("x.md", "Doctor", "syp doctor prüft das System")]))
     answer = "".join(a.ask("Ist mein System ok? doctor"))
     assert "syp doctor" in answer
-    sysmsg = FakeOllama.last["messages"][0]["content"]
-    assert "Handbuch-Auszüge" in sysmsg and "syp doctor prüft" in sysmsg
+    msgs = FakeOllama.last["messages"]
+    assert "Handbuch-Auszüge" in msgs[-1]["content"] and "syp doctor prüft" in msgs[-1]["content"]
+    assert "syp doctor prüft" not in msgs[0]["content"]      # Systemtext bleibt gleich: der Dienst merkt ihn sich
     ran = []
     monkeypatch.setattr(safety, "run", lambda c: (ran.append(c), (0, "ok"))[1])
     offer_commands(a, ask=lambda _: "n")
@@ -187,26 +223,36 @@ def test_questions_never_reach_a_proxy(monkeypatch):
     assert seen == []
 
 
-def test_llamacpp_key_errors_and_redirect(monkeypatch, tmp_path):
-    (tmp_path / "key").write_text("abc\n")
-    monkeypatch.setattr(llm, "KEY_FILE", tmp_path / "key")
-
+def test_llamacpp_over_socket_errors_and_redirect(tmp_path):
     class Llama(FakeOllama):
         def do_POST(self):
             self.rfile.read(int(self.headers["Content-Length"]))
-            Llama.auth = self.headers["Authorization"]
             self.send_response(Llama.code)
             if Llama.code == 307:
                 self.send_header("Location", "http://127.0.0.1:1/fremd")
             self.end_headers()
             self.wfile.write(Llama.body)
 
-    srv = HTTPServer(("127.0.0.1", 0), Llama)
+        def address_string(self):
+            return "unix"
+
+    class UnixServer(HTTPServer):
+        address_family = socket.AF_UNIX
+
+        def server_bind(self):
+            self.socket.bind(self.server_address)
+            self.server_name, self.server_port = "localhost", 0
+
+    s = llm.Settings(backend="llamacpp", url=f"unix:{tmp_path}/llm.sock")
+    assert not llm.available(s)
+    with pytest.raises(llm.LLMError, match="symfonos-assist-llm"):       # Dienst läuft nicht: Hinweis, welcher
+        list(llm.chat(s, []))
+    srv = UnixServer(f"{tmp_path}/llm.sock", Llama)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    s = llm.Settings(backend="llamacpp", url=f"http://127.0.0.1:{srv.server_port}")
     ask = lambda: "".join(llm.chat(s, [{"role": "user", "content": "x"}]))
     Llama.code, Llama.body = 200, b': ping\n\ndata: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n'
-    assert ask() == "ok" and Llama.auth == "Bearer abc"
+    assert ask() == "ok"
+    assert llm.available(s)
     Llama.code, Llama.body = 400, b'{"error":{"message":"zu lang"}}'
     with pytest.raises(llm.LLMError, match="zu lang"):          # nicht »Dienst läuft nicht«
         ask()
@@ -224,8 +270,10 @@ def test_long_history_stays_within_context():
     a.history = [{"role": r, "content": f"{i} " + "x" * 2000} for i in range(4) for r in ("user", "assistant")]
     msgs = a._messages("neue Frage", "y" * 6000)
     assert sum(len(m["content"]) for m in msgs) < 8192 * 2.2
-    assert msgs[0]["role"] == "system" and msgs[1]["role"] == "user" and msgs[-1]["content"].startswith("neue Frage")
-    assert msgs[1]["content"].startswith("3 ")                  # die neuesten bleiben
+    kept = msgs[1 + len(EXAMPLE):-1]
+    assert msgs[0]["role"] == "system" and msgs[-1]["content"].startswith("neue Frage")
+    assert [m["role"] for m in kept] == ["user", "assistant"] * (len(kept) // 2)
+    assert kept[-1]["content"].startswith("3 ") and not any(m["content"].startswith("0 ") for m in kept)
 
 
 def test_data_cannot_close_its_frame():
@@ -234,10 +282,11 @@ def test_data_cannot_close_its_frame():
 
 def test_service_is_locked_down():
     unit = (ROOT / "distro/recipes/symfonos-tools/SYPBUILD.toml").read_text()
-    for opt in ("--host 127.0.0.1", "--api-key-file /run/symfonos-assist/key", "--cors-origins localhost", "--no-slots",
-                "IPAddressDeny=any", "IPAddressAllow=localhost"):
+    # kein Netz: über 127.0.0.1 könnte jede Webseite im Browser das Modell benutzen
+    for opt in (f"--host {llm.SOCKET.removeprefix('unix:')} ", "PrivateNetwork=yes", "RestrictAddressFamilies=AF_UNIX\n",
+                f'url = "{llm.SOCKET}"', "--no-slots"):
         assert opt in unit
-    assert str(llm.KEY_FILE) in unit
+    assert "--port" not in unit
     # der Prüfungsmodus hält genau diesen Dienst an
     assert "symfonos-assist-llm.service" in (ROOT / "exam/symfonos-exam").read_text()
 

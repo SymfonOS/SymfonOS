@@ -12,7 +12,7 @@ symfonOS verwaltet Software ausschließlich mit `syp`. Pakete haben die Endung `
 ## System aktualisieren
 `sudo syp upgrade` synchronisiert die Repos und aktualisiert alle Pakete. Vorher wird automatisch ein Btrfs-Snapshot angelegt. Ohne Netzabgleich: `sudo syp upgrade --no-sync`. Nur den Plan anzeigen: `syp -n upgrade`.
 
-## Pakete entfernen
+## Pakete entfernen (Programme löschen, deinstallieren)
 - `sudo syp remove gimp` – entfernen; schlägt fehl, wenn andere Pakete es brauchen
 - `sudo syp remove --cascade gimp` – inklusive abhängiger Pakete
 - `sudo syp autoremove` – nicht mehr benötigte Abhängigkeiten entfernen

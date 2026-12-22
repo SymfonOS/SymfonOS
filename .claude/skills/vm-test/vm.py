@@ -328,6 +328,12 @@ def start(vm, a, iso):
     if iso:
         cmd += ["-drive", f"file={iso},format=raw,if=none,media=cdrom,readonly=on,id=cd0",
                 "-device", "ide-cd,drive=cd0,bootindex=1"]
+    if a.attach:
+        extra = os.path.realpath(a.attach)
+        if not os.path.isfile(extra) or "," in extra or os.path.getsize(extra) % 512:
+            die(f"{extra} fehlt, hat ein Komma im Pfad oder keine durch 512 teilbare Größe (truncate -s %512 DATEI)")
+        cmd += ["-drive", f"file={extra},format=raw,if=none,readonly=on,id=extra0",
+                "-device", "virtio-blk-pci,drive=extra0,serial=extra"]
     if a.firmware == "direct":
         out = subprocess.run(["xorriso", "-indev", iso, "-pvd_info"], capture_output=True, text=True, check=True).stdout
         label = re.search(r"Volume Id\s*:\s*(\S+)", out).group(1)
@@ -478,6 +484,7 @@ def main():
         ("--memory", {"type": int, "default": 6144}), ("--smp", {"type": int, "default": min(4, os.cpu_count() or 2)}),
         ("--disk", {"default": "20G"}), ("--layout", {"choices": ["de", "us"], "default": "de"}),
         ("--append", {"default": "", "help": "zusätzliche Kernel-Parameter"}),
+        ("--attach", {"metavar": "DATEI", "help": "Datei nur lesbar als weitere Platte /dev/disk/by-id/virtio-extra"}),
         ("--fresh", {"action": "store_true", "help": "leere Platte, UEFI-Variablen und Bilder zurücksetzen"}))
     add("wait", ("--desktop", {"action": "store_true"}), ("--drawn", {"action": "store_true"}),
         ("--changed", {"metavar": "PNG"}), ("--serial", {}), ("--text", {}), ("--cmd", {}),

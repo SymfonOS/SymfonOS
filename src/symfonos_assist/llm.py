@@ -4,6 +4,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import socket
 import tomllib
 import urllib.error
 import urllib.request
@@ -37,6 +38,8 @@ class Settings:
         for k in ("backend", "url", "model"):
             if os.environ.get(f"SYMFONOS_ASSIST_{k.upper()}"):
                 setattr(s, k, os.environ[f"SYMFONOS_ASSIST_{k.upper()}"])
+        if s.backend != "ollama" and s.url == "http://127.0.0.1:8080":
+            s.url = SOCKET          # von Hand geänderte assist.toml aus der Zeit vor der Socket-Datei
         if not _is_local(s.url):
             raise ValueError("Der Assistent darf nur lokale Modelle verwenden (127.0.0.1/localhost)")
         return s
@@ -71,19 +74,35 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 # darf sie woandershin schicken.
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
 
-# Schlüssel des Dienstes symfonos-assist-llm (bei jedem Start neu). Webseiten im Browser können ihn nicht lesen und
-# das Modell damit nicht über 127.0.0.1 benutzen.
-KEY_FILE = Path("/run/symfonos-assist/key")
+SOCKET = "unix:/run/symfonos-assist/llm.sock"      # Dienst symfonos-assist-llm: kein Netz, nur diese Datei
 
 
-def _headers(s: Settings) -> dict[str, str]:
-    h = {"Content-Type": "application/json"}
-    if s.backend != "ollama":
-        try:
-            h["Authorization"] = "Bearer " + KEY_FILE.read_text().strip()
-        except OSError:
-            pass
-    return h
+class _UnixConnection(http.client.HTTPConnection):
+    def __init__(self, path: str, timeout: float):
+        super().__init__("localhost", timeout=timeout)
+        self.path = path
+
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self.path)
+
+
+def _open(url: str, path: str, body: bytes | None, timeout: float):
+    """Anfrage an den Dienst; Fehlerstatus wird wie bei urllib zu HTTPError."""
+    headers = {"Content-Type": "application/json"}
+    if not url.startswith("unix:"):
+        return _OPENER.open(urllib.request.Request(url + path, body, headers), timeout=timeout)
+    con = _UnixConnection(url.removeprefix("unix:"), timeout)
+    try:
+        con.request("POST" if body else "GET", path, body, {**headers, "Connection": "close"})
+        r = con.getresponse()
+    except OSError as e:
+        con.close()
+        raise urllib.error.URLError(e) from e
+    if r.status != 200:
+        raise urllib.error.HTTPError(url + path, r.status, r.reason, r.headers, r)
+    return r
 
 
 def _error_text(e: urllib.error.HTTPError) -> str:
@@ -96,9 +115,8 @@ def _error_text(e: urllib.error.HTTPError) -> str:
 
 def _post(s: Settings, path: str, payload: dict, timeout: int = 300):
     url = s.url + path
-    req = urllib.request.Request(url, json.dumps(payload).encode(), _headers(s))
     try:
-        return _OPENER.open(req, timeout=timeout)
+        return _open(s.url, path, json.dumps(payload).encode(), timeout)
     except urllib.error.HTTPError as e:      # der Dienst läuft, lehnt aber ab: seine Begründung zeigen
         raise LLMError(f"Das lokale Modell hat die Anfrage abgelehnt (HTTP {e.code}): {_error_text(e)}") from e
     except urllib.error.URLError as e:
@@ -151,7 +169,7 @@ def _chat(s: Settings, messages: list[dict]) -> Iterator[str]:
 def available(s: Settings) -> bool:
     path = "/api/tags" if s.backend == "ollama" else "/v1/models"
     try:
-        with _OPENER.open(s.url + path, timeout=2):
+        with _open(s.url, path, None, 2):
             return True
     except (urllib.error.URLError, OSError):
         return False

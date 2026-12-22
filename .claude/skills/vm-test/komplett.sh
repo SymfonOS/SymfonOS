@@ -5,22 +5,25 @@
 #   start         Basis-ISO startet, keine fehlgeschlagenen Dienste           (tools/smoke-test.sh)
 #   oberflaeche   Desktop-ISO: Plasma, jedes Programm öffnen und fotografieren (vm.py)
 #   pruefung      Prüfungsmodus: Prüfungsseite im Kiosk, Tastatur, Filter, Ausbruchsversuche, Safe Exam Browser (vm.py)
+#   assistent     lokale KI: Modell einrichten, Abschottung des Dienstes, Frage im Fenster (vm.py)
 #   installation  Installation, Update, Rollback im installierten System      (tools/install-test.sh, root)
 #   bios-grub uefi-grub bios-grub-luks uefi-systemd-boot-luks uefi-systemd-boot-tpm desktop-luks
 #                 wie auf echter Hardware: Firmware → Installation → Neustart  (tools/vm-test.py)
 # PROGRAMME="krita blender": in »oberflaeche« nur diese Programme öffnen.
 # EXAM=exam/symfonos-exam: »pruefung« mit diesem Skript statt dem auf dem ISO (Änderung vor dem Bauen prüfen).
+# MODELL=datei.gguf: »assistent« mit diesem Modell statt dem Download in der VM (Pflicht ohne Internet im Gast).
+# BAUEN=1: »assistent« baut symfonos-tools aus diesem Arbeitsstand in der VM und installiert es vorher.
 # Ergebnis: ORDNER/bericht.md, je Stufe ein Protokoll und Bilder. Exit 1, wenn eine Stufe scheitert.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd) ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 VM=$HERE/vm.py OUT=/var/tmp/symfonos-vm/komplett BASIS="" DESKTOP="" STUFEN=()
-ALLE=(start oberflaeche pruefung installation bios-grub uefi-grub bios-grub-luks uefi-systemd-boot-luks uefi-systemd-boot-tpm desktop-luks)
+ALLE=(start oberflaeche pruefung assistent installation bios-grub uefi-grub bios-grub-luks uefi-systemd-boot-luks uefi-systemd-boot-tpm desktop-luks)
 while (($#)); do
   case $1 in
     --basis) BASIS=$(realpath -e "$2") || exit 2; shift 2 ;;
     --desktop) DESKTOP=$(realpath -e "$2") || exit 2; shift 2 ;;
     --out) OUT=$(realpath -m "$2"); shift 2 ;;
-    -h | --help) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,17s/^# \{0,1\}//p' "$0"; exit 0 ;;
     *) [[ " ${ALLE[*]} " == *" $1 "* ]] || { echo "unbekannte Stufe: $1 (${ALLE[*]})" >&2; exit 2; }
        STUFEN+=("$1"); shift ;;
   esac
@@ -124,6 +127,59 @@ pruefung() {
   return $rc
 }
 
+assistent() {
+  local i out rc=0 frage="kein Ton" anhang=()
+  ja() { if grep -qE "$2" <<< "$out"; then echo "✓ $1"; else echo "✗ $1"; rc=1; fi; }
+  i=$(iso desktop) || return 1
+  export SYMFONOS_VM_DIR=$OUT/assistent
+  mkdir -p "$SYMFONOS_VM_DIR"
+  if [[ -n ${MODELL:-} ]]; then cp "$MODELL" "$SYMFONOS_VM_DIR/modell.img"; truncate -s %512 "$SYMFONOS_VM_DIR/modell.img"
+    anhang=(--attach "$SYMFONOS_VM_DIR/modell.img"); fi
+  "$VM" --name k status >/dev/null && "$VM" --name k down
+  "$VM" --name k up "$i" --fresh --memory 9216 "${anhang[@]}" || return 1
+  if ! "$VM" --name k wait --desktop --timeout $((300 * LANG_S)); then "$VM" --name k down; return 1; fi
+  if ((KVM == 0)); then      # emuliert stürzt llvmpipe unter der Rechenlast des Modells ab: KWin ohne OpenGL
+    "$VM" --name k run 'echo KWIN_COMPOSE=Q >> /etc/environment; systemctl restart sddm'
+    "$VM" --name k wait --cmd 'pgrep -x plasmashell' --timeout 300; "$VM" --name k wait --still 5 --timeout 120
+  fi
+  if [[ -n ${BAUEN:-} ]]; then
+    tar -C "$ROOT" -czf "$SYMFONOS_VM_DIR/baum.tgz" src system docs/handbuch distro/recipes/symfonos-tools distro/recipes/local-sources.lock
+    "$VM" --name k push "$SYMFONOS_VM_DIR/baum.tgz" /root/baum.tgz
+    "$VM" --name k run --timeout $((60 * LANG_S)) 'mkdir -p /tmp/b && cd /tmp/b && tar xzf /root/baum.tgz &&
+      SYP_SOURCE_ROOT=/tmp/b syp build distro/recipes/symfonos-tools/SYPBUILD.toml -o /tmp/b &&
+      syp -y install --allow-unsigned /tmp/b/symfonos-tools-*.syp' || { "$VM" --name k down; return 1; }
+  fi
+  if [[ -n ${MODELL:-} ]]; then
+    "$VM" --name k run --timeout $((60 * LANG_S)) "head -c $(stat -Lc %s "$MODELL") /dev/disk/by-id/virtio-extra > /tmp/m.gguf"
+    "$VM" --name k run --timeout $((200 * (KVM ? 1 : 2))) 'symfonos-assist-model /tmp/m.gguf; rm -f /tmp/m.gguf'
+  else "$VM" --name k run --timeout 900 'symfonos-assist-model small'; fi
+  "$VM" --name k push "$HERE/raus.sh" /usr/local/bin/raus
+  python3 -m http.server 8099 --bind 127.0.0.1 --directory "$(mktemp -d)" >/dev/null 2>&1 & local web=$!   # Gegenstelle für »raus«
+  out=$("$VM" --name k run 'chmod 755 /usr/local/bin/raus; echo dienst=$(systemctl is-active symfonos-assist-llm)
+    echo ports=$(ss -tlnp | grep -c llama) live=$(sudo -n -u live curl -s --unix-socket /run/symfonos-assist/llm.sock http://localhost/health)
+    for v in frei "dienst -p PrivateNetwork=$(systemctl show -P PrivateNetwork symfonos-assist-llm) -p RestrictAddressFamilies=AF_UNIX"; do
+      set -- $v; n=$1; shift; systemd-run -q --wait --unit=raus-$n -p StandardOutput=file:/run/raus-$n "$@" /usr/local/bin/raus </dev/null
+      echo netz-$n=$(cat /run/raus-$n); done')
+  kill "$web"
+  echo "$out"
+  ja "Modell eingerichtet, Dienst läuft" 'dienst=active'
+  ja "nur über die Socket-Datei erreichbar" 'ports=0 live=.*ok'
+  ja "Gegenprobe: ohne Sperre kommt man hinaus" 'netz-frei=offen'
+  ja "Dienst hat kein Netz" 'netz-dienst=gesperrt'
+  "$VM" --name k app 'exec symfonos-assist-gui'
+  "$VM" --name k wait --text 'Frage stellen' --timeout $((60 * LANG_S)); sleep $((2 * LANG_S))
+  "$VM" --name k click 520 740; "$VM" --name k type "$frage" --enter
+  out=nein; "$VM" --name k wait --text 'Ausführen' --timeout $((120 * LANG_S)) && out=ja
+  ja "Antwort mit Befehlsvorschlag im Fenster" '^ja'
+  "$VM" --name k shot antwort
+  out=$("$VM" --name k run 'symfonos-exam start --url https://example.org --yes --minutes 10 >/dev/null 2>&1; echo pruefung=$(systemctl is-active symfonos-assist-llm)
+    symfonos-exam stop --yes >/dev/null 2>&1; echo danach=$(systemctl is-active symfonos-assist-llm)' --timeout $((60 * LANG_S)))
+  ja "im Prüfungsmodus angehalten" 'pruefung=inactive'
+  ja "danach wieder da" 'danach=active'
+  "$VM" --name k sheet; "$VM" --name k down
+  return $rc
+}
+
 hardware() {  # hardware STUFE: Matrix wie .github/workflows/vm-tests.yml
   local i v=base args
   case $1 in
@@ -144,6 +200,7 @@ stufe() {
     start) local i; i=$(iso basis) && LOG=$OUT/start/serial.log STRICT=1 TIMEOUT=$((900 * (KVM ? 1 : 2))) "$ROOT/tools/smoke-test.sh" "$i" ;;
     oberflaeche) oberflaeche ;;
     pruefung) pruefung ;;
+    assistent) assistent ;;
     installation) local i su=()
       ((EUID)) && su=(sudo -E)
       for i in vfat btrfs squashfs overlay; do      # die Platte wird hier auf dem Host eingehängt
@@ -158,7 +215,7 @@ stufe() {
 
 abbruch() {   # laufende Stufe samt Kindern beenden, die VM der Oberflächenstufe herunterfahren
   local p; for p in $(pgrep -P $$); do pkill -TERM -P "$p"; kill "$p" 2>/dev/null; done
-  for p in oberflaeche pruefung; do SYMFONOS_VM_DIR=$OUT/$p "$VM" --name k down >/dev/null 2>&1; done
+  for p in oberflaeche pruefung assistent; do SYMFONOS_VM_DIR=$OUT/$p "$VM" --name k down >/dev/null 2>&1; done
   echo ":: abgebrochen"; exit 130
 }
 trap abbruch INT TERM
