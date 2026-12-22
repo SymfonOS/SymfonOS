@@ -109,7 +109,10 @@ class Serial:
             if self.server in ready:
                 conn, pending = self.server.accept()[0], b""
             elif conn and conn in ready:
-                data = conn.recv(65536)
+                try:
+                    data = conn.recv(65536)
+                except ConnectionResetError:                           # geschlossen, ohne alles zu lesen: wie ein Ende
+                    data = b""
                 if not data:
                     conn.close()
                     conn = None
@@ -162,6 +165,14 @@ def test_run_ausgabe_und_exit_code(gast):
 def test_run_versucht_es_bald_wieder(gast):
     gast.serial.swallow = 1                                            # die Shell verschluckt die erste Zeile
     assert gast.run("echo da", 5) == (0, "da\n")
+
+
+def test_verbindung_mit_ungelesenem_text_geschlossen(gast):
+    with socket.socket(socket.AF_UNIX) as s:                           # die Gegenseite sieht dann »Connection reset«
+        s.connect(str(gast.dir / "ser1.sock"))
+        s.sendall(b"echo ungelesen\n")
+        select.select([s], [], [], 5)
+    assert gast.run("echo danach", 5) == (0, "danach\n")
 
 
 def test_run_langer_befehl(gast):
