@@ -244,13 +244,14 @@ class VM:
 
         # »printf %s« trennt die Markierung vom Echo der Eingabe. Mehrere Versuche: ein liegen gebliebener Befehl
         # wird mit Strg+C beendet, und beim Hochfahren gibt es die Shell erst nach einer Weile
-        ready = min(end, time.time() + 60)
+        ready, wait = min(end, time.time() + 60), 1
         while time.time() < ready:
             s.sendall(b"\x03")
             time.sleep(0.3)
             line(f"stty -echo; printf 'V%s\\n' M-{tag}")
-            if until(rb"VM-" + tag.encode(), min(ready, time.time() + 10)):
+            if until(rb"VM-" + tag.encode(), min(ready, time.time() + wait)):
                 break
+            wait = min(10, wait * 2)         # nach Strg+C verschluckt die Shell manchmal die nächste Zeile: bald nochmal
         else:
             raise Guest("keine Root-Shell auf ttyS1 (System noch nicht so weit, oder ohne debug_shell gestartet)", 3)
         for i in range(0, len(b64), 900):                    # Zeilen im tty sind auf 4096 Zeichen begrenzt
