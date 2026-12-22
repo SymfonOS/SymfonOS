@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "keyutils"
-version = "1.6.3-1"
+version = "1.6.3-2"
 summary = "Kernel-Schlüsselring (libkeyutils)"
 license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
 url = "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/"
@@ -16,6 +16,8 @@ sha256 = "a61d5706136ae4c05bd48f86186bcfdbd88dd8bd5107e3e195c924cfc1b39bb4"
 [build]
 build = '''
 cd "$S"
+sed -i 's|date -u +%F|date -u -d "@$${SOURCE_DATE_EPOCH:-1700000000}" +%F|' Makefile
+grep -q SOURCE_DATE_EPOCH Makefile
 make
 '''
 package = '''

@@ -1042,9 +1042,12 @@ pkg("flatpak", "1.16.1", ["https://github.com/flatpak/flatpak/releases/download/
 # D-Bus an). libblockdev nur mit den Modulen, die udisks verlangt; ohne LVM, Btrfs, Multipath, Escrow und Werkzeuge.
 pkg("keyutils", "1.6.3", "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz",
     "Kernel-Schlüsselring (libkeyutils)", "GPL-2.0-or-later AND LGPL-2.1-or-later", ["glibc"],
-    build='cd "$S"\nmake',
+    # Das Makefile schreibt das Baudatum in libkeyutils (keyutils_build_string): SOURCE_DATE_EPOCH nehmen
+    build='cd "$S"\n'
+          'sed -i \'s|date -u +%F|date -u -d "@$${SOURCE_DATE_EPOCH:-1700000000}" +%F|\' Makefile\n'
+          'grep -q SOURCE_DATE_EPOCH Makefile\nmake',
     package='cd "$S"\nmake NO_ARLIB=1 LIBDIR=/usr/lib USRLIBDIR=/usr/lib BINDIR=/usr/bin SBINDIR=/usr/bin '
-            'DESTDIR="$DESTDIR" install', backup=["etc/request-key.conf"])
+            'DESTDIR="$DESTDIR" install', backup=["etc/request-key.conf"], rel=2)
 pkg("libbytesize", "2.11", "https://github.com/storaged-project/libbytesize/releases/download/2.11/libbytesize-2.11.tar.gz",
     "Größenangaben in Bytes (libblockdev)", "LGPL-2.1-or-later", ["pcre2", "gmp", "mpfr"], ["python", "gettext"],
     style="autotools", flags="--without-python3 --without-gtk-doc --without-tools")
