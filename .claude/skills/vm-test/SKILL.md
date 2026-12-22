@@ -46,6 +46,8 @@ Arbeitsweise:
    falschen Fenster. Koordinaten für `click` sind Pixel aus diesem Bild.
 2. **Warten statt `sleep`:** `--drawn` (Oberfläche ist gezeichnet), `--changed REF.png` (Fenster ist offen), `--cmd`
    (Zustand im Gast), `--text` (Texterkennung), `--serial`. »Dienst gestartet« heißt noch nicht »auf dem Bildschirm«.
+   Bei großen Programmen auf Text aus dem Hauptfenster warten (`--text "Neues Bild"`): Startbildschirme und schwarze
+   »Reagiert nicht«-Fenster ändern das Bild auch.
 3. **Wirkung prüfen, nicht nur das Bild:** etwas tippen und mit `run` nachsehen, ob es ankam.
 4. **Vorher und nachher vergleichen:** `save` vor der Änderung, Fehler zeigen, `load`, Änderung einspielen, nochmal.
 
@@ -69,8 +71,11 @@ Mehrere VMs: `--name` **vor** dem Unterbefehl (`$VM --name zwei up …`).
 ```
 
 Ergebnis in `/var/tmp/symfonos-vm/komplett/bericht.md`. Stufen: `start`, `oberflaeche` (jedes Programm öffnen und
-fotografieren), `installation` (mit Update und Rollback; braucht root und Loop-Geräte) sowie die Matrix der CI: `bios-grub`,
+fotografieren), `installation` (mit Update und Rollback; braucht root, Loop-Geräte und einen Host-Kernel mit vfat und
+btrfs, in Claude-Cloud-Sitzungen deshalb »übersprungen«) sowie die Matrix der CI: `bios-grub`,
 `uefi-grub`, `bios-grub-luks`, `uefi-systemd-boot-luks`, `uefi-systemd-boot-tpm`, `desktop-luks` (mit Prüfungsmodus und SEB).
+
+`PROGRAMME="krita blender" komplett.sh oberflaeche` öffnet nur diese Programme.
 
 **Ohne KVM** dauern alle Stufen zusammen Stunden. Dann lokal nur `start` und `oberflaeche` oder die eine Stufe, um die es
 geht, und den Rest die CI machen lassen (dort gibt es KVM, rund 10 Minuten):

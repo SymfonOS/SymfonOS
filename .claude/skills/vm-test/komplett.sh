@@ -7,6 +7,7 @@
 #   installation  Installation, Update, Rollback im installierten System      (tools/install-test.sh, root)
 #   bios-grub uefi-grub bios-grub-luks uefi-systemd-boot-luks uefi-systemd-boot-tpm desktop-luks
 #                 wie auf echter Hardware: Firmware → Installation → Neustart  (tools/vm-test.py)
+# PROGRAMME="krita blender": in »oberflaeche« nur diese Programme öffnen.
 # Ergebnis: ORDNER/bericht.md, je Stufe ein Protokoll und Bilder. Exit 1, wenn eine Stufe scheitert.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd) ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -17,7 +18,7 @@ while (($#)); do
     --basis) BASIS=$(realpath -e "$2") || exit 2; shift 2 ;;
     --desktop) DESKTOP=$(realpath -e "$2") || exit 2; shift 2 ;;
     --out) OUT=$(realpath -m "$2"); shift 2 ;;
-    -h | --help) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 0 ;;
     *) [[ " ${ALLE[*]} " == *" $1 "* ]] || { echo "unbekannte Stufe: $1 (${ALLE[*]})" >&2; exit 2; }
        STUFEN+=("$1"); shift ;;
   esac
@@ -43,21 +44,28 @@ iso() {   # iso basis|desktop → Pfad; lädt das Nightly einmal
 }
 
 oberflaeche() {
-  local i d ref rc=0 app
+  local i d rc=0 app text
   i=$(iso desktop) || return 1
   export SYMFONOS_VM_DIR=$OUT/oberflaeche
   "$VM" --name k status >/dev/null && "$VM" --name k down
   "$VM" --name k up "$i" --fresh || return 1
   if ! "$VM" --name k wait --desktop --timeout $((300 * LANG_S)); then "$VM" --name k down; return 1; fi
   "$VM" --name k wait --drawn --timeout 120
-  ref=$("$VM" --name k shot desktop)
-  for app in dolphin konsole okular symfonos-store symfonos-design syp-convert-gui symfonos-assist-gui krita kdenlive blender ardour9; do
-    # Das Fenster gilt als offen, wenn sich das Bild gegenüber dem leeren Desktop geändert hat und stillsteht
+  "$VM" --name k shot desktop
+  for app in ${PROGRAMME:-dolphin konsole okular symfonos-store symfonos-design syp-convert-gui symfonos-assist-gui krita kdenlive blender ardour9}; do
+    # Text, der erst im fertigen Hauptfenster steht: Startbildschirm oder ein leeres Fenster (»Reagiert nicht«) zählen nicht
+    case $app in
+      dolphin) text='Dolphin' ;; konsole) text='Neues Unterfenster' ;; okular) text='Zuletzt ge' ;;
+      symfonos-store) text='Anwendungen suchen' ;; symfonos-design) text='Akzentfarbe' ;;
+      syp-convert-gui) text='Pakete hierher' ;; symfonos-assist-gui) text='Frage stellen' ;;
+      krita) text='Neues Bild' ;; kdenlive) text='Kdenlive|Zeitleiste' ;; blender) text='Modeling|Sculpting' ;;
+      ardour9) text='Willkommen bei Ardour' ;; *) echo "✗ $app: kein erwarteter Text hinterlegt"; rc=1; continue ;;
+    esac
     "$VM" --name k app "exec $app" || { echo "✗ $app: Start abgelehnt"; rc=1; continue; }
     d=0
-    "$VM" --name k wait --changed "$ref" --timeout $((60 * LANG_S)) >/dev/null && d=1
+    "$VM" --name k wait --text "$text" --timeout $((90 * LANG_S)) >/dev/null && d=1
     "$VM" --name k shot "app-$app"
-    if ((d)) && "$VM" --name k run "pgrep -u live -f '(^|/)$app' >/dev/null"; then echo "✓ $app"; else echo "✗ $app: kein Fenster"; rc=1; fi
+    if ((d)); then echo "✓ $app"; else echo "✗ $app: »$text« nicht auf dem Bildschirm"; rc=1; fi
     "$VM" --name k run "pkill -u live -f '(^|/)$app'; sleep 2; pkill -9 -u live -f '(^|/)$app'; true" >/dev/null
     "$VM" --name k wait --still 3 --timeout 60 >/dev/null
   done
@@ -88,6 +96,10 @@ stufe() {
     oberflaeche) oberflaeche ;;
     installation) local i su=()
       ((EUID)) && su=(sudo -E)
+      for i in vfat btrfs squashfs overlay; do      # die Platte wird hier auf dem Host eingehängt
+        grep -qw "$i" /proc/filesystems || "${su[@]}" modprobe "$i" 2>/dev/null ||
+          { echo "Kernel des Hosts ohne $i – die uefi-/bios-Stufen installieren stattdessen in der VM"; return 77; }
+      done
       i=$(iso basis) && "${su[@]}" env "PATH=$PATH" LOG="$OUT/installation/serial.log" UPGRADE=1 TIMEOUT=$((900 * (KVM ? 1 : 2))) \
         "$ROOT/tools/install-test.sh" "$i" ;;
     *) hardware "$1" ;;
@@ -108,11 +120,12 @@ for s in "${STUFEN[@]}"; do
   mkdir -p "$OUT/$s"; t=$SECONDS
   echo ":: $s"
   stufe "$s" > "$OUT/$s/protokoll.txt" 2>&1 &      # im Hintergrund, damit ein Abbruch sofort wirkt
-  if wait $!; then e="✓"; else e="✗"; fehler=1; fi
+  wait $!; rc=$?                                   # 77: auf diesem Rechner nicht möglich
+  case $rc in 0) e="✓" ;; 77) e="übersprungen" ;; *) e="✗"; fehler=1 ;; esac
   d=$((SECONDS - t))
   echo "$e $s (${d} s) – $OUT/$s/protokoll.txt"
   echo "| $s | $e | $((d / 60)):$(printf %02d $((d % 60))) | $s/protokoll.txt |" >> "$OUT/bericht.md"
-  [[ $e == ✗ ]] && tail -15 "$OUT/$s/protokoll.txt" | cut -c1-400
+  [[ $e != ✓ ]] && tail -15 "$OUT/$s/protokoll.txt" | cut -c1-400
 done
 { echo; echo "## Bilder"; echo; (cd "$OUT" && find . -name '*.png' ! -name aktuell.png ! -name ocr.png | sort | sed 's/^/- /'); } >> "$OUT/bericht.md"
 echo ":: Bericht: $OUT/bericht.md"
