@@ -96,6 +96,37 @@ def test_remove_cascade_and_orphans(env):
     assert plan("autoremove")["remove"] == ["old"]
 
 
+def test_basissystem_ist_geschuetzt(env):
+    """Rollback der allerersten Transaktion (= der Installation) oder remove --cascade darf das System nicht leeren."""
+    tmp, key, root, publish_, S, plan, pk = env
+    alt = pk("symfonos-base", "1-1", depends=["bash", "mta"])
+    publish_(alt, pk("bash", "1-1", {"usr/bin/bash": "b"}), pk("mail-a", "1-1", provides=["mta"]),
+             pk("extra", "1-1", depends=["bash"]))
+    S("install", "symfonos-base")
+    S("install", "extra")
+
+    def gesperrt(*a):
+        for n in ([], ["-n"]):                          # auch die Vorschau zeigt es schon
+            r = syp("-r", root, "-y", *n, *a, check=False)
+            assert r.returncode == 1 and "Basissystem" in r.stderr and "Zu entfernen" not in r.stdout, (a, r)
+        assert (root / "usr/bin/bash").exists()
+
+    gesperrt("rollback", "1")
+    gesperrt("remove", "symfonos-base")
+    gesperrt("remove", "bash", "--cascade")
+    gesperrt("remove", "mail-a", "--cascade")
+    S("rollback")                                       # extra: gehört nicht zum Basissystem
+    assert "extra" not in syp("-r", root, "list").stdout
+    gesperrt("rollback", "1")
+    # Ein gleichwertiger Ersatz darf ein Paket des Basissystems ablösen
+    publish_(alt, pk("mail-b", "1-1", provides=["mta"], conflicts=["mail-a"], replaces=["mail-a"]))
+    S("upgrade")
+    liste = syp("-r", root, "list").stdout
+    assert "mail-b" in liste and "mail-a" not in liste
+    S("rollback")
+    assert "mail-a" in syp("-r", root, "list").stdout
+
+
 def test_package_signature_and_tamper(tmp_path):
     key, pub = keygen(tmp_path)
     p = make_pkg(tmp_path, "hello", "1.0-1", key=key)

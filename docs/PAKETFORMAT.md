@@ -53,6 +53,7 @@ Backtracking-Solver: Kandidaten sortiert nach installierter Version, Namensgleic
 ## Updates und Rollbacks
 - `syp upgrade`: sync + Solver mit `name>=installiert`; Downgrades nur per Rollback.
 - `syp rollback [tx]`: stellt den Paketzustand vor `tx` aus dem Cache (Standard: 3 Versionen je Paket) oder dem Repo wieder her – als neue, selbst wieder umkehrbare Transaktion.
+- Schutz des Basissystems: Kein Befehl entfernt `symfonos-base` oder ein Paket, das es direkt braucht, auch nicht `remove --cascade` oder der Rollback der Installation selbst. Erlaubt ist nur der Austausch gegen ein Paket, das dieselbe Abhängigkeit erfüllt.
 - `syp rollback --system [tx]`: Btrfs-Snapshot vor `tx` wird zum neuen `@` (`/usr/lib/syp/btrfs-rollback`, wirksam nach Neustart; der alte Stand bleibt als `@.vor-rollback-<Zeit>`) – erfasst auch Konfigurationsänderungen außerhalb von syp.
 - `syp doctor`: unterbrochene Transaktionen, verletzte Abhängigkeiten, Schlüssel, veraltete Repos, offene `.sypnew`.
 

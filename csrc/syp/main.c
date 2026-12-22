@@ -99,7 +99,52 @@ static void show_plan(plan *p, hmap *inst) {
     }
 }
 
+/* Ohne das Basissystem startet der Rechner nicht mehr, und syp fehlt, um es zurückzuholen. Deshalb nimmt kein
+ * Befehl (remove --cascade, rollback, autoremove, ...) BASE oder etwas weg, das BASE direkt braucht. Ausnahme:
+ * Nach dem Plan erfüllt ein anderes Paket denselben Zweck. */
+#define BASE "symfonos-base"
+static pkg *plan_after(plan *p, const char *name, pkg *installed) {
+    for (size_t i = 0; i < p->install.n; i++)
+        if (!strcmp(((pkg *)p->install.v[i])->name, name)) return p->install.v[i];
+    return sv_contains(&p->remove, name) ? NULL : installed;
+}
+
+static int dep_after(plan *p, hmap *inst, const dep *d) {
+    for (size_t a = 0; a < d->n; a++) {
+        for (size_t i = 0; i < p->install.n; i++)
+            if (pkg_satisfies(p->install.v[i], &d->alt[a])) return 1;
+        HM_FOREACH(inst, i) {
+            pkg *q = inst->vals[i];
+            if (plan_after(p, q->name, q) == q && pkg_satisfies(q, &d->alt[a])) return 1;
+        }
+    }
+    return 0;
+}
+
+static void protect_base(plan *p, hmap *inst) {
+    pkg *old = hm_get(inst, BASE);
+    if (!old || !p->remove.n) return;
+    pkg *base = plan_after(p, BASE, old);
+    sbuf lost = {0};
+    sb_init(&lost);
+    if (!base) sb_addf(&lost, "%s", BASE);
+    for (size_t k = 0; base && k < base->ndeps; k++) {
+        if (dep_after(p, inst, &base->deps[k])) continue;
+        for (size_t i = 0; i < p->remove.n; i++) {
+            pkg *q = hm_get(inst, p->remove.v[i]);
+            int hit = 0;
+            for (size_t a = 0; q && a < base->deps[k].n; a++) hit |= pkg_satisfies(q, &base->deps[k].alt[a]);
+            if (hit) sb_addf(&lost, "%s%s", lost.len ? ", " : "", q->name);
+        }
+    }
+    if (lost.len)
+        die("Abgebrochen, nichts geändert: Das würde das Basissystem entfernen (%s). Der Rechner würde danach nicht "
+            "mehr starten.", lost.s);
+    free(lost.s);
+}
+
 static int run_plan(ctx *c, plan *p, hmap *inst) {
+    protect_base(p, inst);
     if (c->json && c->dry) {
         jval *j = plan_json(p, inst);
         char *s = json_dump(j, 0, 0);
