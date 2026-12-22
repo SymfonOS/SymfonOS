@@ -2214,7 +2214,7 @@ pkg("symfonos-desktop-config", "1.0", {"path": "@/desktop"},
 install -d "$DESTDIR/usr/share/color-schemes" "$DESTDIR/usr/share/plasma/look-and-feel" "$DESTDIR/etc/xdg/plasma-workspace/env"
 cp color-schemes/*.colors "$DESTDIR/usr/share/color-schemes/"
 cp -r look-and-feel/. "$DESTDIR/usr/share/plasma/look-and-feel/"
-install -m644 xdg/kdeglobals xdg/kwinrc "$DESTDIR/etc/xdg/"
+install -m644 xdg/kdeglobals xdg/kwinrc xdg/kxkbrc "$DESTDIR/etc/xdg/"
 install -m644 xdg/plasma-workspace-env-symfonos.sh "$DESTDIR/etc/xdg/plasma-workspace/env/"
 install -Dm644 branding/symfonos.svg "$DESTDIR/usr/share/icons/hicolor/scalable/apps/symfonos.svg"
 install -Dm644 sddm/10-symfonos.conf "$DESTDIR/usr/lib/sddm/sddm.conf.d/10-symfonos.conf"
@@ -2254,7 +2254,8 @@ install -Dm644 /dev/stdin "$DESTDIR/etc/nftables.d/50-mdns.nft" <<'NFT'
 ip daddr 224.0.0.251 udp dport 5353 accept comment "mDNS (Avahi)"
 ip6 daddr ff02::fb udp dport 5353 accept comment "mDNS (Avahi)"
 NFT
-''', backup=["etc/xdg/kdeglobals", "etc/xdg/kwinrc", "etc/pam.d/kde", "etc/nftables.d/50-mdns.nft"], rel=12)
+''', backup=["etc/xdg/kdeglobals", "etc/xdg/kwinrc", "etc/xdg/kxkbrc", "etc/pam.d/kde",
+                "etc/nftables.d/50-mdns.nft"], rel=13)
 
 DESKTOP = ["symfonos-base", "symfonos-desktop-config", "plasma-desktop", "plasma-workspace", "kwin", "xwayland",
            "sddm", "sddm-kcm", "breeze", "breeze-icons", "qqc2-breeze-style", "qqc2-desktop-style",

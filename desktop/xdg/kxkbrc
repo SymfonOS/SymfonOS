@@ -1,0 +1,5 @@
+# symfonOS: Tastaturbelegung der Plasma-Sitzung passend zur Konsole (/etc/vconsole.conf). Ohne diese Vorgabe nimmt
+# KWin die US-Belegung. Eigene Belegung: Systemeinstellungen → Tastatur (schreibt ~/.config/kxkbrc)
+[Layout]
+Use=true
+LayoutList=de
