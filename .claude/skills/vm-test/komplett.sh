@@ -168,6 +168,8 @@ assistent() {
     symfonos-exam stop --yes >/dev/null 2>&1; echo danach=$(systemctl is-active symfonos-assist-llm)')
   ja "im Prüfungsmodus angehalten" 'pruefung=inactive'
   ja "danach wieder da" 'danach=active'
+  # nach dem Neustart lädt der Dienst das Modell erst wieder (»Loading model«)
+  "$VM" --name k wait --cmd 'curl -sf --unix-socket /run/symfonos-assist/llm.sock http://localhost/health' --timeout $((60 * LANG_S))
   out=$("$VM" --name k run --timeout $((200 * LANG_S)) 'sudo -n -u live curl -s -m 600 --unix-socket /run/symfonos-assist/llm.sock http://localhost/v1/chat/completions \
     -d "{\"messages\":[{\"role\":\"user\",\"content\":\"Hallo\"}],\"max_tokens\":3}"')
   ja "Modell antwortet" '"completion_tokens":[1-9]'
