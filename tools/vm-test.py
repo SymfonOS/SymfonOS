@@ -19,6 +19,7 @@ ohne Änderung am System über SMBIOS Typ 11 (io.systemd.stub.kernel-cmdline-ext
 Rückgabewert 0 = bestanden. Bei einem Fehler liegen serielles Protokoll und Bildschirmfotos im Ausgabeordner.
 """
 import argparse
+import base64
 import os
 import re
 import shutil
@@ -26,6 +27,7 @@ import socket
 import subprocess
 import sys
 import time
+import zlib
 
 USER_PW = "Blauer-Wal-7-Segelt"
 LUKS_PW = "Gruene-Robbe-4-Taucht"
@@ -309,7 +311,9 @@ CHECKS = [
     ("syp sync", "sudo syp sync", 300, None, None),
     ("Paket installieren", "sudo syp -y install bc && echo '6*7' | bc", 300, r"^42$", None),
     ("Paket entfernen", "sudo syp -y remove bc && ! command -v bc", 180, None, None),
-    ("Rollback der Entfernung", "sudo syp -y rollback && echo '6*7' | bc", 300, r"^42$", None),
+    # nur wenn die letzte Transaktion wirklich bc entfernt hat: sonst träfe der Rollback etwas anderes
+    ("Rollback der Entfernung", "syp history --limit 1 | grep -qE '^ +- bc$' && sudo syp -y rollback && echo '6*7' | bc",
+     300, r"^42$", None),
     ("Dienste Basis", "systemctl is-active systemd-networkd systemd-resolved systemd-timesyncd auditd", 60,
      None, "base"),
     ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,
@@ -394,6 +398,42 @@ INFO = [
 SUDO = {rb"(?i)\[sudo\][^\n]*: *$": USER_PW + "\n"}     # Passwortabfrage von sudo für »tester«
 
 
+def exam_page(vm) -> str:
+    """Prüfungsmodus mit einer Prüfungsseite im Gast (ohne Internet): Ist sie ganz zu sehen, stimmt die Tastatur,
+    sperrt der Filter fremde Seiten? Gibt den Fehler zurück, sonst ""."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "exam-testseite.py"), "rb") as f:
+        seite = base64.b64encode(zlib.compress(f.read(), 9)).decode()
+    logf = "/run/pruefseite.log"
+    vm.run(": > /tmp/seite.b64", 30)
+    for i in range(0, len(seite), 700):                # kurze Zeilen: die serielle Konsole verschluckt lange
+        vm.run(f"printf %s {seite[i:i + 700]} >> /tmp/seite.b64", 30)
+    vm.run("python3 -c 'import base64,zlib;print(zlib.decompress(base64.b64decode(open(\"/tmp/seite.b64\").read())).decode())'"
+           " > /tmp/exam-testseite.py; sudo install -m 755 /tmp/exam-testseite.py /usr/local/bin/exam-testseite; "
+           f"sudo systemd-run -q --unit=pruefseite /usr/bin/python3 /usr/local/bin/exam-testseite {logf}", 60, SUDO)
+    vm.run("sudo symfonos-exam start --url http://localhost:8000/ --yes --minutes 20 >/dev/null 2>&1", 120, SUDO)
+    try:
+        ende, text = time.time() + 240, ""
+        while time.time() < ende and "Zypern" not in text:     # steht rechts: eine halb gezeichnete Seite fällt auf
+            time.sleep(5)
+            text = vm.screen_text("pruefungsseite") or ""
+        vm.key("y")                                    # Tasten nach Lage: auf deutscher Belegung »zy«
+        vm.key("z")
+        time.sleep(10)
+        _, abrufe = vm.run(f"cat {logf}", 30)
+    finally:
+        vm.run("sudo symfonos-exam stop --yes >/dev/null 2>&1; sudo systemctl stop pruefseite", 120, SUDO)
+    fehler = []
+    if "/geladen" not in abrufe:
+        fehler.append("Seite nicht geladen")
+    if "Zypern" not in text:
+        fehler.append("Seite nicht vollständig auf dem Bildschirm")
+    if "/eingabe?zy" not in abrufe:
+        fehler.append("Tastatur nicht deutsch oder keine Eingabe")
+    if "127.0.0.2 " in abrufe:
+        fehler.append("fremde Seite wurde abgerufen")
+    return "; ".join(fehler) + (f"\n{abrufe}" if fehler else "")
+
+
 def functional_checks(vm, variant: str) -> list[str]:
     """Funktionsprüfungen; gibt die Namen der fehlgeschlagenen zurück und protokolliert jede Prüfung."""
     failed = []
@@ -406,6 +446,11 @@ def functional_checks(vm, variant: str) -> list[str]:
         log(f"Prüfung {'✓' if ok else '✗'} {name}" + ("" if ok else f" (Exit {rc}):\n{text[-1500:]}"))
         if not ok:
             failed.append(name)
+    if variant == "desktop":
+        fehler = exam_page(vm)
+        log(f"Prüfung {'✗' if fehler else '✓'} Prüfungsseite (Bild, Tastatur, Filter)" + (f":\n{fehler}" if fehler else ""))
+        if fehler:
+            failed.append("Prüfungsseite")
     for name, cmd, *opt in INFO:
         _, out = vm.run(cmd, opt[0] if opt else 60, SUDO)
         text = re.sub(r"__RC=\d+__", "", out).replace("VMT> ", "")

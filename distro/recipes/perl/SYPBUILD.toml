@@ -1,7 +1,7 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "perl"
-version = "5.42.0-1"
+version = "5.42.0-2"
 summary = "Perl-Interpreter"
 license = "GPL-1.0-or-later OR Artistic-1.0-Perl"
 url = "https://www.cpan.org/src/5.0/"
@@ -16,6 +16,19 @@ sha256 = "73cf6cc1ea2b2b1c110a18c14bbbc73a362073003893ffcedc26d22ebdbdd0c3"
 build = '''
 cd "$S"
 export BUILD_ZLIB=False BUILD_BZIP2=0
+export TZ=UTC0  # Configure misst LOCALTIME_MIN/MAX in der Ortszeit des Baurechners
+# Configure hält Baudatum, Rechnername und laufenden Kernel des Baurechners fest (Config_heavy.pl, config.h, perlbug):
+# feste Werte, sonst ist das Paket nicht reproduzierbar und verrät den Namen des CI-Rechners
+cat > config.over <<EOF
+cf_time='$(LC_ALL=C date -u -d "@${SOURCE_DATE_EPOCH:-1700000000}" '+%a %b %e %H:%M:%S UTC %Y')'
+cf_by='root'
+cf_email='root@localhost'
+perladmin='root@localhost'
+myhostname='localhost'
+mydomain='.localdomain'
+myuname='linux localhost x86_64 gnulinux'
+osvers='6.16'
+EOF
 sh Configure -des -D prefix=/usr -D vendorprefix=/usr -D privlib=/usr/lib/perl5/5.42/core_perl \
   -D archlib=/usr/lib/perl5/5.42/core_perl -D sitelib=/usr/lib/perl5/5.42/site_perl \
   -D sitearch=/usr/lib/perl5/5.42/site_perl -D vendorlib=/usr/lib/perl5/5.42/vendor_perl \

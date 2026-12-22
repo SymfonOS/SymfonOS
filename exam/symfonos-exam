@@ -147,7 +147,8 @@ render_filter() {
   for d in about data blob; do rules+=("{\"trigger\":{\"url-filter\":\"^$d:\"},\"action\":{\"type\":\"ignore-previous-rules\"}}"); done
   for d in "${ALLOW[@]}"; do
     re=${d//./\\\\.}
-    rules+=("{\"trigger\":{\"url-filter\":\"^https?://([^/]*\\\\.)?${re}[:/]\"},\"action\":{\"type\":\"ignore-previous-rules\"}}")
+    # nach der Domain nur Port und »/«: »https://moodle.example:x@fremd.example/« führt sonst am Filter vorbei
+    rules+=("{\"trigger\":{\"url-filter\":\"^https?://([^/]*\\\\.)?${re}(:[0-9]+)?/\"},\"action\":{\"type\":\"ignore-previous-rules\"}}")
   done
   local IFS=,
   echo "[${rules[*]}]"
@@ -183,10 +184,32 @@ render_policy() {
 EOF
 }
 
+# Belegung aus /etc/vconsole.conf (XKBLAYOUT, sonst aus KEYMAP: de-latin1 -> de); cage nähme sonst immer die US-Tastatur
+keyboard_layout() {
+  local f=/etc/vconsole.conf l=""
+  if [[ -r $f ]]; then
+    l=$(sed -n 's/^XKBLAYOUT="\{0,1\}\([a-z,]*\)"\{0,1\}$/\1/p' "$f" | tail -n 1)
+    [[ -n $l ]] || l=$(sed -n 's/^KEYMAP="\{0,1\}\([a-z]\{2\}\)\([-_"].*\)\{0,1\}$/\1/p' "$f" | tail -n 1)
+  fi
+  echo "${l:-de}"
+}
+
+# Ohne echte Grafikkarte (VM, fehlender Treiber) zeichnet Mesa in Software (llvmpipe): cage stürzte damit ab, und WebKit
+# ließ die halbe Seite weg. Dann zeichnen beide ohne OpenGL. Mit Grafikkarte bleibt es bei der Beschleunigung.
+kiosk_graphics() {
+  local d
+  for d in "${DRM_SYS:-/sys/class/drm}"/card*/device/driver; do
+    d=$(readlink "$d" 2>/dev/null) || continue
+    case ${d##*/} in i915|xe|amdgpu|radeon|nouveau|nvidia*) return 0 ;; esac
+  done
+  echo "WLR_RENDERER=pixman WEBKIT_SKIA_ENABLE_CPU_RENDERING=1"
+}
+
 # Befehl für die Windows-VM: UEFI mit Secure Boot und TPM 2.0 (swtpm) wie für Windows 11; --bios für alte Abbilder
 vm_command() {
-  local d fw="" tpm=""
-  d="$VMSTATE/${IMAGE##*/}"
+  local d fw="" tpm="" img
+  printf -v d %q "$VMSTATE/${IMAGE##*/}"
+  printf -v img %q "$IMAGE"
   if [[ $FIRMWARE == uefi ]]; then
     fw="-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on"
     fw+=" -drive if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE -drive if=pflash,format=raw,unit=1,file=$d/vars.fd"
@@ -197,7 +220,7 @@ vm_command() {
     fw="-machine q35"
   fi
   echo "$tpm SDL_VIDEODRIVER=wayland qemu-system-x86_64 -enable-kvm $fw -cpu host -smp 2 -m 4G" \
-       "-drive file=$IMAGE,if=virtio -nic user,model=virtio-net-pci -display sdl -full-screen -usb -device usb-tablet"
+       "-drive file=$img,if=virtio -nic user,model=virtio-net-pci -display sdl -full-screen -usb -device usb-tablet"
 }
 
 prepare_vm() {  # Ablage für UEFI-Variablen und TPM-Zustand (gehört exam)
@@ -209,23 +232,25 @@ prepare_vm() {  # Ablage für UEFI-Variablen und TPM-Zustand (gehört exam)
 }
 
 write_session() {
-  local BROWSER
+  # %q: Adressen, Links und Dateinamen kommen von außen und dürfen in der Sitzung keine Befehle auslösen
+  local BROWSER qurl qseb
   BROWSER=$(browser_kind)
+  printf -v qurl %q "$URL"; printf -v qseb %q "$SEB"
   install -d -o exam -g exam -m 700 "$EXAM_HOME"
   cat > "$STATE/session.sh" <<EOF
-#!/bin/sh
+#!/bin/bash
 # Wird als Benutzer exam in cage ausgeführt; startet die Anwendung bei Absturz/Schließen neu.
 export MOZ_ENABLE_WAYLAND=1 HOME=$EXAM_HOME
 exec >>"$EXAM_HOME/session.log" 2>&1   # Fehler des Browsers nachvollziehbar (wird mit der Prüfung gelöscht)
 BROWSER=$BROWSER
 while [ -e $STATE/active ]; do
   case "$MODE" in
-    seb) QT_QPA_PLATFORM=wayland $(seb_command) "$SEB" ;;
+    seb) QT_QPA_PLATFORM=wayland $(seb_command) $qseb ;;
     vm)  $(vm_command) ;;
     *)   if [ "$BROWSER" = firefox ]; then
-           firefox --kiosk --no-remote --profile "$EXAM_HOME/ff" "$URL"
+           firefox --kiosk --no-remote --profile "$EXAM_HOME/ff" $qurl
          else
-           cog --platform=wl --content-filter=$COG_FILTER "$URL"
+           cog --platform=wl --content-filter=$COG_FILTER $qurl
          fi ;;
   esac
   sleep 1
@@ -236,7 +261,7 @@ EOF
   cat > /usr/share/wayland-sessions/symfonos-exam.desktop <<EOF
 [Desktop Entry]
 Name=symfonOS Prüfungsmodus
-Exec=cage -d -- $STATE/session.sh
+Exec=env XKB_DEFAULT_LAYOUT=$(keyboard_layout) $(kiosk_graphics) cage -d -- $STATE/session.sh
 Type=Application
 EOF
   cat > "$SDDM_CONF" <<EOF

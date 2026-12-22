@@ -70,6 +70,17 @@ if [[ ${INPUTTEST:-0} == 1 ]] && ((session)); then
     grep -aqE "\]: inputtest ok" <<<"$(clean)" && { inputtest=1; break; }
     sleep 1
   done
+  # Tastaturbelegung: die Taste »y« (US-Lage) muss auf der deutschen Belegung ein z ergeben. Neu seit dem 22.12.2026,
+  # nur Warnung, bis drei Läufe in Folge bestanden sind
+  if ((inputtest)); then
+    typ "logger belegung y"; key ret; layout=0
+    for i in $(seq 30); do
+      grep -aqE "\]: belegung z" <<<"$(clean)" && { layout=1; break; }
+      sleep 1
+    done
+    ((layout)) && echo ":: Tastaturbelegung: deutsch" ||
+      echo "::warning title=Tastaturbelegung::die Plasma-Sitzung nutzt nicht die deutsche Belegung (/etc/xdg/kxkbrc)"
+  fi
   echo ":: Eingabetest: $( ((inputtest)) && echo bestanden || echo 'nicht bestanden')"
 fi
 if [[ ${APPTEST:-0} == 1 ]] && ((session)); then

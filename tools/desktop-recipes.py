@@ -1042,9 +1042,12 @@ pkg("flatpak", "1.16.1", ["https://github.com/flatpak/flatpak/releases/download/
 # D-Bus an). libblockdev nur mit den Modulen, die udisks verlangt; ohne LVM, Btrfs, Multipath, Escrow und Werkzeuge.
 pkg("keyutils", "1.6.3", "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz",
     "Kernel-Schlüsselring (libkeyutils)", "GPL-2.0-or-later AND LGPL-2.1-or-later", ["glibc"],
-    build='cd "$S"\nmake',
+    # Das Makefile schreibt das Baudatum in libkeyutils (keyutils_build_string): SOURCE_DATE_EPOCH nehmen
+    build='cd "$S"\n'
+          'sed -i \'s|date -u +%F|date -u -d "@$${SOURCE_DATE_EPOCH:-1700000000}" +%F|\' Makefile\n'
+          'grep -q SOURCE_DATE_EPOCH Makefile\nmake',
     package='cd "$S"\nmake NO_ARLIB=1 LIBDIR=/usr/lib USRLIBDIR=/usr/lib BINDIR=/usr/bin SBINDIR=/usr/bin '
-            'DESTDIR="$DESTDIR" install', backup=["etc/request-key.conf"])
+            'DESTDIR="$DESTDIR" install', backup=["etc/request-key.conf"], rel=2)
 pkg("libbytesize", "2.11", "https://github.com/storaged-project/libbytesize/releases/download/2.11/libbytesize-2.11.tar.gz",
     "Größenangaben in Bytes (libblockdev)", "LGPL-2.1-or-later", ["pcre2", "gmp", "mpfr"], ["python", "gettext"],
     style="autotools", flags="--without-python3 --without-gtk-doc --without-tools")
@@ -2211,7 +2214,7 @@ pkg("symfonos-desktop-config", "1.0", {"path": "@/desktop"},
 install -d "$DESTDIR/usr/share/color-schemes" "$DESTDIR/usr/share/plasma/look-and-feel" "$DESTDIR/etc/xdg/plasma-workspace/env"
 cp color-schemes/*.colors "$DESTDIR/usr/share/color-schemes/"
 cp -r look-and-feel/. "$DESTDIR/usr/share/plasma/look-and-feel/"
-install -m644 xdg/kdeglobals xdg/kwinrc "$DESTDIR/etc/xdg/"
+install -m644 xdg/kdeglobals xdg/kwinrc xdg/kxkbrc "$DESTDIR/etc/xdg/"
 install -m644 xdg/plasma-workspace-env-symfonos.sh "$DESTDIR/etc/xdg/plasma-workspace/env/"
 install -Dm644 branding/symfonos.svg "$DESTDIR/usr/share/icons/hicolor/scalable/apps/symfonos.svg"
 install -Dm644 sddm/10-symfonos.conf "$DESTDIR/usr/lib/sddm/sddm.conf.d/10-symfonos.conf"
@@ -2251,7 +2254,8 @@ install -Dm644 /dev/stdin "$DESTDIR/etc/nftables.d/50-mdns.nft" <<'NFT'
 ip daddr 224.0.0.251 udp dport 5353 accept comment "mDNS (Avahi)"
 ip6 daddr ff02::fb udp dport 5353 accept comment "mDNS (Avahi)"
 NFT
-''', backup=["etc/xdg/kdeglobals", "etc/xdg/kwinrc", "etc/pam.d/kde", "etc/nftables.d/50-mdns.nft"], rel=12)
+''', backup=["etc/xdg/kdeglobals", "etc/xdg/kwinrc", "etc/xdg/kxkbrc", "etc/pam.d/kde",
+                "etc/nftables.d/50-mdns.nft"], rel=13)
 
 DESKTOP = ["symfonos-base", "symfonos-desktop-config", "plasma-desktop", "plasma-workspace", "kwin", "xwayland",
            "sddm", "sddm-kcm", "breeze", "breeze-icons", "qqc2-breeze-style", "qqc2-desktop-style",

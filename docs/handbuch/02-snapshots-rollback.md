@@ -7,6 +7,8 @@ Das Systemlaufwerk nutzt Btrfs mit den Subvolumes `@` (System, eingehängt als `
 2. `sudo syp rollback 42` stellt den Paketzustand **vor** Transaktion 42 wieder her (aus dem Paket-Cache).
 3. Ohne Nummer wird die letzte erfolgreiche Transaktion zurückgenommen.
 
+Die erste Transaktion ist die Installation des Systems. Sie lässt sich nicht zurücknehmen: syp bricht dann ab und ändert nichts.
+
 Der Paket-Cache behält standardmäßig drei Versionen je Paket (`sudo syp clean --keep 3`).
 
 ## Ganzes System zurücksetzen

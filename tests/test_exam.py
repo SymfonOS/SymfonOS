@@ -52,6 +52,9 @@ def test_cog_content_filter():
     assert ok("https://moodle.example.org/quiz") and ok("https://www.moodle.example.org/") and ok("https://cdn.example.net:443/x.js")
     assert ok("data:text/plain,x") and ok("about:blank")
     assert not ok("https://example.org/") and not ok("https://moodle.example.org.evil.com/")
+    # Benutzername vor »@«: das Ziel ist die Adresse dahinter
+    assert not ok("https://moodle.example.org:x@evil.com/") and not ok("https://moodle.example.org:1@evil.com/")
+    assert not ok("https://evil.com/?a.moodle.example.org/") and ok("http://moodle.example.org:8080/")
     assert not ok("https://evilmoodle.example.org/") and not ok("https://moodleXexample.org/")
 
 
@@ -77,3 +80,62 @@ def test_seb_start_host_allowed(tmp_path):
     out = render("--seb", "sebs://exam.example.org/pruefung.seb")
     assert "exam\\\\.example\\\\.org" in out
     assert "/usr/bin/safe-exam-browser" in EXAM.read_text()
+
+
+def sitzung(tmp_path, *start, vconsole="KEYMAP=de-latin1\n", treiber="i915"):
+    """write_session mit umgelenkten Pfaden; gibt session.sh und die Kiosk-Sitzung zurück."""
+    text = EXAM.read_text()
+    kopf = text[:text.index('case "${1:-}" in\n  start)')]
+    for alt, neu in (("STATE=/var/lib/symfonos-exam-state", f"STATE={tmp_path}/state"),
+                     ("SDDM_CONF=/etc/sddm.conf.d/90-symfonos-exam.conf", f"SDDM_CONF={tmp_path}/sddm.conf"),
+                     ("EXAM_HOME=/var/lib/symfonos-exam\n", f"EXAM_HOME={tmp_path}/home\n"),
+                     ("SEB_BIN=/usr/bin/safe-exam-browser", f"SEB_BIN={tmp_path}/bin/seb"),
+                     ("f=/etc/vconsole.conf", f"f={tmp_path}/vconsole.conf"),
+                     ("/usr/share/wayland-sessions/", f"{tmp_path}/")):
+        assert alt in kopf, alt
+        kopf = kopf.replace(alt, neu)
+    (tmp_path / "state").mkdir()
+    (tmp_path / "home").mkdir()
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "vconsole.conf").write_text(vconsole)
+    for name in ("cog", "seb"):                        # schreibt seine Argumente auf und beendet die Prüfung
+        f = tmp_path / "bin" / name
+        f.write_text(f'#!/bin/bash\nprintf "%s\\n" "$@" > {tmp_path}/args\nrm -f {tmp_path}/state/active\n')
+        f.chmod(0o755)
+    (tmp_path / "state/active").touch()
+    skript = kopf + '\ninstall() { :; }\nbrowser_kind() { echo cog; }\nparse "$@"\nwrite_session\n'
+    karte = tmp_path / "drm/card1/device"
+    karte.mkdir(parents=True)
+    (karte / "driver").symlink_to(f"/sys/bus/pci/drivers/{treiber}")
+    subprocess.run(["bash", "-c", skript, "exam", *start], check=True, cwd=tmp_path,
+                   env={"PATH": "/usr/bin:/bin", "DRM_SYS": str(tmp_path / "drm")})
+    return tmp_path / "state/session.sh", (tmp_path / "symfonos-exam.desktop").read_text()
+
+
+@pytest.mark.parametrize("art", ["--url", "--seb"])
+def test_adresse_loest_keine_befehle_aus(tmp_path, art):
+    """Ein präparierter Link (z. B. sebs://…$(…)) darf in der Sitzung nur ein Argument sein."""
+    boese = ("https" if art == "--url" else "sebs") + "://pruefung.example/$(touch getroffen)`touch getroffen`\";touch getroffen;\"&a=1"
+    skript, _ = sitzung(tmp_path, art, boese)
+    env = {"PATH": f"{tmp_path}/bin:/usr/bin:/bin"}
+    subprocess.run(["bash", str(skript)], check=True, cwd=tmp_path, env=env, timeout=20)
+    assert not list(tmp_path.rglob("getroffen"))
+    assert (tmp_path / "args").read_text().splitlines()[-1] == boese
+
+
+@pytest.mark.parametrize("vconsole, layout", [
+    ("KEYMAP=de-latin1\nXKBLAYOUT=de\n", "de"), ("KEYMAP=de-latin1\n", "de"), ('KEYMAP="fr"\n', "fr"),
+    ("KEYMAP=us\nXKBLAYOUT=ch\n", "ch"), ("XKBLAYOUT=de; rm -rf\n", "de"), ("", "de")])
+def test_kiosk_tastatur(tmp_path, vconsole, layout):
+    _, sitzung_ = sitzung(tmp_path, "--url", "https://pruefung.example/", vconsole=vconsole)
+    assert f"Exec=env XKB_DEFAULT_LAYOUT={layout}  cage -d -- " in sitzung_
+
+
+def test_kiosk_ohne_grafikkarte(tmp_path):
+    """Ohne echte Grafikkarte (z. B. bochs-drm in einer VM) zeichnen cage und WebKit ohne OpenGL."""
+    (tmp_path / "vm").mkdir()
+    _, vm = sitzung(tmp_path / "vm", "--url", "https://pruefung.example/", treiber="bochs-drm")
+    assert " WLR_RENDERER=pixman WEBKIT_SKIA_ENABLE_CPU_RENDERING=1 cage -d -- " in vm
+    (tmp_path / "pc").mkdir()
+    _, pc = sitzung(tmp_path / "pc", "--url", "https://pruefung.example/", treiber="amdgpu")
+    assert "pixman" not in pc and "WEBKIT" not in pc
