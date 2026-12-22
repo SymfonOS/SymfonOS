@@ -21,36 +21,57 @@ declare -A SHA256=(
   [small]="b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
 )
 choice="${1:-auto}"
+((EUID == 0)) || { echo "Bitte mit Root-Rechten starten: sudo symfonos-assist-model" >&2; exit 1; }
 if [[ "$choice" == auto ]]; then
   mem_gb=$(awk '/MemTotal/ {print int($2/1024/1024)}' /proc/meminfo)
   choice=$([[ $mem_gb -lt 7 ]] && echo small || echo default)
   echo "RAM: ${mem_gb} GB -> Modell: $choice"
 fi
 install -d "$DIR"
-if [[ -f "$choice" ]]; then
-  ln -sf "$(realpath "$choice")" "$DIR/model.gguf"
+part=$DIR/$choice.gguf.part
+if [[ "$choice" == *.gguf ]]; then
+  # kopieren statt verlinken: der Dienst sieht die Home-Verzeichnisse nicht (ProtectHome)
+  [[ -f "$choice" ]] || { echo "Datei nicht gefunden: $choice" >&2; exit 2; }
+  [[ $(head -c 4 "$choice") == GGUF ]] || { echo "Keine GGUF-Datei: $choice" >&2; exit 2; }
+  install -m 644 "$choice" "$DIR/eigenes.gguf.part"
+  mv "$DIR/eigenes.gguf.part" "$DIR/eigenes.gguf"
+  choice=eigenes
 elif [[ ! -e "$DIR/$choice.gguf" ]]; then
   [[ -n "${REPO[$choice]:-}" ]] || { echo "Unbekanntes Modell: $choice (default, small oder Pfad zu einer .gguf)" >&2; exit 2; }
   url="https://huggingface.co/${REPO[$choice]}/resolve/${REV[$choice]}/${FILE[$choice]}"
-  echo "Lade $url …"
-  curl -fL --retry 3 -C - -o "$DIR/$choice.gguf.part" "$url"
+  geprueft() { echo "${SHA256[$choice]}  $part" | sha256sum -c --status - 2>/dev/null; }
+  # schon vollständig geladen (letzter Lauf beim Prüfen abgebrochen): nicht noch einmal fortsetzen wollen
+  if [[ ! -f $part ]] || ! geprueft; then
+    echo "Lade $url …"
+    curl -fL --retry 3 -C - -o "$part" "$url"
+  fi
   echo "Prüfe sha256 …"
-  if ! echo "${SHA256[$choice]}  $DIR/$choice.gguf.part" | sha256sum -c --quiet -; then
-    rm -f "$DIR/$choice.gguf.part"
+  if ! geprueft; then
+    rm -f "$part"
     echo "Prüfsumme stimmt nicht – Datei verworfen (beschädigt oder auf dem Server ausgetauscht)." >&2
     exit 1
   fi
-  mv "$DIR/$choice.gguf.part" "$DIR/$choice.gguf"
+  mv "$part" "$DIR/$choice.gguf"
 fi
-[[ -f "$choice" ]] || ln -sf "$DIR/$choice.gguf" "$DIR/model.gguf"
+ln -sf "$DIR/$choice.gguf" "$DIR/model.gguf"
+bereit() {   # bereit URL: bis zu drei Minuten auf den Dienst warten (Laden von einer langsamen Platte)
+  for _ in $(seq 180); do
+    curl -sf --noproxy '*' "$1" >/dev/null && return 0
+    sleep 1
+  done
+  return 1
+}
 if command -v ollama >/dev/null; then
   systemctl is-active --quiet ollama || systemctl start ollama
-  for _ in $(seq 30); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+  bereit http://127.0.0.1:11434/api/tags || { echo "Der Dienst ollama antwortet nicht: systemctl status ollama" >&2; exit 1; }
   ollama create symfonos-assist -f /usr/share/symfonos-assist/Modelfile
 else
   # llama.cpp: llama-server lädt model.gguf direkt; neu starten, damit ein anderes Modell greift
   systemctl enable symfonos-assist-llm.service
   systemctl restart symfonos-assist-llm.service
-  for _ in $(seq 60); do curl -sf http://127.0.0.1:8080/v1/models >/dev/null && break; sleep 1; done
+  if ! bereit http://127.0.0.1:8080/health; then
+    echo "Der Dienst antwortet nicht: systemctl status symfonos-assist-llm" >&2
+    exit 1
+  fi
 fi
 echo "Assistent bereit (Modell: $choice)."

@@ -1,7 +1,7 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "symfonos-tools"
-version = "0.1.0-15"
+version = "0.1.0-16"
 arch = "any"
 summary = "symfonOS-Programme: Software (syp), Design-Center, Paket-Konverter, Assistent"
 license = "GPL-3.0-or-later"
@@ -62,8 +62,18 @@ ConditionPathExists=/var/lib/symfonos-assist/models/model.gguf
 After=network.target
 
 [Service]
-ExecStart=/usr/bin/llama-server --model /var/lib/symfonos-assist/models/model.gguf --alias symfonos-assist --host 127.0.0.1 --port 8080 --ctx-size 8192 --jinja --no-webui
+# Schlüssel bei jedem Start neu: ohne ihn könnte jede Webseite im Browser das Modell über 127.0.0.1 benutzen
+# (llama-server erlaubt ab Werk alle Herkünfte). Programme des Nutzers lesen ihn, Webseiten können das nicht.
+RuntimeDirectory=symfonos-assist
+RuntimeDirectoryMode=0755
+UMask=0022
+ExecStartPre=/bin/sh -c 'head -c 32 /dev/urandom | sha256sum | cut -c1-64 > /run/symfonos-assist/key'
+# --reasoning off: das kleine Modell denkt sonst minutenlang nach, ohne dass etwas zu sehen ist
+ExecStart=/usr/bin/llama-server --model /var/lib/symfonos-assist/models/model.gguf --alias symfonos-assist --host 127.0.0.1 --port 8080 --api-key-file /run/symfonos-assist/key --cors-origins localhost --no-slots --offline --ctx-size 8192 --jinja --reasoning off --no-ui
 DynamicUser=yes
+# nur Verbindungen auf diesem Rechner: das Modell kann nichts ins Internet schicken
+IPAddressDeny=any
+IPAddressAllow=localhost
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes

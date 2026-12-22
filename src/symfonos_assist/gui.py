@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import html
+import json
+import os
 import sys
+import tempfile
+import threading
 
-from PySide6.QtCore import QObject, QProcess, Qt, QThread, Signal
+from PySide6.QtCore import QObject, QProcess, Qt, Signal
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QMainWindow, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout,
                                QWidget)
@@ -15,21 +19,38 @@ from . import llm, safety
 from .agent import Assistant
 
 
-class Streamer(QObject):
+class Job(QObject):
+    """Arbeit im Hintergrund. Ein Python-Daemon-Thread statt QThread: das Fenster lässt sich jederzeit schließen,
+    auch während das Modell noch rechnet (QThread bricht dann das ganze Programm ab)."""
     token = Signal(str)
-    done = Signal(str)
+    done = Signal(object, str)      # Ergebnis, Fehlertext
 
     def __init__(self, fn):
         super().__init__()
-        self.fn = fn
+        self.fn, self.cancelled = fn, False
 
-    def run(self):
+    def start(self):
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def _run(self):
+        result, err = None, ""
         try:
-            for t in self.fn():
-                self.token.emit(t)
-            self.done.emit("")
+            result = self.fn(self)
         except llm.LLMError as e:
-            self.done.emit(str(e))
+            err = str(e)
+        except Exception as e:      # sonst bliebe das Fenster für immer beschäftigt
+            err = f"Unerwarteter Fehler: {e}"
+        try:
+            self.done.emit(result, err)
+        except RuntimeError:        # Fenster schon geschlossen
+            pass
+
+    def stream(self, it):
+        for t in it:
+            if self.cancelled:
+                it.close()          # schließt die Verbindung: der Dienst hört auf zu rechnen
+                return
+            self.token.emit(t)
 
 
 class Window(QMainWindow):
@@ -62,51 +83,82 @@ class Window(QMainWindow):
         row = QHBoxLayout()
         self.input = QLineEdit(placeholderText="Frage stellen, z. B. „Mein Ton knackst in Ardour“")
         self.input.returnPressed.connect(self.send)
-        diag = QPushButton("System prüfen")
-        diag.clicked.connect(self.diagnose)
-        send = QPushButton("Senden", objectName="primary")
-        send.clicked.connect(self.send)
+        self.diag_btn = QPushButton("System prüfen")
+        self.diag_btn.clicked.connect(self.diagnose)
+        self.send_btn = QPushButton("Senden", objectName="primary")
+        self.send_btn.clicked.connect(self.send_or_stop)
         row.addWidget(self.input, 1)
-        row.addWidget(diag)
-        row.addWidget(send)
+        row.addWidget(self.diag_btn)
+        row.addWidget(self.send_btn)
         lay.addLayout(row)
-        self.buf = ""
+        self.job: Job | None = None
+        self.terminals: list[QProcess] = []
 
     def bubble(self, who: str, text: str):
         color = self.c["muted"]
         self.view.append(f'<p style="color:{color};margin-bottom:0">{who}</p>'
                          f'<p style="margin-top:2px;white-space:pre-wrap">{html.escape(text)}</p>')
 
-    def _stream(self, fn, label="symfonOS"):
-        self.clear_cards()
-        self.view.append(f'<p style="color:{self.c["muted"]};margin-bottom:0">{label}</p>')
-        self.buf = ""
-        self.thread = QThread()
-        self.worker = Streamer(fn)
-        self.worker.moveToThread(self.thread)
-        self.thread.started.connect(self.worker.run)
-        self.worker.token.connect(self.on_token)
-        self.worker.done.connect(self.on_done)
-        self.worker.done.connect(self.thread.quit)
-        self.thread.start()
+    def _start(self, fn, on_result):
+        """fn(job) im Hintergrund ausführen; solange ist nur »Stopp« möglich."""
+        job = self.job = Job(fn)
+        job.token.connect(self.on_token)
+        job.done.connect(lambda result, err: self._finished(job, result, err, on_result))
+        self.send_btn.setText("Stopp")
+        self.diag_btn.setEnabled(False)
+        job.start()
 
-    def on_token(self, t: str):
-        self.buf += t
-        cur = self.view.textCursor()
-        cur.movePosition(cur.MoveOperation.End)
-        cur.insertText(t)
-        self.view.ensureCursorVisible()
-
-    def on_done(self, err: str):
+    def _finished(self, job: Job, result, err: str, on_result):
+        if job is not self.job:     # inzwischen angehalten
+            return
+        self._idle()
         if err:
             self.bubble("Fehler", err)
-            return
+        else:
+            on_result(result)
+
+    def _idle(self):
+        self.job = None
+        self.send_btn.setText("Senden")
+        self.diag_btn.setEnabled(True)
+
+    def stop(self):
+        self.job.cancelled = True
+        self.job.token.disconnect(self.on_token)
+        self._idle()
+        self.bubble("symfonOS", "Angehalten.")
+
+    def send_or_stop(self):
+        if self.job:
+            self.stop()
+        else:
+            self.send()
+
+    def closeEvent(self, ev):
+        if self.job:
+            self.job.cancelled = True
+            self.job = None
+        super().closeEvent(ev)
+
+    def _stream(self, it, label="symfonOS"):
+        self.clear_cards()
+        self.view.append(f'<p style="color:{self.c["muted"]};margin-bottom:0">{label}</p>')
+        self.view.append("")
+        self._start(lambda job: job.stream(it), lambda _: self.add_proposals())
+
+    def on_token(self, t: str):
+        cur = self.view.textCursor()
+        cur.movePosition(cur.MoveOperation.End)
+        cur.insertText(safety.clean(t))
+        self.view.ensureCursorVisible()
+
+    def add_proposals(self):
         for p in self.a.proposals():
             self.add_card(p)
 
     def send(self):
         q = self.input.text().strip()
-        if not q:
+        if not q or self.job:       # erst die laufende Antwort abwarten oder anhalten
             return
         self.input.clear()
         self.bubble("Du", q)
@@ -116,7 +168,7 @@ class Window(QMainWindow):
             self.bubble("symfonOS (ohne Sprachmodell)", self.a.offline_answer(q))
             self.add_setup_card()
             return
-        self._stream(lambda: self.a.ask(q))
+        self._stream(self.a.ask(q))
 
     def refresh_state(self) -> bool:
         ok = llm.available(self.a.s)
@@ -143,13 +195,18 @@ class Window(QMainWindow):
                                 "noch einmal senden.")
 
     def diagnose(self):
-        offline, findings, stream = self.a.diagnose()
+        self.clear_cards()
+        self.bubble("symfonOS", "Logs und Dienste werden gelesen …")
+        self._start(lambda job: self.a.diagnose(), self._diagnosed)
+
+    def _diagnosed(self, result):
+        offline, findings, stream = result
         self.bubble("Regelbasierte Analyse", offline)
+        if stream:
+            self._stream(stream, "KI-Analyse")
         for _, cmds in findings:
             for c in cmds:
                 self.add_card(safety.Proposal(c, safety.classify(c)))
-        if stream:
-            self._stream(lambda: stream, "KI-Analyse")
 
     def clear_cards(self):
         while self.cards.count():
@@ -183,11 +240,47 @@ class Window(QMainWindow):
         elif QMessageBox.question(self, "Befehl ausführen?", f"{p.command}\n\nRisiko: {p.risk}") \
                 != QMessageBox.Yes:
             return
-        card.deleteLater()
-        code, out = safety.run(p.command)
+        if self.job:
+            QMessageBox.information(self, "Assistent", "Bitte erst die laufende Antwort abwarten oder anhalten.")
+            return
+        if p.risk == "lesend":
+            card.deleteLater()
+            self._start(lambda job: safety.run(p.command), lambda r: self._ran(p, *r))
+        elif self._run_in_konsole(p):
+            card.deleteLater()
+
+    def _run_in_konsole(self, p: safety.Proposal) -> bool:
+        """Ändernde Befehle in einem Terminalfenster: dort sind Passwortabfrage und der Plan von syp zu sehen."""
+        fd, result = tempfile.mkstemp(prefix="symfonos-assist-")
+        os.close(fd)
+        proc = QProcess(self)
+
+        def finished(*_):
+            self.terminals.remove(proc)
+            try:
+                with open(result) as f:
+                    code, out = json.load(f)
+            except (OSError, ValueError):       # Fenster vor dem Ende geschlossen
+                self.bubble(f"$ {p.command}", "(abgebrochen, kein Ergebnis)")
+            else:
+                self._ran(p, code, out)
+            finally:
+                os.unlink(result)
+
+        proc.finished.connect(finished)
+        proc.start("konsole", ["--nofork", "-e", sys.executable, "-P", "-m", "symfonos_assist.safety", p.command, result])
+        if not proc.waitForStarted(5000):
+            os.unlink(result)
+            QMessageBox.warning(self, "Assistent", f"Konsole ließ sich nicht starten. Im Terminal ausführen:\n{p.command}")
+            return False
+        self.terminals.append(proc)
+        self.bubble(f"$ {p.command}", "Läuft im Terminalfenster.")
+        return True
+
+    def _ran(self, p: safety.Proposal, code: int, out: str):
         self.bubble(f"$ {p.command} (Exit {code})", out[-3000:] or "(keine Ausgabe)")
-        if llm.available(self.a.s):
-            self._stream(lambda: self.a.feed_output(p.command, code, out))
+        if not self.job and llm.available(self.a.s):
+            self._stream(self.a.feed_output(p.command, code, out))
 
 
 def main() -> int:

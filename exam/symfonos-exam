@@ -20,7 +20,7 @@ MODPROBE=/run/modprobe.d/symfonos-exam.conf
 # Neue USB-Geräte nicht zulassen (Schalter des Kernels; schon angeschlossene Tastatur und Maus bleiben erlaubt)
 USB_DEFAULT=/sys/module/usbcore/parameters/authorized_default
 EXAM_HOME=/var/lib/symfonos-exam
-STOP_UNITS=(bluetooth.service sshd.service ollama.service avahi-daemon.service cups.service
+STOP_UNITS=(bluetooth.service sshd.service symfonos-assist-llm.service ollama.service avahi-daemon.service cups.service
             kdeconnectd.service teamviewerd.service anydesk.service rustdesk.service)
 # Safe Exam Browser direkt im System (Paket seb-linux, Qt WebEngine); das AppImage nur als Ausweichmöglichkeit
 SEB_BIN=/usr/bin/safe-exam-browser

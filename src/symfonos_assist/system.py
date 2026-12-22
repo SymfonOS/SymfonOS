@@ -12,7 +12,7 @@ def _run(cmd: list[str], timeout: int = 10) -> str:
     if shutil.which(cmd[0]) is None:
         return ""
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
         return (r.stdout or r.stderr).strip()
     except (subprocess.TimeoutExpired, OSError):
         return ""
@@ -69,9 +69,9 @@ class Finding:
 RULES = [
     Finding(r"No space left on device|ENOSPC", "Datenträger voll",
             "Paket-Cache aufräumen und alte Snapshots löschen.",
-            ("syp clean --keep 1", "snapper list", "df -h /")),
+            ("sudo syp clean --keep 1", "snapper list", "df -h /")),
     Finding(r"firmware: failed to load|Direct firmware load .* failed", "Fehlende Firmware",
-            "Firmware-Paket installieren bzw. aktualisieren.", ("syp install linux-firmware sof-firmware",)),
+            "Firmware-Paket installieren bzw. aktualisieren.", ("sudo syp install linux-firmware sof-firmware",)),
     Finding(r"NVRM|nvidia.*(failed|error)", "NVIDIA-Treiberproblem",
             "Hardware-Einrichtung erneut ausführen; sie wählt den passenden Treiber.",
             ("pkexec symfonos-hwsetup",)),
@@ -86,7 +86,7 @@ RULES = [
     Finding(r"Failed to start ([\w.@:-]+)", "Dienst startet nicht",
             "Status und Log des Dienstes ansehen.", ("systemctl status {1}", "journalctl -u {1} -b")),
     Finding(r"signature.*(invalid|ungültig)|Unbekannter Signaturschlüssel", "Paketsignatur ungültig",
-            "Schlüsselbund aktualisieren und neu synchronisieren.", ("syp install symfonos-keyring", "syp sync")),
+            "Schlüsselbund aktualisieren und neu synchronisieren.", ("sudo syp install symfonos-keyring", "sudo syp sync")),
 ]
 
 

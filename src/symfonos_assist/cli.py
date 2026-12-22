@@ -14,9 +14,11 @@ HELP = """Befehle:  /diagnose  Logs analysieren   /docs <frage>  Handbuch durchs
 def stream_print(it) -> None:
     try:
         for tok in it:
-            print(tok, end="", flush=True)
+            print(safety.clean(tok), end="", flush=True)
     except llm.LLMError as e:
         print(f"\n[Fehler] {e}")
+    except KeyboardInterrupt:       # Strg+C bricht nur die Antwort ab
+        print("\n[abgebrochen]")
     print()
 
 
@@ -27,7 +29,7 @@ def offer_commands(a: Assistant, ask=input, _done: set[str] | None = None) -> No
             continue
         if safety.confirm_cli(p, ask):
             done.add(p.command)
-            code, out = safety.run(p.command)
+            code, out = safety.run_cli(p)
             print(f"  → Exit-Code {code}\n" + "\n".join("    " + l for l in out.splitlines()[-30:]))
             stream_print(a.feed_output(p.command, code, out))
             offer_commands(a, ask, done)
@@ -57,7 +59,11 @@ def main(argv: list[str] | None = None) -> int:
             offer_commands(a)
         return 0
     if a_.frage:
-        stream_print(a.ask(" ".join(a_.frage)))
+        frage = " ".join(a_.frage)
+        if not llm.available(a.s):
+            print(a.offline_answer(frage))
+            return 0
+        stream_print(a.ask(frage))
         offer_commands(a)
         return 0
     status = "bereit" if llm.available(a.s) else "NICHT erreichbar – nur Handbuchsuche und /diagnose"

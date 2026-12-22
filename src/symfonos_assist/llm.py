@@ -15,6 +15,8 @@ from typing import Iterator
 CONF = [Path("/etc/symfonos/assist.toml"),
         Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "symfonos/assist.toml"]
 
+ANSWER_TOKENS = 1500        # längste Antwort; hält auch ein Modell an, das sich endlos wiederholt
+
 
 @dataclass
 class Settings:
@@ -60,11 +62,45 @@ class LLMError(Exception):
     pass
 
 
-def _post(url: str, payload: dict, timeout: int = 300):
-    req = urllib.request.Request(url, json.dumps(payload).encode(),
-                                 {"Content-Type": "application/json"})
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+# Fragen und Logs bleiben auf diesem Rechner: weder ein eingestellter Proxy (http_proxy) noch eine Weiterleitung
+# darf sie woandershin schicken.
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
+
+# Schlüssel des Dienstes symfonos-assist-llm (bei jedem Start neu). Webseiten im Browser können ihn nicht lesen und
+# das Modell damit nicht über 127.0.0.1 benutzen.
+KEY_FILE = Path("/run/symfonos-assist/key")
+
+
+def _headers(s: Settings) -> dict[str, str]:
+    h = {"Content-Type": "application/json"}
+    if s.backend != "ollama":
+        try:
+            h["Authorization"] = "Bearer " + KEY_FILE.read_text().strip()
+        except OSError:
+            pass
+    return h
+
+
+def _error_text(e: urllib.error.HTTPError) -> str:
     try:
-        return urllib.request.urlopen(req, timeout=timeout)
+        err = json.loads(e.read(65536)).get("error")
+        return str(err.get("message") if isinstance(err, dict) else err or e.reason)
+    except (OSError, ValueError, AttributeError):
+        return str(e.reason)
+
+
+def _post(s: Settings, path: str, payload: dict, timeout: int = 300):
+    url = s.url + path
+    req = urllib.request.Request(url, json.dumps(payload).encode(), _headers(s))
+    try:
+        return _OPENER.open(req, timeout=timeout)
+    except urllib.error.HTTPError as e:      # der Dienst läuft, lehnt aber ab: seine Begründung zeigen
+        raise LLMError(f"Das lokale Modell hat die Anfrage abgelehnt (HTTP {e.code}): {_error_text(e)}") from e
     except urllib.error.URLError as e:
         raise LLMError(f"Lokales Modell nicht erreichbar ({url}): {e}. "
                        f"Läuft der Dienst? `systemctl status {_service(url)}`; "
@@ -87,8 +123,9 @@ def chat(s: Settings, messages: list[dict]) -> Iterator[str]:
 
 def _chat(s: Settings, messages: list[dict]) -> Iterator[str]:
     if s.backend == "ollama":
-        r = _post(f"{s.url}/api/chat", {"model": s.model, "messages": messages, "stream": True,
-                                        "options": {"temperature": s.temperature, "num_ctx": s.context}})
+        r = _post(s, "/api/chat", {"model": s.model, "messages": messages, "stream": True,
+                                        "options": {"temperature": s.temperature, "num_ctx": s.context,
+                                                    "num_predict": ANSWER_TOKENS}})
         for line in r:
             if not line.strip():
                 continue
@@ -99,20 +136,22 @@ def _chat(s: Settings, messages: list[dict]) -> Iterator[str]:
             if d.get("done"):
                 break
     else:
-        r = _post(f"{s.url}/v1/chat/completions", {"model": s.model, "messages": messages,
-                                                  "stream": True, "temperature": s.temperature})
+        r = _post(s, "/v1/chat/completions", {"model": s.model, "messages": messages, "stream": True,
+                                              "temperature": s.temperature, "max_tokens": ANSWER_TOKENS})
         for line in r:
             line = line.decode().strip()
             if not line.startswith("data:") or line == "data: [DONE]":
                 continue
             d = json.loads(line[5:])
+            if "error" in d:
+                raise LLMError(str(d["error"].get("message", d["error"])))
             yield d["choices"][0].get("delta", {}).get("content") or ""
 
 
 def available(s: Settings) -> bool:
     path = "/api/tags" if s.backend == "ollama" else "/v1/models"
     try:
-        with urllib.request.urlopen(s.url + path, timeout=2):
+        with _OPENER.open(s.url + path, timeout=2):
             return True
     except (urllib.error.URLError, OSError):
         return False
