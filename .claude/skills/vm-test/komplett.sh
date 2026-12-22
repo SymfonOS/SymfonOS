@@ -182,7 +182,7 @@ assistent() {
   "$VM" --name k app 'exec symfonos-assist-gui'
   "$VM" --name k wait --text 'Frage stellen' --timeout $((60 * LANG_S)); sleep $((2 * LANG_S))
   "$VM" --name k click 520 740; "$VM" --name k type "$frage" --enter
-  out=nein; "$VM" --name k wait --text 'Ausf(ü|u|ii)hren' --timeout $((60 * LANG_S)) && out=ja
+  out=nein; "$VM" --name k wait --text 'Ablehnen' --timeout $((60 * LANG_S)) && out=ja
   ja "Antwort mit Befehlsvorschlag im Fenster" '^ja'
   "$VM" --name k shot antwort
   "$VM" --name k sheet; "$VM" --name k down
