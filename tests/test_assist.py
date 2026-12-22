@@ -8,6 +8,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -339,3 +340,54 @@ app.exec()
     r = subprocess.run([sys.executable, "-c", prog], capture_output=True, text=True, timeout=60,
                        env={**os.environ, "PYTHONPATH": str(ROOT / "src"), "QT_QPA_PLATFORM": "offscreen"})
     assert r.returncode == 0 and "gut" in r.stdout and "Verbindung beendet" in r.stdout and "Traceback" not in r.stderr, r.stderr
+
+
+def test_window_shows_answer_without_fences_and_hides_unusable_commands(monkeypatch):
+    pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtWidgets import QApplication, QPushButton
+
+    from symfonos_assist import gui
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(gui.llm, "available", lambda s: True)
+    w = gui.Window(gui.symfonos_ui.apply(app))
+    w.show()
+    monkeypatch.setattr(w.a, "ask", lambda q: iter(["So geht es.\n``", "`bash\nuname -r\nsyp backup\n```\n"]))
+    monkeypatch.setattr(w.a, "proposals", lambda: [gui.safety.Proposal(c, "lesend", p) for c, p in
+                                                   (("uname -r", ""), ("syp backup", "syp kennt »backup« nicht"))])
+    w.input.setText("Kernel?")
+    w.send()
+    for _ in range(200):
+        app.processEvents()
+        if w.cards.count() == 2:
+            break
+        time.sleep(0.01)
+    text = w.view.toPlainText()
+    assert "Kernel?" in text and "So geht es." in text and "uname -r" in text and "```" not in text
+    shown = [[b.text() for b in w.cards.itemAt(i).widget().findChildren(QPushButton) if not b.isHidden()] for i in range(2)]
+    assert shown == [["Ablehnen", "Ausführen …"], ["Ablehnen"]]
+    w.close()
+
+
+def test_failed_unit_rule_uses_unit_names_not_descriptions():
+    log = """Dec 22 21:19:43 pc systemd[1045]: plasma-kglobalaccel.service: Failed with result 'timeout'.
+Dec 22 21:19:43 pc systemd[1045]: Failed to start KDE Global Shortcuts Server.
+Dec 22 21:19:44 pc systemd[1]: cups.service: Failed with result 'exit-code'.
+Dec 22 21:19:44 pc systemd[1]: Failed to start CUPS Scheduler."""
+    cmds = [c for _, cs in system.analyze(log) for c in cs]
+    assert cmds == ["systemctl status cups.service", "journalctl -u cups.service -b",
+                    "systemctl --user status plasma-kglobalaccel.service",
+                    "journalctl --user -u plasma-kglobalaccel.service -b"]
+    assert {safety.classify(c) for c in cmds} == {"lesend"}
+    assert not [c for _, cs in system.analyze("systemd[1]: cups.service: Deactivated successfully.") for c in cs]
+
+
+def test_failed_units_from_systemctl_become_findings(monkeypatch):
+    def run(cmd, *a, **k):
+        if "--failed" not in cmd:
+            return ""
+        return ("app-x.service loaded failed failed X" if "--user" in cmd else
+                "cups.service loaded failed failed CUPS Scheduler")
+    monkeypatch.setattr(system, "_run", run)
+    cmds = [c for _, cs in system.analyze(system.collect_logs()) for c in cs]
+    assert cmds == ["systemctl status cups.service", "journalctl -u cups.service -b",
+                    "systemctl --user status app-x.service", "journalctl --user -u app-x.service -b"]

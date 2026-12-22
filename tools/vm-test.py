@@ -500,7 +500,8 @@ def main():
 
     disk = os.path.join(out, f"{name}-disk.qcow2")
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disk, "20G"], check=True)
-    base = ["-machine", f"q35,accel={'kvm' if kvm else 'tcg'}", "-cpu", "host" if kvm else "max",
+    base = ["-machine", f"q35,accel={'kvm' if kvm else 'tcg'}",
+            "-cpu", "host" if kvm else "max,avx=off,avx2=off",      # emuliertes AVX stürzt ab (QEMU, vpmaskmov)
             "-m", a.memory, "-smp", "2", "-vga", "std",
             "-drive", f"file={disk},format=qcow2,if=none,id=hd0", "-device", "virtio-blk-pci,drive=hd0,bootindex=2",
             "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0"]

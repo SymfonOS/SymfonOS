@@ -1,6 +1,6 @@
 ---
 name: vm-test
-description: symfonOS in einer QEMU-VM starten, ansehen und bedienen (Bildschirmfotos, Tastatur, Maus, Befehle im Gast) oder komplett testen (Start, Oberfläche, Prüfungsmodus und Safe Exam Browser, Installation, Verschlüsselung, TPM, Update, Rollback). Verwenden, wenn das ISO oder eine Änderung an Desktop, Installer, Paketen oder Prüfungsmodus im laufenden System geprüft werden soll, wenn ein VM-Test der CI scheitert, oder bei »teste das OS«, »zeig mir den Desktop«, »läuft das wirklich?«.
+description: symfonOS in einer QEMU-VM starten, ansehen und bedienen (Bildschirmfotos, Tastatur, Maus, Befehle im Gast) oder komplett testen (Start, Oberfläche, Prüfungsmodus und Safe Exam Browser, lokale KI, Installation, Verschlüsselung, TPM, Update, Rollback). Verwenden, wenn das ISO oder eine Änderung an Desktop, Installer, Paketen oder Prüfungsmodus im laufenden System geprüft werden soll, wenn ein VM-Test der CI scheitert, oder bei »teste das OS«, »zeig mir den Desktop«, »läuft das wirklich?«.
 ---
 
 # symfonOS in der VM testen
@@ -101,6 +101,11 @@ aus Claude-Cloud-Sitzungen meist gesperrt.
 
 ## Ergebnisse richtig lesen
 
+- **Emuliert ohne AVX:** QEMU behandelt den AVX-Befehl `vpmaskmov` falsch, Qt und llvmpipe stürzen damit ab. `vm.py` schaltet AVX
+  deshalb ohne KVM ab. Stürzt trotzdem etwas ab, erst die Stelle ansehen (`dmesg | grep segfault`), dann urteilen.
+- **Lokale KI:** `MODELL=datei.gguf BAUEN=1 komplett.sh assistent` prüft den Assistenten aus dem Arbeitsstand. `up --attach DATEI`
+  hängt große Dateien als Laufwerk an (`/dev/disk/by-id/virtio-extra`). Ohne KVM rechnet das Modell nur 0,1 Wörter je Sekunde: Im
+  Fenster antwortet dann `antwort.py` mit festem Text, das echte Modell wird mit drei Wörtern geprüft.
 - **Emulation ist kein Systemfehler:** Ohne KVM laufen Dienste in ihre Zeitgrenze (`systemctl show UNIT -p Result` →
   `timeout`), KWin meldet »main thread was hanging«, der erste KRunner-Start braucht über zwei Minuten. Verdacht auf einen
   echten Fehler erst melden, wenn das Journal einen anderen Grund nennt oder der Vergleich vorher/nachher ihn zeigt.

@@ -8,7 +8,7 @@ import sys
 import tempfile
 import threading
 
-from PySide6.QtCore import QObject, QProcess, Qt, Signal
+from PySide6.QtCore import QObject, QProcess, QTimer, Qt, Signal
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QMainWindow, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout,
                                QWidget)
@@ -146,6 +146,7 @@ class Window(QMainWindow):
         self.clear_cards()
         self.view.append(f'<p style="color:{self.c["muted"]};margin-bottom:0">{label}</p>')
         self.view.append("")
+        self.answer_at = self.view.document().characterCount() - 1
         self._start(lambda job: job.stream(it), lambda _: self.add_proposals())
 
     def on_token(self, t: str):
@@ -155,8 +156,15 @@ class Window(QMainWindow):
         self.view.ensureCursorVisible()
 
     def add_proposals(self):
+        cur = self.view.textCursor()        # die Zäune der Befehlsblöcke (```bash) sind nur für die Auswertung da
+        cur.setPosition(self.answer_at)
+        cur.movePosition(cur.MoveOperation.End, cur.MoveMode.KeepAnchor)
+        lines = cur.selectedText().split("\u2029")
+        cur.insertText("\n".join(x for x in lines if not x.lstrip().startswith(("```", "~~~"))).rstrip())
         for p in self.a.proposals():
             self.add_card(p)
+        # die Karten machen den Verlauf kleiner: danach wieder die neueste Antwort zeigen
+        QTimer.singleShot(50, lambda: self.view.verticalScrollBar().setValue(self.view.verticalScrollBar().maximum()))
 
     def send(self):
         q = self.input.text().strip()
@@ -225,7 +233,8 @@ class Window(QMainWindow):
         lab.setWordWrap(True)
         lab.setTextInteractionFlags(Qt.TextSelectableByMouse)
         run = QPushButton("Ausführen …")
-        run.setEnabled(not p.problem)
+        if p.problem:
+            run.hide()
         run.clicked.connect(lambda: self.run(p, f))
         skip = QPushButton("Ablehnen")
         skip.clicked.connect(f.deleteLater)
@@ -241,7 +250,8 @@ class Window(QMainWindow):
                                             "Zum Ausführen AUSFÜHREN eingeben:")
             if not ok or text.strip() != "AUSFÜHREN":
                 return
-        elif QMessageBox.question(self, "Befehl ausführen?", f"{p.command}\n\nRisiko: {p.risk}") \
+        elif QMessageBox.question(self, "Befehl ausführen?", f"{p.command}\n\nRisiko: {p.risk}",
+                                  defaultButton=QMessageBox.Yes if p.risk == "lesend" else QMessageBox.No) \
                 != QMessageBox.Yes:
             return
         if self.job:

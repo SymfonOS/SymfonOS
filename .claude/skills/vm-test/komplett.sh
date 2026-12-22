@@ -12,7 +12,7 @@
 # PROGRAMME="krita blender": in »oberflaeche« nur diese Programme öffnen.
 # EXAM=exam/symfonos-exam: »pruefung« mit diesem Skript statt dem auf dem ISO (Änderung vor dem Bauen prüfen).
 # MODELL=datei.gguf: »assistent« mit diesem Modell statt dem Download in der VM (Pflicht ohne Internet im Gast).
-# BAUEN=1: »assistent« baut symfonos-tools aus diesem Arbeitsstand in der VM und installiert es vorher.
+# BAUEN=1: »assistent« baut symfonos-tools und symfonos-exam aus diesem Arbeitsstand in der VM und installiert sie vorher.
 # Ergebnis: ORDNER/bericht.md, je Stufe ein Protokoll und Bilder. Exit 1, wenn eine Stufe scheitert.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd) ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -138,16 +138,13 @@ assistent() {
   "$VM" --name k status >/dev/null && "$VM" --name k down
   "$VM" --name k up "$i" --fresh --memory 9216 "${anhang[@]}" || return 1
   if ! "$VM" --name k wait --desktop --timeout $((300 * LANG_S)); then "$VM" --name k down; return 1; fi
-  if ((KVM == 0)); then      # emuliert stürzt llvmpipe unter der Rechenlast des Modells ab: KWin und Plasma ohne OpenGL
-    "$VM" --name k run 'printf "KWIN_COMPOSE=Q\nQT_QUICK_BACKEND=software\n" >> /etc/environment; systemctl restart sddm'
-    "$VM" --name k wait --cmd 'pgrep -x plasmashell' --timeout 300; "$VM" --name k wait --still 5 --timeout 120
-  fi
   if [[ -n ${BAUEN:-} ]]; then
-    tar -C "$ROOT" -czf "$SYMFONOS_VM_DIR/baum.tgz" src system docs/handbuch distro/recipes/symfonos-tools distro/recipes/local-sources.lock
+    tar -C "$ROOT" -czf "$SYMFONOS_VM_DIR/baum.tgz" src system exam docs/handbuch distro/recipes/symfonos-tools distro/recipes/symfonos-exam \
+      distro/recipes/local-sources.lock
     "$VM" --name k push "$SYMFONOS_VM_DIR/baum.tgz" /root/baum.tgz
     "$VM" --name k run --timeout $((60 * LANG_S)) 'mkdir -p /tmp/b && cd /tmp/b && tar xzf /root/baum.tgz &&
-      SYP_SOURCE_ROOT=/tmp/b syp build distro/recipes/symfonos-tools/SYPBUILD.toml -o /tmp/b &&
-      syp -y install --allow-unsigned /tmp/b/symfonos-tools-*.syp' || { "$VM" --name k down; return 1; }
+      for r in symfonos-tools symfonos-exam; do SYP_SOURCE_ROOT=/tmp/b syp build distro/recipes/$r/SYPBUILD.toml -o /tmp/b; done &&
+      syp -y install --allow-unsigned /tmp/b/*.syp' || { "$VM" --name k down; return 1; }
   fi
   if [[ -n ${MODELL:-} ]]; then
     "$VM" --name k run --timeout $((60 * LANG_S)) "head -c $(stat -Lc %s "$MODELL") /dev/disk/by-id/virtio-extra > /tmp/m.gguf"
@@ -166,16 +163,26 @@ assistent() {
   ja "nur über die Socket-Datei erreichbar" 'ports=0 live=.*ok'
   ja "Gegenprobe: ohne Sperre kommt man hinaus" 'netz-frei=offen'
   ja "Dienst hat kein Netz" 'netz-dienst=gesperrt'
+  # vor dem Fenster: ohne KVM ersetzt dort eine feste Antwort das Modell (emuliert 0,1 Wörter je Sekunde)
+  out=$("$VM" --name k run --timeout $((60 * LANG_S)) 'symfonos-exam start --url https://example.org --yes --minutes 10 >/dev/null 2>&1; echo pruefung=$(systemctl is-active symfonos-assist-llm)
+    symfonos-exam stop --yes >/dev/null 2>&1; echo danach=$(systemctl is-active symfonos-assist-llm)')
+  ja "im Prüfungsmodus angehalten" 'pruefung=inactive'
+  ja "danach wieder da" 'danach=active'
+  out=$("$VM" --name k run --timeout $((200 * LANG_S)) 'sudo -n -u live curl -s -m 600 --unix-socket /run/symfonos-assist/llm.sock http://localhost/v1/chat/completions \
+    -d "{\"messages\":[{\"role\":\"user\",\"content\":\"Hallo\"}],\"max_tokens\":3}"')
+  ja "Modell antwortet" '"completion_tokens":[1-9]'
+  if ((KVM == 0)); then
+    "$VM" --name k push "$HERE/antwort.py" /usr/local/bin/antwort.py
+    "$VM" --name k run 'systemctl stop symfonos-assist-llm; mkdir -p /run/symfonos-assist
+      systemd-run -q --unit=antwort python3 /usr/local/bin/antwort.py /run/symfonos-assist/llm.sock'
+  fi
+  "$VM" --name k wait --cmd 'pgrep -x plasmashell' --timeout $((60 * LANG_S)); "$VM" --name k wait --still 10 --timeout $((60 * LANG_S))
   "$VM" --name k app 'exec symfonos-assist-gui'
   "$VM" --name k wait --text 'Frage stellen' --timeout $((60 * LANG_S)); sleep $((2 * LANG_S))
   "$VM" --name k click 520 740; "$VM" --name k type "$frage" --enter
-  out=nein; "$VM" --name k wait --text 'Ausf(ü|u|ii)hren' --timeout $((KVM ? 120 : 1800)) && out=ja
+  out=nein; "$VM" --name k wait --text 'Ausf(ü|u|ii)hren' --timeout $((60 * LANG_S)) && out=ja
   ja "Antwort mit Befehlsvorschlag im Fenster" '^ja'
   "$VM" --name k shot antwort
-  out=$("$VM" --name k run 'symfonos-exam start --url https://example.org --yes --minutes 10 >/dev/null 2>&1; echo pruefung=$(systemctl is-active symfonos-assist-llm)
-    symfonos-exam stop --yes >/dev/null 2>&1; echo danach=$(systemctl is-active symfonos-assist-llm)' --timeout $((60 * LANG_S)))
-  ja "im Prüfungsmodus angehalten" 'pruefung=inactive'
-  ja "danach wieder da" 'danach=active'
   "$VM" --name k sheet; "$VM" --name k down
   return $rc
 }

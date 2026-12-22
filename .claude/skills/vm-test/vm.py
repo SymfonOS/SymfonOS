@@ -46,6 +46,9 @@ ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\x1b\][^\x07\x1b]*(?
 DRAWN = 60_000       # Byte: ein schwarzes Bild oder reiner Text ist als PNG kleiner, eine Oberfläche größer
 # Die Debug-Shell läuft unter SELinux als initrc_t; ein angemeldeter Mensch ist unconfined_t
 UNCONFINED = "unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"
+# Emuliert ohne AVX: QEMU liest bei »vpmaskmov« auch ausgeblendete Felder und meldet einen Speicherfehler, den es auf
+# echten CPUs nicht gibt (geprüft 22.12.2026); damit stürzten KWin (Qt, llvmpipe) und Plasma ab
+CPU_TCG = "max,avx=off,avx2=off"
 CRASH = r"Kernel panic|emergency mode|segfault at|general protection fault|Oops|BUG:|dumped core"
 
 # Zeichen → QEMU-Tasten (qcode); Buchstaben und Ziffern stehen nicht in der Tabelle
@@ -314,7 +317,7 @@ def start(vm, a, iso):
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), a.disk], check=True)
     kvm = os.access("/dev/kvm", os.W_OK)
     cmd = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if kvm else "tcg,thread=multi",
-           "-cpu", "host" if kvm else "max", "-m", str(a.memory), "-smp", str(a.smp),
+           "-cpu", "host" if kvm else CPU_TCG, "-m", str(a.memory), "-smp", str(a.smp),
            "-drive", f"file={disk},format=qcow2,if=none,id=hd0", "-device", "virtio-blk-pci,drive=hd0,bootindex=2",
            "-device", "virtio-vga", "-display", "none", "-device", "virtio-tablet-pci", "-device", "virtio-keyboard-pci",
            "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
