@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fcntl
 import importlib.util
+import shutil
 import json
 import os
 import pty
@@ -160,3 +161,16 @@ def test_run_zeitueberschreitung(gast, capsys):
 def test_run_liest_nicht_die_eigenen_zeilen(gast):
     # ein Befehl, der von stdin liest, darf die folgenden Zeilen des Skripts nicht verschlucken
     assert gast.run("cat\necho zwei", 5) == (0, "zwei\n")
+
+
+@pytest.mark.skipif(not (shutil.which("convert") and shutil.which("compare")), reason="ImageMagick fehlt")
+def test_differs_cursor_und_fenster(tmp_path):
+    def bild(name, *zeichnen):
+        subprocess.run(["convert", "-size", "1280x800", "xc:#335588", *zeichnen, str(tmp_path / name)], check=True)
+        return (tmp_path / name).read_bytes()
+
+    leer = bild("leer.png")
+    cursor = bild("cursor.png", "-fill", "white", "-draw", "rectangle 268,211 276,228")
+    fenster = bild("fenster.png", "-fill", "black", "-draw", "rectangle 184,137 1095,688")
+    assert not vm.differs(leer, leer) and not vm.differs(leer, cursor, 0.001)
+    assert vm.differs(leer, fenster) and vm.differs(leer, fenster, 0.001)

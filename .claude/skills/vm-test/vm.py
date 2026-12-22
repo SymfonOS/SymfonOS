@@ -3,6 +3,7 @@
 
     vm.py up ISO [--name N] [--firmware direct|uefi|bios]   VM starten (ohne ISO: von der Platte der VM)
     vm.py wait --desktop | --drawn | --changed PNG | --serial RE | --text RE | --cmd CMD | --still SEK   [--timeout SEK]
+                                   --still: SEK Sekunden ohne sichtbare Änderung (Cursor und Uhr zählen nicht)
                                    --drawn: grafisches Bild ist da (nicht schwarz) und steht still
                                    --changed: Bild weicht deutlich vom Bild PNG ab (Fenster offen) und steht still
     vm.py shot [NAME]              Bildschirmfoto (PNG), gibt den Pfad aus
@@ -360,8 +361,9 @@ def start(vm, a, iso):
           f"Ordner {vm.dir}")
 
 
-def differs(a, b):
-    """Unterscheiden sich zwei PNG in mehr als 3 % der Fläche? (Uhr, Mauszeiger und kleine Meldungen zählen nicht)"""
+def differs(a, b, share=0.03):
+    """Unterscheiden sich zwei PNG in mehr als share der Fläche? 3 %: ein Fenster ist aufgegangen;
+    0,1 %: es bewegt sich noch etwas (blinkender Textcursor, Uhr und Mauszeiger liegen darunter)."""
     if a == b:
         return False
     fds = [os.memfd_create(n) for n in "ab"]
@@ -376,7 +378,7 @@ def differs(a, b):
     if r.returncode > 1:                     # andere Bildgröße: auf jeden Fall verschieden
         return True
     w, h = struct.unpack(">II", b[16:24])
-    return float(r.stderr.split()[0]) > 0.03 * w * h
+    return float(r.stderr.split()[0]) > share * w * h
 
 
 def cmd_wait(vm, a):
@@ -404,7 +406,7 @@ def cmd_wait(vm, a):
                 ok = vm.run(a.cmd, 60)[0] == 0
         else:
             cur = vm.shot(keep=False).read_bytes()
-            if cur != last or (a.drawn and len(cur) <= DRAWN) or (a.changed and not differs(Path(a.changed).read_bytes(), cur)):
+            if last is None or differs(last, cur, 0.001) or (a.drawn and len(cur) <= DRAWN) or (a.changed and not differs(Path(a.changed).read_bytes(), cur)):
                 last, since = cur, time.time()
             ok = time.time() - since >= (a.still or 3)
         if ok:
