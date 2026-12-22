@@ -138,8 +138,8 @@ assistent() {
   "$VM" --name k status >/dev/null && "$VM" --name k down
   "$VM" --name k up "$i" --fresh --memory 9216 "${anhang[@]}" || return 1
   if ! "$VM" --name k wait --desktop --timeout $((300 * LANG_S)); then "$VM" --name k down; return 1; fi
-  if ((KVM == 0)); then      # emuliert stürzt llvmpipe unter der Rechenlast des Modells ab: KWin ohne OpenGL
-    "$VM" --name k run 'echo KWIN_COMPOSE=Q >> /etc/environment; systemctl restart sddm'
+  if ((KVM == 0)); then      # emuliert stürzt llvmpipe unter der Rechenlast des Modells ab: KWin und Plasma ohne OpenGL
+    "$VM" --name k run 'printf "KWIN_COMPOSE=Q\nQT_QUICK_BACKEND=software\n" >> /etc/environment; systemctl restart sddm'
     "$VM" --name k wait --cmd 'pgrep -x plasmashell' --timeout 300; "$VM" --name k wait --still 5 --timeout 120
   fi
   if [[ -n ${BAUEN:-} ]]; then
@@ -169,7 +169,7 @@ assistent() {
   "$VM" --name k app 'exec symfonos-assist-gui'
   "$VM" --name k wait --text 'Frage stellen' --timeout $((60 * LANG_S)); sleep $((2 * LANG_S))
   "$VM" --name k click 520 740; "$VM" --name k type "$frage" --enter
-  out=nein; "$VM" --name k wait --text 'Ausführen' --timeout $((120 * LANG_S)) && out=ja
+  out=nein; "$VM" --name k wait --text 'Ausf(ü|u|ii)hren' --timeout $((KVM ? 120 : 1800)) && out=ja
   ja "Antwort mit Befehlsvorschlag im Fenster" '^ja'
   "$VM" --name k shot antwort
   out=$("$VM" --name k run 'symfonos-exam start --url https://example.org --yes --minutes 10 >/dev/null 2>&1; echo pruefung=$(systemctl is-active symfonos-assist-llm)
