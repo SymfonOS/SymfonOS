@@ -4,21 +4,23 @@
 # Ohne ISO werden die aktuellen Nightlies geladen und geprüft (sha256). Stufen (ohne Angabe: alle):
 #   start         Basis-ISO startet, keine fehlgeschlagenen Dienste           (tools/smoke-test.sh)
 #   oberflaeche   Desktop-ISO: Plasma, jedes Programm öffnen und fotografieren (vm.py)
+#   pruefung      Prüfungsmodus: Prüfungsseite im Kiosk, Tastatur, Filter, Ausbruchsversuche, Safe Exam Browser (vm.py)
 #   installation  Installation, Update, Rollback im installierten System      (tools/install-test.sh, root)
 #   bios-grub uefi-grub bios-grub-luks uefi-systemd-boot-luks uefi-systemd-boot-tpm desktop-luks
 #                 wie auf echter Hardware: Firmware → Installation → Neustart  (tools/vm-test.py)
 # PROGRAMME="krita blender": in »oberflaeche« nur diese Programme öffnen.
+# EXAM=exam/symfonos-exam: »pruefung« mit diesem Skript statt dem auf dem ISO (Änderung vor dem Bauen prüfen).
 # Ergebnis: ORDNER/bericht.md, je Stufe ein Protokoll und Bilder. Exit 1, wenn eine Stufe scheitert.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd) ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 VM=$HERE/vm.py OUT=/var/tmp/symfonos-vm/komplett BASIS="" DESKTOP="" STUFEN=()
-ALLE=(start oberflaeche installation bios-grub uefi-grub bios-grub-luks uefi-systemd-boot-luks uefi-systemd-boot-tpm desktop-luks)
+ALLE=(start oberflaeche pruefung installation bios-grub uefi-grub bios-grub-luks uefi-systemd-boot-luks uefi-systemd-boot-tpm desktop-luks)
 while (($#)); do
   case $1 in
     --basis) BASIS=$(realpath -e "$2") || exit 2; shift 2 ;;
     --desktop) DESKTOP=$(realpath -e "$2") || exit 2; shift 2 ;;
     --out) OUT=$(realpath -m "$2"); shift 2 ;;
-    -h | --help) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 0 ;;
     *) [[ " ${ALLE[*]} " == *" $1 "* ]] || { echo "unbekannte Stufe: $1 (${ALLE[*]})" >&2; exit 2; }
        STUFEN+=("$1"); shift ;;
   esac
@@ -75,6 +77,53 @@ oberflaeche() {
   return $rc
 }
 
+pruefung() {
+  local i rc=0 out k
+  ja() { if grep -qE "$2" <<< "$out"; then echo "✓ $1"; else echo "✗ $1"; rc=1; fi; }
+  nein() { if grep -qE "$2" <<< "$out"; then echo "✗ $1"; rc=1; else echo "✓ $1"; fi; }
+  i=$(iso desktop) || return 1
+  export SYMFONOS_VM_DIR=$OUT/pruefung
+  "$VM" --name k status >/dev/null && "$VM" --name k down
+  "$VM" --name k up "$i" --fresh || return 1
+  if ! "$VM" --name k wait --desktop --timeout $((300 * LANG_S)); then "$VM" --name k down; return 1; fi
+  "$VM" --name k push "$ROOT/tools/exam-testseite.py" /root/seite.py
+  [[ -n ${EXAM:-} ]] && "$VM" --name k push "$EXAM" /usr/bin/symfonos-exam
+  "$VM" --name k run "systemd-run -q --unit=pruefseite python3 /root/seite.py /run/p.log
+    symfonos-exam start --url http://localhost:8000/ --yes --minutes 120"
+  out=nein; "$VM" --name k wait --text 'Zypern' --timeout $((60 * LANG_S)) && out=ja      # steht rechts auf der Seite
+  ja "Prüfungsseite vollständig zu sehen" '^ja'
+  "$VM" --name k key y; "$VM" --name k key z; sleep $((2 * LANG_S))      # Tasten nach Lage: deutsch »zy«
+  "$VM" --name k shot pruefungsseite
+  out=$("$VM" --name k run "cat /run/p.log")
+  ja "Tastatur deutsch" 'eingabe\?zy'
+  nein "eingebettete fremde Seiten gesperrt" '^127\.0\.0\.2 '
+  for k in alt-f4 alt-tab meta_l ctrl-alt-f2 ctrl-alt-f3 ctrl-l ctrl-n ctrl-t f12 ctrl-shift-i; do "$VM" --name k key $k; done
+  sleep $((2 * LANG_S)); "$VM" --name k shot tastenkuerzel
+  out=$("$VM" --name k run 'cat /sys/class/tty/tty0/active; echo cage=$(pgrep -cx cage) cog=$(pgrep -cx cog)
+    echo usb=$(cat /sys/module/usbcore/parameters/authorized_default) sysrq=$(sysctl -n kernel.sysrq)
+    timeout 5 bash -c "exec 3<>/dev/tcp/10.0.2.2/80" 2>/dev/null && echo netz-offen
+    timeout 5 bash -c "exec 3<>/dev/tcp/10.0.2.3/53" 2>/dev/null; journalctl -b --no-pager | grep -cE "Process [0-9]+ .(cage|cog)." | sed s/^/abstuerze=/')
+  ja "Tastenkürzel führen nicht hinaus" 'cage=1 cog=1'
+  nein "kein Wechsel auf eine Textkonsole" '^tty[23]'
+  ja "neue USB-Geräte und SysRq gesperrt" 'usb=0 sysrq=0'
+  nein "Netz gesperrt" 'netz-offen'
+  ja "Kiosk ohne Abstürze" 'abstuerze=0'
+  # Safe Exam Browser verweigert den Betrieb in einer VM (Schutz des SEB, nicht umgehen): so weit muss er kommen
+  "$VM" --name k run 'symfonos-exam stop --yes; mkdir -p /tmp/seb; chmod 755 /tmp/seb
+    echo "<plist version=\"1.0\"><dict><key>startURL</key><string>http://localhost:8000/</string></dict></plist>" > /tmp/seb/p.seb
+    chmod 644 /tmp/seb/p.seb; symfonos-exam start --seb /tmp/seb/p.seb --yes --minutes 120'
+  "$VM" --name k wait --text 'Safe Exam Browser' --timeout $((60 * LANG_S)); "$VM" --name k shot safe-exam-browser
+  "$VM" --name k wait --cmd 'grep -q "virtual machine is not allowed" /var/lib/symfonos-exam/session.log' --timeout $((60 * LANG_S))
+  out=$("$VM" --name k run 'cat /var/lib/symfonos-exam/session.log')
+  ja "Safe Exam Browser startet und lehnt die VM ab" 'virtual machine is not allowed'
+  out=$("$VM" --name k run 'symfonos-exam stop --yes >/dev/null 2>&1; sleep 3; nft list tables; ls /etc/sddm.conf.d
+    echo usb=$(cat /sys/module/usbcore/parameters/authorized_default) sysrq=$(sysctl -n kernel.sysrq)')
+  nein "nach dem Ende ist alles zurückgesetzt" 'symfonos_exam|symfonos-exam|usb=0|sysrq=0'
+  "$VM" --name k sheet
+  "$VM" --name k down
+  return $rc
+}
+
 hardware() {  # hardware STUFE: Matrix wie .github/workflows/vm-tests.yml
   local i v=base args
   case $1 in
@@ -94,6 +143,7 @@ stufe() {
   case $1 in
     start) local i; i=$(iso basis) && LOG=$OUT/start/serial.log STRICT=1 TIMEOUT=$((900 * (KVM ? 1 : 2))) "$ROOT/tools/smoke-test.sh" "$i" ;;
     oberflaeche) oberflaeche ;;
+    pruefung) pruefung ;;
     installation) local i su=()
       ((EUID)) && su=(sudo -E)
       for i in vfat btrfs squashfs overlay; do      # die Platte wird hier auf dem Host eingehängt
@@ -108,7 +158,7 @@ stufe() {
 
 abbruch() {   # laufende Stufe samt Kindern beenden, die VM der Oberflächenstufe herunterfahren
   local p; for p in $(pgrep -P $$); do pkill -TERM -P "$p"; kill "$p" 2>/dev/null; done
-  SYMFONOS_VM_DIR=$OUT/oberflaeche "$VM" --name k down >/dev/null 2>&1
+  for p in oberflaeche pruefung; do SYMFONOS_VM_DIR=$OUT/$p "$VM" --name k down >/dev/null 2>&1; done
   echo ":: abgebrochen"; exit 130
 }
 trap abbruch INT TERM

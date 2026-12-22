@@ -23,8 +23,9 @@
 ## Was der Prüfungsmodus einschränkt (`exam/symfonos-exam`)
 
 - **Fenster:** eigener Benutzer `exam`, Sitzung im Kiosk-Compositor `cage` mit genau einem Vollbildfenster. Kein Taskwechsel, kein Panel, kein VT-Wechsel (cage ohne `-s`), SysRq aus. Wird die App geschlossen, startet sie neu.
+- **Tastatur und Bild:** Belegung aus `/etc/vconsole.conf` (sonst deutsch). Ohne echte Grafikkarte zeichnen cage und WebKit ohne OpenGL.
 - **Netzwerk:** nftables-Tabelle `inet symfonos_exam` mit Policy *drop*. Erlaubt sind nur loopback, DHCP, DNS zu den Systemresolvern und HTTP(S) zu den aufgelösten Adressen der freigegebenen Domains. Die Adressen werden alle 5 Minuten neu aufgelöst (CDNs).
-- **Browser:** cog (WPE WebKit) ohne Adressleiste, Menüs und Entwicklerwerkzeuge; ein WebKit-Inhaltsfilter sperrt alle Adressen außer den freigegebenen Domains und ihren Subdomains (`symfonos-exam render` zeigt ihn). Ist Firefox installiert, wird stattdessen Firefox mit Enterprise-Policies verwendet (Website-Filter mit Allowlist, keine DevTools, kein about:config, keine Add-ons, keine Downloads/Drucken, keine Passwortspeicherung). Die Firewall-Allowlist gilt in beiden Fällen zusätzlich.
+- **Browser:** cog (WPE WebKit) ohne Adressleiste, Menüs und Entwicklerwerkzeuge; ein WebKit-Inhaltsfilter sperrt alle Adressen außer den freigegebenen Domains und ihren Subdomains (`symfonos-exam render` zeigt ihn), auch getarnte wie `https://erlaubt.example:x@fremd.example/`. Ist Firefox installiert, wird stattdessen Firefox mit Enterprise-Policies verwendet (Website-Filter mit Allowlist, keine DevTools, kein about:config, keine Add-ons, keine Downloads/Drucken, keine Passwortspeicherung). Die Firewall-Allowlist gilt in beiden Fällen zusätzlich.
 - **Hintergrundprozesse:** Bluetooth, SSH, Ollama/Assistent, Avahi, CUPS, KDE Connect und gängige Fernwartungsdienste werden gestoppt und danach wiederhergestellt.
 - **Geräte:** `usb_storage`/`uas` gesperrt (Neuladen verhindert). Neu eingesteckte USB-Geräte werden nicht zugelassen (`authorized_default` = 0, auch für später erscheinende Busse): eine zweite Tastatur oder ein Tasten-Emulator (»BadUSB«) bleibt wirkungslos, schon angeschlossene Geräte funktionieren weiter. Nach dem Beenden gilt wieder der alte Wert.
 - **Ende:** `sudo symfonos-exam stop` oder automatisch nach `--minutes N`. Der Normalzustand wird wiederhergestellt und das Prüfungs-Home gelöscht.
@@ -37,7 +38,7 @@ automatischen Tests in `tests/test_security.py` prüfen das:
 
 | Option | Was sie braucht | Wie die Härtung damit umgeht |
 |---|---|---|
-| A. Kiosk-Firefox | eigene nftables-Tabelle | Die Tabelle `inet symfonos_exam` läuft zusätzlich zur Basis-Firewall (beide müssen ein Paket erlauben). Ein Firewall-Reload löscht sie nicht. |
+| A. Kiosk-Browser | eigene nftables-Tabelle | Die Tabelle `inet symfonos_exam` läuft zusätzlich zur Basis-Firewall (beide müssen ein Paket erlauben). Ein Firewall-Reload löscht sie nicht. |
 | B. seb-linux (AppImage) | FUSE, User-Namespaces für die Browser-Sandbox | FUSE ist nicht gesperrt, und User-Namespaces bleiben aktiv |
 | C. Windows-VM mit offiziellem SEB | KVM, QEMU | KVM ist nicht gesperrt; SELinux ordnet Benutzer `unconfined_u` zu, damit QEMU auch im Modus *enforcing* läuft |
 | E. Dual-Boot Windows | Windows startet mit Secure Boot | `symfonos-secureboot init` behält die Microsoft-Zertifikate in der db. Viele SEB-Konfigurationen verlangen unter Windows Secure Boot oder ein TPM. |

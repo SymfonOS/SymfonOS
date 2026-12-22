@@ -1,6 +1,6 @@
 ---
 name: vm-test
-description: symfonOS in einer QEMU-VM starten, ansehen und bedienen (Bildschirmfotos, Tastatur, Maus, Befehle im Gast) oder komplett testen (Start, Oberfläche, Installation, Verschlüsselung, TPM, Update, Rollback). Verwenden, wenn das ISO oder eine Änderung an Desktop, Installer, Paketen oder Prüfungsmodus im laufenden System geprüft werden soll, wenn ein VM-Test der CI scheitert, oder bei »teste das OS«, »zeig mir den Desktop«, »läuft das wirklich?«.
+description: symfonOS in einer QEMU-VM starten, ansehen und bedienen (Bildschirmfotos, Tastatur, Maus, Befehle im Gast) oder komplett testen (Start, Oberfläche, Prüfungsmodus und Safe Exam Browser, Installation, Verschlüsselung, TPM, Update, Rollback). Verwenden, wenn das ISO oder eine Änderung an Desktop, Installer, Paketen oder Prüfungsmodus im laufenden System geprüft werden soll, wenn ein VM-Test der CI scheitert, oder bei »teste das OS«, »zeig mir den Desktop«, »läuft das wirklich?«.
 ---
 
 # symfonOS in der VM testen
@@ -81,6 +81,10 @@ die darauf aufbauen. Das ist kein Fehler von symfonOS: Diese Prüfungen in der C
 Zertifikatsprüfung im Gast abschalten.
 
 `PROGRAMME="krita blender" komplett.sh oberflaeche` öffnet nur diese Programme.
+
+`pruefung` testet den Prüfungsmodus mit einer Prüfungsseite im Gast (ohne Internet) und startet den Safe Exam Browser.
+Der lehnt eine VM absichtlich ab; diese Sperre nie umgehen, weiter lässt er sich nur auf echter Hardware prüfen.
+`EXAM=exam/symfonos-exam komplett.sh pruefung` nimmt das Skript aus dem Arbeitsstand statt dem auf dem ISO.
 
 **Ohne KVM** dauern alle Stufen zusammen Stunden. Dann lokal nur `start` und `oberflaeche` oder die eine Stufe, um die es
 geht, und den Rest die CI machen lassen (dort gibt es KVM, rund 10 Minuten):
