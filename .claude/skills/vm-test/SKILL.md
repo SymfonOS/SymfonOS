@@ -75,6 +75,11 @@ fotografieren), `installation` (mit Update und Rollback; braucht root, Loop-Ger�
 btrfs, in Claude-Cloud-Sitzungen deshalb »übersprungen«) sowie die Matrix der CI: `bios-grub`,
 `uefi-grub`, `bios-grub-luks`, `uefi-systemd-boot-luks`, `uefi-systemd-boot-tpm`, `desktop-luks` (mit Prüfungsmodus und SEB).
 
+**Netz in Claude-Cloud-Sitzungen:** Der Proxy ersetzt TLS-Zertifikate, das Gastsystem lehnt das zu Recht ab. In den
+`uefi-`/`bios-`Stufen scheitern dort deshalb immer DNS, HTTPS, `syp sync` und »Paket installieren« samt den Prüfungen,
+die darauf aufbauen. Das ist kein Fehler von symfonOS: Diese Prüfungen in der CI ansehen, und nie die
+Zertifikatsprüfung im Gast abschalten.
+
 `PROGRAMME="krita blender" komplett.sh oberflaeche` öffnet nur diese Programme.
 
 **Ohne KVM** dauern alle Stufen zusammen Stunden. Dann lokal nur `start` und `oberflaeche` oder die eine Stufe, um die es
