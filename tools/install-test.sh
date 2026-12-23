@@ -4,6 +4,8 @@
 #   sudo tools/install-test.sh out/symfonos-base-*.iso
 # Der Installer läuft in einer beschreibbaren Kopie (Overlay) des Live-Systems, genau wie vom Medium.
 set -euo pipefail
+# shellcheck source=tools/konsole.sh
+. "$(dirname "$0")/konsole.sh"
 ISO=$(realpath "$1")
 W=$(mktemp -d /var/tmp/symfonos-install-test.XXXXXX)
 LOOP=""
@@ -136,7 +138,7 @@ boot() {
     -nographic -no-reboot -serial file:"$serial" -monitor none &
   qpid=$!
   for _ in $(seq "${TIMEOUT:-900}"); do
-    ok=1; for p in "$@"; do grep -aq "$p" "$serial" 2>/dev/null || ok=0; done
+    ok=1; for p in "$@"; do konsole_hat "$serial" "$p" || ok=0; done
     ((ok)) && break
     grep -aqE "Kernel panic|emergency mode|Failed to mount|UPGRADE-TEST FAIL" "$serial" 2>/dev/null && break
     kill -0 "$qpid" 2>/dev/null || break
@@ -149,6 +151,7 @@ boot() {
   fi
   kill "$qpid" 2>/dev/null || true
   wait "$qpid" 2>/dev/null || true
+  ((ok)) || for p in "$@"; do konsole_hat "$serial" "$p" || log "nicht im Log: »$p«"; done
   return $((!ok))
 }
 L=${LOG:-install-serial.log}
