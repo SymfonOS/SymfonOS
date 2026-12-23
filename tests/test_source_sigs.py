@@ -346,3 +346,47 @@ def test_tag_source_urls():
     assert t("https://gitlab.com/o/r/-/archive/" + "a" * 40 + "/r.tar.gz") is None      # Commit, kein Tag
     assert t("https://github.com/o/r/releases/download/v1/r-1.tar.gz") is None          # Release-Datei
     assert t("https://example.org/r-1.tar.gz") is None
+
+
+def test_server_answers_with_something_else(tmp_path):
+    """Statt der Signatur kommt mit HTTP 200 eine Fehlerseite: noch einmal laden, bleibt es dabei: Fehler mit Auskunft."""
+    import http.server
+    import threading
+    root = tmp_path / "repo"
+    (root / "distro/keys/upstream").mkdir(parents=True)
+    fpr, pub = mkkey(tmp_path / "g1", "Upstream <up@example.invalid>")
+    (root / f"distro/keys/upstream/{fpr}.asc").write_bytes(pub)
+    data = b"archiv\n"
+    (tmp_path / "x").write_bytes(data)
+    sign(tmp_path / "g1", tmp_path / "x", tmp_path / "x.asc", armor=True)
+    good, bad = (tmp_path / "x.asc").read_bytes(), b"<html>Wartung</html>"
+    asked = {"einmal": 0, "immer": 0}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            name = self.path.strip("/").split("-")[0]
+            body = data
+            if self.path.endswith(".asc"):
+                asked[name] += 1
+                body = good if name == "einmal" and asked[name] > 1 else bad
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}"
+    for n in asked:
+        recipe(root, n, f"{base}/{n}-1.tar", data)
+    (root / "distro/source-keys.toml").write_text(
+        "".join(f'[{n}]\nkeys = ["{fpr}"]\nsig = ".asc"\n' for n in asked))
+    r = tool(root, "check", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+    srv.shutdown()
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "ok    einmal" in r.stdout and asked["einmal"] == 2
+    assert "immer: Signatur von immer-1.tar ungültig" in r.stdout and "keine Signatur: 20 Bytes" in r.stdout
+    assert asked["immer"] == 3

@@ -90,6 +90,26 @@ def fetch(url: str, tries: int = 3) -> bytes:
     raise NetError(f"{url}: {last}")
 
 
+def is_signature(data: bytes) -> bool:
+    """Sieht das nach einer OpenPGP-Signatur aus (ASCII-Rahmen oder Signaturpaket, Tag 2)?"""
+    if b"-----BEGIN PGP SIGN" in data:
+        return True
+    b = data[0] if data else 0
+    return bool(b & 0x80) and (b & 0x3F if b & 0x40 else (b >> 2) & 0xF) == 2
+
+
+def fetch_sig(url: str, tries: int = 3) -> bytes:
+    """Signaturdatei laden. Liefert der Server mit HTTP 200 etwas anderes (Fehler- oder Wartungsseite, leere Datei),
+    noch einmal versuchen. Das Urteil fällt danach unverändert verify(): Was keine gültige Signatur ist, ist ein Fehler."""
+    for i in range(tries):
+        sig = fetch(url)
+        if is_signature(sig) or url.startswith("file://"):
+            break
+        if i + 1 < tries:
+            time.sleep(3 * (i + 1))
+    return sig
+
+
 def recipe(name: str) -> dict:
     with open(RECIPES / name / "SYPBUILD.toml", "rb") as f:
         return tomllib.load(f)
@@ -193,8 +213,8 @@ def gpg(home: str, *args: str, data: bytes | None = None) -> subprocess.Complete
                           input=data, capture_output=True)
 
 
-def verify(sig: bytes, data: bytes, keyfiles: list[bytes]) -> str | None:
-    """Fingerabdruck des Hauptschlüssels bei gültiger Signatur, sonst None."""
+def verify(sig: bytes, data: bytes, keyfiles: list[bytes], why: list[str] | None = None) -> str | None:
+    """Fingerabdruck des Hauptschlüssels bei gültiger Signatur, sonst None (why: was GPG dazu sagt)."""
     with tempfile.TemporaryDirectory() as home:
         for k in keyfiles:
             gpg(home, "--import", data=k)
@@ -205,6 +225,11 @@ def verify(sig: bytes, data: bytes, keyfiles: list[bytes]) -> str | None:
             p = line.split()
             if len(p) >= 3 and p[:2] == ["[GNUPG:]", "VALIDSIG"]:
                 return p[-1].upper()
+        if why is not None:
+            if not is_signature(sig):
+                why.append(f"Antwort ist keine Signatur: {len(sig)} Bytes, Anfang {sig[:60]!r}")
+            err = [x for x in r.stderr.decode(errors="replace").splitlines() if x.strip()]
+            why.append(f"gpg {r.returncode}: " + " | ".join(err[-3:]))
         return None
 
 
@@ -357,19 +382,20 @@ def check_one(name: str, e: dict) -> tuple[str, str]:
                 return "ok", f"{name} (signierter Tag {tag_source(src['url'])[1]}, Schlüssel {got[-16:]})"
             return "bad", f"{name}: Tag {tag_source(src['url'])[1]} ungültig oder von fremdem Schlüssel signiert"
         data = archive(src)
+        why: list[str] = []
         if e.get("sums"):
             # signierte Prüfsummenliste: Signatur über die Liste, Archiv muss darin mit seiner Summe stehen
             base = src["url"].rsplit("/", 1)[0]
             sums = fetch(f"{base}/{e['sums']}")
-            sig = fetch(f"{base}/{e['sums']}{e['sig']}")
-            got = verify(sig, sums, [keyfile(k) for k in e["keys"]])
+            sig = fetch_sig(f"{base}/{e['sums']}{e['sig']}")
+            got = verify(sig, sums, [keyfile(k) for k in e["keys"]], why)
             if got and not sums_match(sums, src["url"], data):
                 return "bad", f"{name}: {src['url'].rsplit('/', 1)[-1]} fehlt in {e['sums']} oder Summe falsch"
         else:
-            sig = fetch((tar_url(src["url"]) if e.get("tar_sig") else src["url"]) + e["sig"])
+            sig = fetch_sig((tar_url(src["url"]) if e.get("tar_sig") else src["url"]) + e["sig"])
             if e.get("uncompressed"):
                 data = uncompress(src["url"], data)
-            got = verify(sig, data, [keyfile(k) for k in e["keys"]])
+            got = verify(sig, data, [keyfile(k) for k in e["keys"]], why)
     except NetError as ex:
         # fehlende Signaturdatei (404) wiegt wie eine ungültige: das Projekt hat sie bisher immer geliefert
         return ("bad" if "HTTP 404" in str(ex) or "HTTP 410" in str(ex) else "net"), f"{name}: {ex}"
@@ -377,7 +403,8 @@ def check_one(name: str, e: dict) -> tuple[str, str]:
         return "bad", f"{name}: {ex}"
     if got and got in e["keys"]:
         return "ok", f"{name} ({src['url'].rsplit('/', 1)[-1]}, Schlüssel {got[-16:]})"
-    return "bad", f"{name}: Signatur von {src['url'].rsplit('/', 1)[-1]} ungültig oder von fremdem Schlüssel"
+    return "bad", f"{name}: Signatur von {src['url'].rsplit('/', 1)[-1]} ungültig oder von fremdem Schlüssel" \
+        + (f" ({'; '.join(why)})" if why else "")
 
 
 def check(names: list[str]) -> int:
