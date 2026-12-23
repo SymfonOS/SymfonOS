@@ -1,0 +1,29 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# Gehört zum Kernel: Mit SND_SOC_SOF_* überlässt der HDA-Treiber Intel-Notebooks mit Digitalmikrofon dem SOF-Treiber.
+# Ohne diese Firmware hätten sie dann gar keinen Ton.
+[package]
+name = "sof-firmware"
+version = "2025.05.1-1"
+arch = "any"
+summary = "Sound Open Firmware: Ton und Mikrofon auf neueren Intel-Notebooks"
+license = "BSD-3-Clause AND MIT"
+url = "https://github.com/thesofproject/sof-bin"
+[[source]]
+url = "https://github.com/thesofproject/sof-bin/releases/download/v2025.05.1/sof-bin-2025.05.1.tar.gz"
+sha256 = "60d54eae32694332a2120b7c44e4af403a14fe1fdf4c58d72981102b191d259c"
+[build]
+dir = "sof-bin-2025.05.1"
+build = '''
+true
+'''
+package = '''
+cd "$S"
+sha256sum --quiet -c sha256sum.txt
+install -d "$DESTDIR/usr/lib/firmware/intel"
+cp -a sof sof-ace-tplg sof-ipc4 sof-ipc4-lib sof-ipc4-tplg sof-tplg "$DESTDIR/usr/lib/firmware/intel/"
+# nur zur Fehlersuche des Herstellers
+find "$DESTDIR" -name '*.ldc' -delete
+install -Dm644 -t "$DESTDIR/usr/share/licenses/sof-firmware" LICENCE.Intel LICENCE.NXP Notice.NXP
+'''
+[options]
+strip = false
