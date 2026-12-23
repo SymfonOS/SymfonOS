@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.18)
+policy_module(symfonos, 1.19)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -223,3 +223,17 @@ gen_require(`
 allow unconfined_t self:user_namespace create;
 # systemd-user-runtime-dir räumt /run/user/UID beim Abmelden auf (Sockets von PipeWire und Wayland)
 allow systemd_user_runtime_dir_t user_tmp_t:sock_file { getattr unlink };
+
+gen_require(`
+	type kmod_t, systemd_sysusers_t, initrc_tmp_t, tmp_t;
+')
+# dracut stellt das Initramfs in einem temporären Verzeichnis zusammen und ruft dort depmod und systemd-sysusers auf.
+# Beide wechseln in ihre eigene Domäne und durften dieses Verzeichnis nicht betreten: dracut brach ab, nach einem
+# Kernel-Update fehlte das Initramfs. Das Verzeichnis gehört bei »sudo syp upgrade« dem Benutzer (user_tmp_t), beim
+# automatischen Update dem Dienst (initrc_tmp_t). Kernelmodule laden darf kmod_t von dort weiterhin nicht.
+userdom_manage_user_tmp_files(kmod_t)
+userdom_read_user_tmp_symlinks(kmod_t)
+manage_files_pattern(kmod_t, initrc_tmp_t, initrc_tmp_t)
+read_lnk_files_pattern(kmod_t, initrc_tmp_t, initrc_tmp_t)
+manage_files_pattern(systemd_sysusers_t, { tmp_t initrc_tmp_t }, initrc_tmp_t)
+read_lnk_files_pattern(systemd_sysusers_t, initrc_tmp_t, initrc_tmp_t)

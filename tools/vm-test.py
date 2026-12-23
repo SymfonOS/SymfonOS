@@ -326,6 +326,10 @@ CHECKS = [
     # nur wenn die letzte Transaktion wirklich bc entfernt hat: sonst träfe der Rollback etwas anderes
     ("Rollback der Entfernung", "syp history --limit 1 | grep -qE '^ +- bc$' && sudo syp -y rollback && echo '6*7' | bc",
      300, r"^42$", None),
+    # wie bei einem Kernel-, Firmware- oder dracut-Update per »sudo syp upgrade« und unter enforcing: Scheitert das,
+    # startet der neue Kernel nicht (depmod durfte das temporäre Verzeichnis von dracut nicht lesen, Dezember 2026)
+    ("Initramfs wie beim Kernel-Update", "sudo /usr/lib/syp/kernel-hook > /tmp/hook.log 2>&1 && echo hook-ok || "
+     "{ tail -n 5 /tmp/hook.log; false; }", 600, r"^hook-ok$", None),
     ("Dienste Basis", "systemctl is-active systemd-networkd systemd-resolved systemd-timesyncd auditd", 60,
      None, "base"),
     ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,
