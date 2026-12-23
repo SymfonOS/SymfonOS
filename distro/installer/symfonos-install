@@ -263,8 +263,11 @@ relabel_on_boot() {
   fi
 }
 FC=$MNT/etc/selinux/refpolicy/contexts/files/file_contexts
+# setfiles wechselt nicht in andere eingehängte Dateisysteme: ohne eigene Nennung blieben Heimverzeichnisse auf
+# home_root_t (sshd liest dann ~/.ssh nicht, Dezember 2026)
+SUBVOLS=("$MNT/home" "$MNT/.snapshots" "$MNT/var/log" "$MNT/var/cache")
 if [[ -r $FC ]] && command -v setfiles >/dev/null; then
-  setfiles -r "$MNT" -e "$MNT/proc" -e "$MNT/sys" -e "$MNT/dev" -e "$MNT/run" -e "$MNT$ESPDIR" -F "$FC" "$MNT" \
+  setfiles -r "$MNT" -e "$MNT/proc" -e "$MNT/sys" -e "$MNT/dev" -e "$MNT/run" -e "$MNT$ESPDIR" -F "$FC" "$MNT" "${SUBVOLS[@]}" \
     || { echo "setfiles fehlgeschlagen – Kontexte werden beim ersten Start gesetzt"; relabel_on_boot; }
 else
   relabel_on_boot

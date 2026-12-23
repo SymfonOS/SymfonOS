@@ -1,6 +1,7 @@
 """symfonos-install: Schritte, die sich ohne Platte prüfen lassen."""
 import os
 import pty
+import re
 import subprocess
 from pathlib import Path
 
@@ -34,3 +35,11 @@ def test_no_endless_loop_without_terminal(tmp_path):
                        text=True, timeout=20,
                        env={k: v for k, v in os.environ.items() if k != "SYMFONOS_PASSWORD"})
     assert r.returncode == 1 and "Kein Passwort gesetzt" in r.stderr
+
+
+def test_every_subvolume_gets_selinux_labels():
+    # setfiles wechselt nicht in andere Dateisysteme; jedes eigene Subvolume muss einzeln genannt sein
+    t = INSTALLER.read_text()
+    mounted = set(re.findall(r'subvol=@\w+" "\$ROOTDEV" "(\$MNT/[^"]+)"', t))
+    named = set(re.findall(r'"(\$MNT/[^"]+)"', re.search(r"^SUBVOLS=\((.*)\)$", t, re.M)[1]))
+    assert len(mounted) >= 4 and mounted == named

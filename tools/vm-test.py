@@ -330,6 +330,8 @@ CHECKS = [
     # startet der neue Kernel nicht (depmod durfte das temporäre Verzeichnis von dracut nicht lesen, Dezember 2026)
     ("Initramfs wie beim Kernel-Update", "sudo /usr/lib/syp/kernel-hook > /tmp/hook.log 2>&1 && echo hook-ok || "
      "{ tail -n 5 /tmp/hook.log; false; }", 600, r"^hook-ok$", None),
+    # Installer: setfiles überging die Btrfs-Subvolumes, Heimverzeichnisse blieben auf home_root_t (Dezember 2026)
+    ("SELinux-Kontext des Heimverzeichnisses", "stat -c %C ~", 30, r":user_home_dir_t:", None),
     # der SSH-Server ist aus, muss aber funktionieren: startet mit der Krypto-Richtlinie, nimmt unter enforcing eine
     # Anmeldung mit Schlüssel an, weist root ab und zählt Fehlversuche (lief bis Dezember 2026 nie)
     ("SSH-Server (nur zum Test eingeschaltet)",

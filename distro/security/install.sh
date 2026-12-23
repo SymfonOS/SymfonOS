@@ -179,6 +179,8 @@ ConditionSecurity=selinux
 [Service]
 Type=oneshot
 ExecStart=/usr/sbin/setfiles -e /proc -e /sys -e /dev -e /run -F /etc/selinux/refpolicy/contexts/files/file_contexts /
+# setfiles bleibt auf einem Dateisystem: die Btrfs-Subvolumes einzeln
+ExecStart=/bin/sh -c 'for m in /home /var/log /var/cache; do ! mountpoint -q "$$m" || setfiles -F /etc/selinux/refpolicy/contexts/files/file_contexts "$$m" || exit 1; done'
 ExecStart=/usr/bin/rm -f /.autorelabel
 # der Installer startet ein ungelabeltes Ziel einmal permissive; danach gilt wieder enforcing
 ExecStart=/bin/sh -c 'if [ -e /.autorelabel-enforcing ]; then sed -i "s/^SELINUX=.*/SELINUX=enforcing/" /etc/selinux/config; rm -f /.autorelabel-enforcing; fi'

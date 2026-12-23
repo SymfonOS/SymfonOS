@@ -45,4 +45,8 @@ if selinuxenabled 2>/dev/null; then load_policy || true; fi
 post_upgrade = '''
 semodule -s refpolicy -n -i /usr/share/selinux/refpolicy/symfonos.pp && semodule -s refpolicy -n -B
 if selinuxenabled 2>/dev/null; then load_policy || true; fi
+# Bis symfonos-installer 1.0-15 ließ die Installation Heimverzeichnisse auf home_root_t; einmalig berichtigen
+for h in /home/*/; do
+  case $(stat -c %C "$h" 2>/dev/null) in *:home_root_t:*) restorecon -R "$h" || true ;; esac
+done
 '''
