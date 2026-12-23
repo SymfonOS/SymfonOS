@@ -216,7 +216,14 @@ in_target "systemd-machine-id-setup >/dev/null; systemd-sysusers; systemd-tmpfil
   if command -v semanage >/dev/null; then semanage login -m -s unconfined_u -r s0-s0:c0.c1023 __default__ 2>/dev/null || true; fi"
 # SYMFONOS_PASSWORD: nicht-interaktiv (automatische Installationstests); sonst interaktiv
 if [[ -n ${SYMFONOS_PASSWORD:-} ]]; then printf '%s:%s\n' "$USERNAME" "$SYMFONOS_PASSWORD" | chroot "$MNT" chpasswd
-else echo "Passwort für $USERNAME:"; chroot "$MNT" passwd "$USERNAME"; fi
+else
+  # passwd gibt nach drei abgelehnten Passwörtern auf; ohne Schleife bräche die Installation hier ab, ohne Bootloader
+  echo "Passwort für $USERNAME (mindestens 12 Zeichen, ohne den Benutzernamen):"
+  until chroot "$MNT" passwd "$USERNAME"; do
+    [[ -t 0 ]] || { echo "Kein Passwort gesetzt" >&2; exit 1; }
+    echo "Das Passwort wurde nicht angenommen, bitte noch einmal:"
+  done
+fi
 echo "Root-Konto bleibt gesperrt; Verwaltung über sudo (Gruppe wheel)."
 say "Bootloader ($BOOT) und Kernel"
 if [[ $BOOT == systemd-boot ]]; then
