@@ -65,12 +65,13 @@ pkg("icu", "77.1", {"url": "https://github.com/unicode-org/icu/releases/download
     build='cd "$S/source"\n./configure --prefix=/usr\nmake',
     package='cd "$S/source"\nmake DESTDIR="$DESTDIR" install',
     provides=["so:libicuuc.so.77", "so:libicui18n.so.77", "so:libicudata.so.77"])
-pkg("libxml2", "2.14.5", "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.5.tar.xz",
+pkg("libxml2", "2.15.4", "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz",
     "XML-Bibliothek", "MIT", ["glibc", "zlib", "xz", "icu", "readline"], style="autotools",
-    flags="--with-history --with-icu PYTHON=/usr/bin/python3",
+    flags="--with-history --with-icu --with-schematron --without-python",
+    # 2.15 statt 2.14: Korrekturen erscheinen nur noch dort (gleiche ABI). Python-Bindung: von nichts benutzt, bräuchte Doxygen
     post='sed \'/libs=/s/xml2.*/xml2"/\' -i "$DESTDIR/usr/bin/xml2-config"', provides=["so:libxml2.so.16"])
-pkg("libxslt", "1.1.43", "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz",
-    "XSLT-Bibliothek", "MIT", ["libxml2", "libgcrypt"], style="autotools")
+pkg("libxslt", "1.1.45", "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz",
+    "XSLT-Bibliothek", "MIT", ["libxml2", "libgcrypt"], style="autotools", flags="--without-python")
 pkg("docbook-xml", "4.5", "https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip", "DocBook-XML-DTD 4.5",
     "MIT", ["libxml2"], arch="any",
     package=r'''cd "$SRCDIR"
@@ -229,10 +230,10 @@ pkg("libqalculate", "5.7.0", "https://github.com/Qalculate/libqalculate/releases
 # ---------------------------------------------------------------------------------------------------
 # Bilder, Schriften, Text
 # ---------------------------------------------------------------------------------------------------
-pkg("libpng", "1.6.50", ["https://downloads.sourceforge.net/libpng/libpng-1.6.50.tar.xz",
-                         nox("https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.47-apng.patch.gz")],
+pkg("libpng", "1.6.59", ["https://downloads.sourceforge.net/libpng/libpng-1.6.59.tar.xz",
+                         nox("https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.59-apng.patch.gz")],
     "PNG-Bibliothek (mit APNG)", "libpng-2.0", ["zlib"], style="autotools",
-    pre="gzip -cd ../libpng-1.6.47-apng.patch.gz | patch -p1", provides=["so:libpng16.so.16"])
+    pre="gzip -cd ../libpng-1.6.59-apng.patch.gz | patch -p1", provides=["so:libpng16.so.16"])
 pkg("opencv", "4.12.0", {"url": "https://github.com/opencv/opencv/archive/4.12.0/opencv-4.12.0.tar.gz",
                           "filename": "opencv-4.12.0.tar.gz"},
     "Bildverarbeitung (OpenCV, nur core und imgproc)", "Apache-2.0", ["zlib", "gcc"], ["cmake"], style="cmake",
@@ -717,13 +718,13 @@ pkg("dav1d", "1.5.1", "https://downloads.videolan.org/pub/videolan/dav1d/1.5.1/d
     flags="-Denable_tests=false -Denable_tools=false")
 pkg("libass", "0.17.4", "https://github.com/libass/libass/releases/download/0.17.4/libass-0.17.4.tar.xz",
     "Untertitel-Darstellung", "ISC", ["freetype", "fribidi", "fontconfig", "harfbuzz"], ["nasm"], style="autotools")
-pkg("ffmpeg", "7.1.1", ["https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
+pkg("ffmpeg", "7.1.6", ["https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz",
                         nox(BLFS_PATCH + "ffmpeg-7.1.1-chromium_method-1.patch")],
     "Audio- und Video-Werkzeugkasten (FFmpeg)", "GPL-3.0-or-later",
     ["libaom", "dav1d", "libass", "freetype", "lame", "libvpx", "opus", "libvorbis", "x264", "x265", "alsa-lib",
      "libva", "libdrm", "libwebp", "openssl", "zlib", "bzip2", "xz", "pulseaudio", "libxcb",
      "vulkan-loader", "openjpeg", "speexdsp", "libxv", "sdl2"],
-    ["nasm", "vulkan-headers", "glslang"], dir="ffmpeg-7.1.1",
+    ["nasm", "vulkan-headers", "glslang"], dir="ffmpeg-7.1.6",
     pre="patch -Np1 -i ../ffmpeg-7.1.1-chromium_method-1.patch",
     build=r'''cd "$S"
 ./configure --prefix=/usr --enable-gpl --enable-version3 --disable-static --enable-shared --disable-debug \
@@ -733,7 +734,7 @@ pkg("ffmpeg", "7.1.1", ["https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
   --disable-doc --ignore-tests=enhanced-flv-av1
 make''',
     package='cd "$S"\nmake DESTDIR="$DESTDIR" install',
-    provides=["so:libavcodec.so.61", "so:libavformat.so.61", "so:libavutil.so.59", "so:libswscale.so.8"], rel=3)
+    provides=["so:libavcodec.so.61", "so:libavformat.so.61", "so:libavutil.so.59", "so:libswscale.so.8"])
 # Videoplayer mpv (libmpv für Haruna). libplacebo braucht fast_float (Header) und den GL-Lader-Generator glad 2,
 # die im Git-Archiv als Submodule fehlen; beide werden als eigene Quellen nach 3rdparty/ verlinkt.
 pkg("libplacebo", "7.351.0",
@@ -2325,8 +2326,22 @@ SECURITY = {
         "CVE-2026-55453", "CVE-2026-55467", "CVE-2026-55480", "CVE-2026-61702", "CVE-2026-87875",
         "CVE-2026-87876", "CVE-2026-105326", "CVE-2026-107655", "CVE-2026-107885", "CVE-2026-107886",
         "CVE-2026-107888", "CVE-2026-107890", "CVE-2026-118978"],
+    "ffmpeg": [
+        "CVE-2025-1594", "CVE-2025-9951", "CVE-2025-59728", "CVE-2025-59731", "CVE-2025-59732",
+        "CVE-2025-59733", "CVE-2025-71476", "CVE-2026-66037", "CVE-2026-75146",
+        "CVE-2026-107698", "CVE-2026-144455", "CVE-2026-144456", "CVE-2026-154745", "CVE-2026-154749",
+        "CVE-2026-154755"],
     "flatpak": [
         "CVE-2026-34078", "CVE-2026-34079"],
+    "libpng": [
+        "CVE-2025-64505", "CVE-2025-64506", "CVE-2025-64720", "CVE-2025-65018", "CVE-2025-66293",
+        "CVE-2026-22695", "CVE-2026-22801", "CVE-2026-25646", "CVE-2026-33416", "CVE-2026-33636",
+        "CVE-2026-34757", "CVE-2026-46675"],
+    "libxml2": [
+        "CVE-2025-10911", "CVE-2026-0989", "CVE-2026-0990", "CVE-2026-0992",
+        "CVE-2026-1757"],
+    "libxslt": [
+        "CVE-2025-7424", "CVE-2025-11731"],
     "openvpn": [
         "CVE-2025-13751", "CVE-2026-11771", "CVE-2026-12932", "CVE-2026-12996", "CVE-2026-13117",
         "CVE-2026-13122", "CVE-2026-13698", "CVE-2026-35058", "CVE-2026-40215", "CVE-2026-63649",

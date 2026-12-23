@@ -42,6 +42,13 @@ reihe = 1
 kritisch = true
 repo = "https://github.com/GNOME/libxml2"
 tag = "v{v}"
+# Korrekturen erscheinen nur in der neuesten 2.x-Reihe (2.14 bekam seit September 2025 keine mehr)
+reihe = 1
+
+[libxslt]
+kritisch = true
+repo = "https://github.com/GNOME/libxslt"
+tag = "v{v}"
 reihe = 2
 
 [glib2]

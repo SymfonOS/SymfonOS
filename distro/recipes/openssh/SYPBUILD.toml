@@ -1,15 +1,16 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "openssh"
-version = "10.0p1-1"
+version = "10.6p2-1"
 summary = "Secure Shell"
 license = "BSD-2-Clause"
 url = "https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/"
 depends = ["glibc", "openssl", "zlib", "libxcrypt", "linux-pam", "libselinux", "audit", "crypto-policies"]
 backup = ["etc/ssh/sshd_config", "etc/ssh/ssh_config"]
+security = ["CVE-2025-61984", "CVE-2025-61985", "CVE-2026-59999", "CVE-2026-60001", "CVE-2026-106552", "CVE-2026-106553", "CVE-2026-106555", "CVE-2026-106586"]
 [[source]]
-url = "https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.0p1.tar.gz"
-sha256 = "021a2e709a0edf4250b1256bd5a9e500411a90dddabea830ed59cef90eb9d85c"
+url = "https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz"
+sha256 = "9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b"
 [build]
 style = "autotools"
 configure_flags = "--sysconfdir=/etc/ssh --with-privsep-path=/var/lib/sshd --with-default-path=/usr/bin --with-superuser-path=/usr/sbin:/usr/bin --with-pid-dir=/run --with-pam --with-selinux --with-audit=linux"
@@ -17,4 +18,32 @@ post_install = '''
 sed -i '1i Include /etc/ssh/sshd_config.d/*.conf' "$DESTDIR/etc/ssh/sshd_config"
 sed -i '1i Include /etc/ssh/ssh_config.d/*.conf' "$DESTDIR/etc/ssh/ssh_config"
 install -d "$DESTDIR/etc/ssh/sshd_config.d" "$DESTDIR/etc/ssh/ssh_config.d"
+# SSH-Server: vorhanden, aber aus (Preset in symfonos-security); einschalten mit »systemctl enable --now sshd«
+# und »symfonos-security firewall allow 22/tcp«. Host-Schlüssel entstehen erst beim ersten Start.
+install -Dm644 /dev/stdin "$DESTDIR/usr/lib/sysusers.d/openssh.conf" <<'EOF'
+u sshd - "OpenSSH (Rechtetrennung)" /var/lib/sshd
+EOF
+install -Dm644 /dev/stdin "$DESTDIR/usr/lib/systemd/system/sshd.service" <<'EOF'
+[Unit]
+Description=OpenSSH-Server
+Documentation=man:sshd(8) man:sshd_config(5)
+After=network.target nss-user-lookup.target
+Wants=ssh-access.target
+Before=ssh-access.target
+
+[Service]
+Type=notify-reload
+ExecStartPre=/usr/bin/ssh-keygen -A
+ExecStartPre=/usr/sbin/sshd -t
+ExecStart=/usr/sbin/sshd -D
+KillMode=process
+Restart=on-failure
+RestartPreventExitStatus=255
+
+[Install]
+WantedBy=multi-user.target
+EOF
 '''
+[scripts]
+post_install = "systemd-sysusers openssh.conf 2>/dev/null || true"
+post_upgrade = "systemd-sysusers openssh.conf 2>/dev/null || true"

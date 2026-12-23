@@ -2,15 +2,17 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libxslt"
-version = "1.1.43-1"
+version = "1.1.45-1"
 summary = "XSLT-Bibliothek"
 license = "MIT"
 url = "https://download.gnome.org/sources/libxslt/1.1/"
 depends = ["libxml2", "libgcrypt"]
+security = ["CVE-2025-7424", "CVE-2025-11731"]
 
 [[source]]
-url = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz"
-sha256 = "5a3d6b383ca5afc235b171118e90f5ff6aa27e9fea3303065231a6d403f0183a"
+url = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz"
+sha256 = "9acfe68419c4d06a45c550321b3212762d92f41465062ca4ea19e632ee5d216e"
 
 [build]
 style = "autotools"
+configure_flags = "--without-python"

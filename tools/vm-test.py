@@ -330,6 +330,15 @@ CHECKS = [
     # startet der neue Kernel nicht (depmod durfte das temporäre Verzeichnis von dracut nicht lesen, Dezember 2026)
     ("Initramfs wie beim Kernel-Update", "sudo /usr/lib/syp/kernel-hook > /tmp/hook.log 2>&1 && echo hook-ok || "
      "{ tail -n 5 /tmp/hook.log; false; }", 600, r"^hook-ok$", None),
+    # der SSH-Server ist aus, muss aber funktionieren: startet mit der Krypto-Richtlinie, nimmt unter enforcing eine
+    # Anmeldung mit Schlüssel an, weist root ab und zählt Fehlversuche (lief bis Dezember 2026 nie)
+    ("SSH-Server (nur zum Test eingeschaltet)",
+     "s='-o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i /tmp/sshk'; "
+     "systemctl is-enabled sshd; mkdir -p -m 700 ~/.ssh; ssh-keygen -q -t ed25519 -N '' -f /tmp/sshk && "
+     "cat /tmp/sshk.pub >> ~/.ssh/authorized_keys && sudo systemctl start sshd && "
+     "ssh $s 127.0.0.1 'id -Z' && ! ssh $s root@127.0.0.1 true && stat -c %C /run/faillock && echo ssh-ok; "
+     "journalctl -u sshd -o cat --no-pager | tail -n 4; sudo systemctl stop sshd; rm -f /tmp/sshk*", 120,
+     r"(?s)^disabled\b.*unconfined_t.*faillog_t.*^ssh-ok$", None),
     ("Dienste Basis", "systemctl is-active systemd-networkd systemd-resolved systemd-timesyncd auditd", 60,
      None, "base"),
     ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,

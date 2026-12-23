@@ -2,22 +2,23 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libpng"
-version = "1.6.50-1"
+version = "1.6.59-1"
 summary = "PNG-Bibliothek (mit APNG)"
 license = "libpng-2.0"
 url = "https://downloads.sourceforge.net/libpng/"
 depends = ["zlib"]
 provides = ["so:libpng16.so.16"]
+security = ["CVE-2025-64505", "CVE-2025-64506", "CVE-2025-64720", "CVE-2025-65018", "CVE-2025-66293", "CVE-2026-22695", "CVE-2026-22801", "CVE-2026-25646", "CVE-2026-33416", "CVE-2026-33636", "CVE-2026-34757", "CVE-2026-46675"]
 
 [[source]]
-url = "https://downloads.sourceforge.net/libpng/libpng-1.6.50.tar.xz"
-sha256 = "4df396518620a7aa3651443e87d1b2862e4e88cad135a8b93423e01706232307"
+url = "https://downloads.sourceforge.net/libpng/libpng-1.6.59.tar.xz"
+sha256 = "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
 
 [[source]]
-url = "https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.47-apng.patch.gz"
-sha256 = "5b086fafe7e12784b28693e19a5bcf68677a8c52947115712a56c3d123944f6f"
+url = "https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.59-apng.patch.gz"
+sha256 = "29693a9c9953ca1e88e25401ee500ed959e73f93dc98163fa967df71d3e7a990"
 extract = false
 
 [build]
 style = "autotools"
-pre_configure = "gzip -cd ../libpng-1.6.47-apng.patch.gz | patch -p1"
+pre_configure = "gzip -cd ../libpng-1.6.59-apng.patch.gz | patch -p1"
