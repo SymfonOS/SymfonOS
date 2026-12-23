@@ -1,17 +1,18 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "expat"
-version = "2.7.1-1"
+version = "2.11.0-1"
 summary = "XML-Parser"
 license = "MIT"
-url = "https://github.com/libexpat/libexpat/releases/download/R_2_7_1/"
+url = "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/"
 depends = ["glibc"]
 provides = ["so:libexpat.so.1"]
+security = ["CVE-2025-59375", "CVE-2026-24515", "CVE-2026-25210", "CVE-2026-32776", "CVE-2026-32777", "CVE-2026-32778", "CVE-2026-41080", "CVE-2026-45186", "CVE-2026-50219", "CVE-2026-56131", "CVE-2026-56132", "CVE-2026-56403", "CVE-2026-56404", "CVE-2026-56405", "CVE-2026-56406", "CVE-2026-56407", "CVE-2026-56408", "CVE-2026-56409", "CVE-2026-56410", "CVE-2026-56411", "CVE-2026-56412", "CVE-2026-66046", "CVE-2026-72522", "CVE-2026-76641", "CVE-2026-76956", "CVE-2026-76957", "CVE-2026-77214", "CVE-2026-93990", "CVE-2026-102633", "CVE-2026-113351", "CVE-2026-115506", "CVE-2026-117610", "CVE-2026-118370", "CVE-2026-124317", "CVE-2026-128241", "CVE-2026-134703"]
 
 [[source]]
-url = "https://github.com/libexpat/libexpat/releases/download/R_2_7_1/expat-2.7.1.tar.xz"
-sha256 = "354552544b8f99012e5062f7d570ec77f14b412a3ff5c7d8d0dae62c0d217c30"
+url = "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz"
+sha256 = "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa"
 
 [build]
 style = "autotools"
-configure_flags = "--docdir=/usr/share/doc/expat-2.7.1"
+configure_flags = "--docdir=/usr/share/doc/expat-2.11.0"

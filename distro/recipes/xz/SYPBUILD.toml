@@ -1,15 +1,17 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "xz"
-version = "5.8.1-1"
+version = "5.8.5-1"
 summary = "LZMA/XZ-Kompression"
 license = "0BSD AND GPL-2.0-or-later"
-url = "https://github.com/tukaani-project/xz/releases/download/v5.8.1/"
+url = "https://github.com/tukaani-project/xz/releases/download/v5.8.5/"
 depends = ["glibc"]
 provides = ["so:liblzma.so.5"]
+security = ["CVE-2026-34743"]
+
 [[source]]
-url = "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.xz"
-sha256 = "0b54f79df85912504de0b14aec7971e3f964491af1812d83447005807513cd9e"
+url = "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz"
+sha256 = "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
 [build]
 style = "autotools"
-configure_flags = "--docdir=/usr/share/doc/xz-5.8.1"
+configure_flags = "--docdir=/usr/share/doc/xz-5.8.5"

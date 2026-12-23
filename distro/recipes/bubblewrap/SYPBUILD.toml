@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "bubblewrap"
-version = "0.11.0-1"
+version = "0.11.1-1"
 summary = "Sandbox-Werkzeug (Portale, Flatpak)"
 license = "LGPL-2.0-or-later"
-url = "https://github.com/containers/bubblewrap/releases/download/v0.11.0/"
+url = "https://github.com/containers/bubblewrap/releases/download/v0.11.1/"
 depends = ["glibc", "libcap", "libselinux"]
 makedepends = ["meson"]
 
 [[source]]
-url = "https://github.com/containers/bubblewrap/releases/download/v0.11.0/bubblewrap-0.11.0.tar.xz"
-sha256 = "988fd6b232dafa04b8b8198723efeaccdb3c6aa9c1c7936219d5791a8b7a8646"
+url = "https://github.com/containers/bubblewrap/releases/download/v0.11.1/bubblewrap-0.11.1.tar.xz"
+sha256 = "c1b7455a1283b1295879a46d5f001dfd088c0bb0f238abb5e128b3583a246f71"
 
 [build]
 style = "meson"

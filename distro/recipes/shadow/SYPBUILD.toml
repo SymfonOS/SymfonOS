@@ -1,16 +1,16 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "shadow"
-version = "4.18.0-2"
+version = "4.18.1-1"
 summary = "Benutzer- und Gruppenverwaltung"
 license = "BSD-3-Clause"
-url = "https://github.com/shadow-maint/shadow/releases/download/4.18.0/"
+url = "https://github.com/shadow-maint/shadow/releases/download/4.18.1/"
 depends = ["glibc", "acl", "attr", "libxcrypt", "linux-pam", "libselinux", "audit"]
 backup = ["etc/login.defs", "etc/default/useradd"]
 
 [[source]]
-url = "https://github.com/shadow-maint/shadow/releases/download/4.18.0/shadow-4.18.0.tar.xz"
-sha256 = "add4604d3bc410344433122a819ee4154b79dd8316a56298c60417e637c07608"
+url = "https://github.com/shadow-maint/shadow/releases/download/4.18.1/shadow-4.18.1.tar.xz"
+sha256 = "5eef11148d29f28f3ff237409c150892f59b4a85477933b776f35dd7d4a44d68"
 
 [build]
 prepare = '''

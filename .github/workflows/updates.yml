@@ -1,0 +1,34 @@
+name: Updates
+
+# Veraltete Pakete finden: Rezepte gegen die Release-Tags der Projekte (tools/upstream-updates.py).
+# Wöchentlich und bei Änderungen an der Prüfung. Rot heißt: einem sicherheitskritischen Paket
+# (distro/upstream.toml) fehlt eine Korrekturversion seiner Reihe, oder das Projekt pflegt die Reihe nicht mehr.
+on:
+  schedule:
+    - cron: "47 4 * * 1"
+  push:
+    branches: [main]
+    paths: ["distro/upstream.toml", "tools/upstream-updates.py", ".github/workflows/updates.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Versionen vergleichen
+        run: |
+          set -o pipefail
+          rc=0; python3 tools/upstream-updates.py --gate | tee updates.md || rc=$?
+          { echo "## Veraltete Pakete"; echo; cat updates.md; } >> "$GITHUB_STEP_SUMMARY"
+          case "$rc" in
+            0) ;;
+            1) echo "::error title=Sicherheitsupdates fehlen::$(grep -c 'kritisch\*\*' updates.md) kritische Pakete in der Liste – siehe Zusammenfassung des Laufs" ;;
+            # 2 = ein kritisches Paket ließ sich nicht prüfen (Projektserver nicht erreichbar)
+            2) echo "::warning title=Updates::nicht alle kritischen Pakete prüfbar"; rc=0 ;;
+          esac
+          exit "$rc"

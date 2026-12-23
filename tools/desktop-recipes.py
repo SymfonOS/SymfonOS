@@ -34,14 +34,14 @@ PKGS: list[dict] = []
 
 def pkg(name, version, sources, summary, license, depends=(), makedepends=(), style=None, flags="",
         pre="", post="", build=None, package=None, provides=(), backup=(), dir=None, rel=1, options=None,
-        scripts=None, arch=None, url=None, mf="", check=None):
+        scripts=None, arch=None, url=None, mf="", check=None, security=()):
     if isinstance(sources, (str, dict)):
         sources = [sources]
     PKGS.append(dict(name=name, version=f"{version}-{rel}", sources=list(sources), summary=summary,
                      license=license, depends=list(depends), makedepends=list(makedepends), style=style,
                      flags=flags, pre=pre, post=post, build=build, package=package, provides=list(provides),
                      backup=list(backup), dir=dir, options=options or {}, scripts=scripts or {}, arch=arch,
-                     url=url, mf=mf, check=check))
+                     url=url, mf=mf, check=check, security=list(security)))
 
 
 def nox(url):
@@ -206,7 +206,7 @@ pkg("fuse3", "3.17.4", "https://github.com/libfuse/libfuse/releases/download/fus
     post='chmod u+s "$DESTDIR/usr/bin/fusermount3"', options={"hardening_reason": "fusermount3 ist setuid (wie bei Fedora)"})
 pkg("libseccomp", "2.6.0", "https://github.com/seccomp/libseccomp/releases/download/v2.6.0/libseccomp-2.6.0.tar.gz",
     "Seccomp-Filterbibliothek", "LGPL-2.1-only", ["glibc"], ["gperf"], style="autotools")
-pkg("bubblewrap", "0.11.0", "https://github.com/containers/bubblewrap/releases/download/v0.11.0/bubblewrap-0.11.0.tar.xz",
+pkg("bubblewrap", "0.11.1", "https://github.com/containers/bubblewrap/releases/download/v0.11.1/bubblewrap-0.11.1.tar.xz",
     "Sandbox-Werkzeug (Portale, Flatpak)", "LGPL-2.0-or-later", ["glibc", "libcap", "libselinux"], ["meson"],
     style="meson", flags="-Dman=disabled -Dselinux=enabled")
 pkg("hwdata", "0.398", {"url": "https://github.com/vcrhonek/hwdata/archive/v0.398/hwdata-0.398.tar.gz"},
@@ -956,7 +956,7 @@ pkg("libcap-ng", "0.8.5", "https://people.redhat.com/sgrubb/libcap-ng/libcap-ng-
     "POSIX-Capabilities (OpenVPN)", "LGPL-2.1-or-later", ["glibc"], style="autotools",
     flags="--disable-static --without-python3")
 # ab 2.6.15 verträgt sich die mitgelieferte DCO-Schnittstelle mit den Kernel-Headern ab 6.16 (ovpn)
-pkg("openvpn", "2.6.16", "https://github.com/OpenVPN/openvpn/releases/download/v2.6.16/openvpn-2.6.16.tar.gz",
+pkg("openvpn", "2.6.24", "https://github.com/OpenVPN/openvpn/releases/download/v2.6.24/openvpn-2.6.24.tar.gz",
     "VPN (OpenVPN)", "GPL-2.0-only WITH openvpn-openssl-exception", ["openssl", "lzo", "lz4", "libcap-ng", "libnl",
                                                                     "systemd", "linux-pam"],
     ["python-docutils"], style="autotools",
@@ -1025,7 +1025,7 @@ PY''', rel=2)
 pkg("xdg-dbus-proxy", "0.1.6", "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.6/xdg-dbus-proxy-0.1.6.tar.xz",
     "D-Bus-Filter für Sandboxen (Flatpak)", "LGPL-2.1-or-later", ["glib2"], ["meson"], style="meson",
     flags="-Dman=disabled -Dtests=false")
-pkg("flatpak", "1.16.1", ["https://github.com/flatpak/flatpak/releases/download/1.16.1/flatpak-1.16.1.tar.xz",
+pkg("flatpak", "1.16.6", ["https://github.com/flatpak/flatpak/releases/download/1.16.6/flatpak-1.16.6.tar.xz",
                           nox("https://dl.flathub.org/repo/flathub.flatpakrepo")],
     "Programme in Sandboxen (Flatpak), mit Flathub als Quelle", "LGPL-2.1-or-later",
     ["glib2", "libarchive", "curl", "libxml2", "zstd", "systemd", "polkit", "fuse3", "libxau", "ostree", "json-glib",
@@ -1094,9 +1094,9 @@ SYS''', backup=["etc/avahi/avahi-daemon.conf"], rel=2)
 pkg("nss-mdns", "0.15.1", "https://github.com/lathiat/nss-mdns/releases/download/v0.15.1/nss-mdns-0.15.1.tar.gz",
     "mDNS-Namensauflösung (.local) über Avahi", "LGPL-2.1-or-later", ["glibc", "avahi"], style="autotools",
     flags="--disable-tests")
-pkg("cups", "2.4.14", "https://github.com/OpenPrinting/cups/releases/download/v2.4.14/cups-2.4.14-source.tar.gz",
+pkg("cups", "2.4.21", "https://github.com/OpenPrinting/cups/releases/download/v2.4.21/cups-2.4.21-source.tar.gz",
     "Drucksystem (CUPS)", "Apache-2.0", ["gnutls", "dbus", "avahi", "linux-pam", "libusb", "systemd", "zlib", "acl"],
-    style="autotools", dir="cups-2.4.14",
+    style="autotools", dir="cups-2.4.21",
     # Verwaltung von Druckern für Mitglieder von wheel (wie sudo), ohne root-Passwort
     flags="--libdir=/usr/lib --with-rundir=/run/cups --with-system-groups='lpadmin wheel' --with-cups-user=lp "
           "--with-cups-group=lp --with-tls=gnutls --with-dnssd=avahi --enable-libusb --with-systemd=/usr/lib/systemd/system "
@@ -2083,7 +2083,7 @@ pkg("ruby", "3.4.5", "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.5.tar.xz
 pkg("libpsl", "0.21.5", "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz",
     "Public Suffix List (Cookies, Domains)", "MIT", ["icu"], ["python"], style="autotools",
     flags="--enable-runtime=libicu --enable-builtin --disable-man")
-pkg("nghttp2", "1.66.0", "https://github.com/nghttp2/nghttp2/releases/download/v1.66.0/nghttp2-1.66.0.tar.xz",
+pkg("nghttp2", "1.72.0", "https://github.com/nghttp2/nghttp2/releases/download/v1.72.0/nghttp2-1.72.0.tar.xz",
     "HTTP/2-Bibliothek", "MIT", ["glibc"], style="autotools", flags="--enable-lib-only")
 pkg("glib-networking", "2.80.1", "https://download.gnome.org/sources/glib-networking/2.80/glib-networking-2.80.1.tar.xz",
     "TLS für GIO (GnuTLS)", "LGPL-2.1-or-later", ["glib2", "gnutls"], ["meson"], style="meson",
@@ -2316,6 +2316,27 @@ for _p in PKGS:
         _v, _r = _p["version"].rsplit("-", 1)
         _p["version"] = f"{_v}-{int(_r) + 1}"
 
+# In dieser Version behobene Lücken laut Änderungsliste des Projekts (→ syp audit, automatische Sicherheitsupdates).
+# Bei der nächsten Version durch deren Lücken ersetzen.
+SECURITY = {
+    "cups": [
+        "CVE-2025-58436", "CVE-2025-61915", "CVE-2026-27447", "CVE-2026-34978", "CVE-2026-34979",
+        "CVE-2026-34980", "CVE-2026-34990", "CVE-2026-39314", "CVE-2026-39316", "CVE-2026-41079",
+        "CVE-2026-55453", "CVE-2026-55467", "CVE-2026-55480", "CVE-2026-61702", "CVE-2026-87875",
+        "CVE-2026-87876", "CVE-2026-105326", "CVE-2026-107655", "CVE-2026-107885", "CVE-2026-107886",
+        "CVE-2026-107888", "CVE-2026-107890", "CVE-2026-118978"],
+    "flatpak": [
+        "CVE-2026-34078", "CVE-2026-34079"],
+    "openvpn": [
+        "CVE-2025-13751", "CVE-2026-11771", "CVE-2026-12932", "CVE-2026-12996", "CVE-2026-13117",
+        "CVE-2026-13122", "CVE-2026-13698", "CVE-2026-35058", "CVE-2026-40215", "CVE-2026-63649",
+        "CVE-2026-81738", "CVE-2026-81830", "CVE-2026-82312", "CVE-2026-84226", "CVE-2026-84256",
+        "CVE-2026-84471", "CVE-2026-84732", "CVE-2026-84790", "CVE-2026-135412", "CVE-2026-142094"],
+}
+for _p in PKGS:
+    if _p["name"] in SECURITY:
+        _p["security"] = SECURITY[_p["name"]]
+
 
 def render(p: dict, sums: dict) -> str:
     L = ["# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md", GENERATED, "[package]",
@@ -2336,6 +2357,8 @@ def render(p: dict, sums: dict) -> str:
         L.append(f"provides = {arr(p['provides'])}")
     if p["backup"]:
         L.append(f"backup = {arr(p['backup'])}")
+    if p["security"]:
+        L.append(f"security = {arr(p['security'])}")
     for s in p["sources"]:
         s = {"url": s} if isinstance(s, str) else dict(s)
         L.append("")
