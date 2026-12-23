@@ -301,6 +301,18 @@ def grub_add_console(vm, wait, downs, extra):
     vm.key("ctrl-x")
 
 
+# Handbuch und feste Regeln des Assistenten nennen nur Programme, die es auf dem System gibt
+HANDBUCH = r"""
+import pathlib, re
+from symfonos_assist import safety, system
+cmds = [c.replace("{1}", "x") for r in system.RULES for c in r.commands]
+for f in sorted(pathlib.Path("/usr/share/doc/symfonos").rglob("*.md")):
+    cmds += re.findall(r"`((?:sudo )?[a-z][\w.-]* (?!= )[^`\n]+)`", f.read_text())   # nicht »name = …« (TOML)
+probleme = [(c, safety.problem(re.sub(r"<[^>]*>|…|\.\.\.", "x", c))) for c in cmds]
+bad = [f"{c}: {p}" for c, p in probleme if p]
+print("\n".join(bad) if bad else f"alle {len(cmds)} vorhanden")
+"""
+
 # Funktionsprüfungen im installierten System: (Name, Befehl, Zeitlimit, Muster in der Ausgabe oder None,
 # nur für »desktop«/»base«/None = beide). Ohne Muster zählt der Exit-Code 0.
 CHECKS = [
@@ -330,6 +342,8 @@ CHECKS = [
      r"Netzwerk-Symbol", "desktop"),
     ("Handbuch: Updates testen", "printf 'wie kann ich updates testen und abstimmen\\n/exit\\n' | symfonos-assist 2>&1 | head -40",
      120, r"▸ (Updates testen|Abstimmen)", "desktop"),
+    ("Handbuch: Befehle vorhanden", f"echo {base64.b64encode(HANDBUCH.encode()).decode()} | base64 -d | python3 -", 120,
+     r"^alle \d+ vorhanden$", "desktop"),
     # Audio: HDA-Soundkarte der Desktop-VM, PipeWire-Ausgang, ein Systemklang über PipeWire (seit drei sauberen
     # Läufen am 08.12.2026 ein Gate; Verweigerungen beim Abspielen erscheinen in den AVC-Meldungen danach)
     ("Audio (PipeWire)", "cat /proc/asound/cards 2>&1 | head -n 4; export XDG_RUNTIME_DIR=/run/user/$(id -u); "
@@ -486,7 +500,8 @@ def main():
 
     disk = os.path.join(out, f"{name}-disk.qcow2")
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disk, "20G"], check=True)
-    base = ["-machine", f"q35,accel={'kvm' if kvm else 'tcg'}", "-cpu", "host" if kvm else "max",
+    base = ["-machine", f"q35,accel={'kvm' if kvm else 'tcg'}",
+            "-cpu", "host" if kvm else "max,avx=off,avx2=off",      # emuliertes AVX stürzt ab (QEMU, vpmaskmov)
             "-m", a.memory, "-smp", "2", "-vga", "std",
             "-drive", f"file={disk},format=qcow2,if=none,id=hd0", "-device", "virtio-blk-pci,drive=hd0,bootindex=2",
             "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0"]

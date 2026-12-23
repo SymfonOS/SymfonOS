@@ -4,6 +4,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import socket
 import tomllib
 import urllib.error
 import urllib.request
@@ -14,6 +15,8 @@ from typing import Iterator
 
 CONF = [Path("/etc/symfonos/assist.toml"),
         Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "symfonos/assist.toml"]
+
+ANSWER_TOKENS = 1500        # längste Antwort; hält auch ein Modell an, das sich endlos wiederholt
 
 
 @dataclass
@@ -35,6 +38,8 @@ class Settings:
         for k in ("backend", "url", "model"):
             if os.environ.get(f"SYMFONOS_ASSIST_{k.upper()}"):
                 setattr(s, k, os.environ[f"SYMFONOS_ASSIST_{k.upper()}"])
+        if s.backend != "ollama" and s.url == "http://127.0.0.1:8080":
+            s.url = SOCKET          # von Hand geänderte assist.toml aus der Zeit vor der Socket-Datei
         if not _is_local(s.url):
             raise ValueError("Der Assistent darf nur lokale Modelle verwenden (127.0.0.1/localhost)")
         return s
@@ -60,11 +65,60 @@ class LLMError(Exception):
     pass
 
 
-def _post(url: str, payload: dict, timeout: int = 300):
-    req = urllib.request.Request(url, json.dumps(payload).encode(),
-                                 {"Content-Type": "application/json"})
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+# Fragen und Logs bleiben auf diesem Rechner: weder ein eingestellter Proxy (http_proxy) noch eine Weiterleitung
+# darf sie woandershin schicken.
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
+
+SOCKET = "unix:/run/symfonos-assist/llm.sock"      # Dienst symfonos-assist-llm: kein Netz, nur diese Datei
+
+
+class _UnixConnection(http.client.HTTPConnection):
+    def __init__(self, path: str, timeout: float):
+        super().__init__("localhost", timeout=timeout)
+        self.path = path
+
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self.path)
+
+
+def _open(url: str, path: str, body: bytes | None, timeout: float):
+    """Anfrage an den Dienst; Fehlerstatus wird wie bei urllib zu HTTPError."""
+    headers = {"Content-Type": "application/json"}
+    if not url.startswith("unix:"):
+        return _OPENER.open(urllib.request.Request(url + path, body, headers), timeout=timeout)
+    con = _UnixConnection(url.removeprefix("unix:"), timeout)
     try:
-        return urllib.request.urlopen(req, timeout=timeout)
+        con.request("POST" if body else "GET", path, body, {**headers, "Connection": "close"})
+        r = con.getresponse()
+    except OSError as e:
+        con.close()
+        raise urllib.error.URLError(e) from e
+    if r.status != 200:
+        raise urllib.error.HTTPError(url + path, r.status, r.reason, r.headers, r)
+    return r
+
+
+def _error_text(e: urllib.error.HTTPError) -> str:
+    try:
+        err = json.loads(e.read(65536)).get("error")
+        return str(err.get("message") if isinstance(err, dict) else err or e.reason)
+    except (OSError, ValueError, AttributeError):
+        return str(e.reason)
+
+
+def _post(s: Settings, path: str, payload: dict, timeout: int = 300):
+    url = s.url + path
+    try:
+        return _open(s.url, path, json.dumps(payload).encode(), timeout)
+    except urllib.error.HTTPError as e:      # der Dienst läuft, lehnt aber ab: seine Begründung zeigen
+        raise LLMError(f"Das lokale Modell hat die Anfrage abgelehnt (HTTP {e.code}): {_error_text(e)}") from e
     except urllib.error.URLError as e:
         raise LLMError(f"Lokales Modell nicht erreichbar ({url}): {e}. "
                        f"Läuft der Dienst? `systemctl status {_service(url)}`; "
@@ -87,8 +141,9 @@ def chat(s: Settings, messages: list[dict]) -> Iterator[str]:
 
 def _chat(s: Settings, messages: list[dict]) -> Iterator[str]:
     if s.backend == "ollama":
-        r = _post(f"{s.url}/api/chat", {"model": s.model, "messages": messages, "stream": True,
-                                        "options": {"temperature": s.temperature, "num_ctx": s.context}})
+        r = _post(s, "/api/chat", {"model": s.model, "messages": messages, "stream": True,
+                                        "options": {"temperature": s.temperature, "num_ctx": s.context,
+                                                    "num_predict": ANSWER_TOKENS}})
         for line in r:
             if not line.strip():
                 continue
@@ -99,20 +154,22 @@ def _chat(s: Settings, messages: list[dict]) -> Iterator[str]:
             if d.get("done"):
                 break
     else:
-        r = _post(f"{s.url}/v1/chat/completions", {"model": s.model, "messages": messages,
-                                                  "stream": True, "temperature": s.temperature})
+        r = _post(s, "/v1/chat/completions", {"model": s.model, "messages": messages, "stream": True,
+                                              "temperature": s.temperature, "max_tokens": ANSWER_TOKENS})
         for line in r:
             line = line.decode().strip()
             if not line.startswith("data:") or line == "data: [DONE]":
                 continue
             d = json.loads(line[5:])
+            if "error" in d:
+                raise LLMError(str(d["error"].get("message", d["error"])))
             yield d["choices"][0].get("delta", {}).get("content") or ""
 
 
 def available(s: Settings) -> bool:
     path = "/api/tags" if s.backend == "ollama" else "/v1/models"
     try:
-        with urllib.request.urlopen(s.url + path, timeout=2):
+        with _open(s.url, path, None, 2):
             return True
     except (urllib.error.URLError, OSError):
         return False

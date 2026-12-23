@@ -2,7 +2,7 @@
 
 Das Systemlaufwerk nutzt Btrfs mit den Subvolumes `@` (System, eingehängt als `/`), `@home`, `@snapshots` (`/.snapshots`), `@var_log` und `@cache`. Vor jeder syp-Transaktion legt syp selbst einen schreibgeschützten Snapshot des Systems an: `/.snapshots/syp-<Zeit>-pre`. Die letzten zehn bleiben erhalten, ältere löscht syp automatisch.
 
-## Eine Paketänderung zurücknehmen
+## Eine Paketänderung zurücknehmen (Update rückgängig machen)
 1. `syp history` zeigt alle Transaktionen mit Nummer.
 2. `sudo syp rollback 42` stellt den Paketzustand **vor** Transaktion 42 wieder her (aus dem Paket-Cache).
 3. Ohne Nummer wird die letzte erfolgreiche Transaktion zurückgenommen.

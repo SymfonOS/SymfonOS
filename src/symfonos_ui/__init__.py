@@ -54,6 +54,7 @@ def stylesheet(dark: bool = True, accent: str | None = None) -> str:
     QPushButton {{ background: {c['raised']}; border: 1px solid {c['border']}; border-radius: 10px;
         padding: 8px 16px; }}
     QPushButton:hover {{ border-color: {a}; }}
+    QPushButton:disabled {{ color: {c['muted']}; }}
     QPushButton:focus {{ outline: none; border: 2px solid {a}; }}
     QPushButton#primary {{ background: {a}; color: white; border: none; font-weight: 600; }}
     QPushButton#primary:disabled {{ background: {c['border']}; color: {c['muted']}; }}

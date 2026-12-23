@@ -9,6 +9,7 @@ import json
 import os
 import pty
 import select
+import signal
 import socket
 import string
 import subprocess
@@ -77,8 +78,14 @@ class Serial:
         self.sh = subprocess.Popen(["bash", "--norc", "--noprofile", "--noediting", "-i"],
                                    stdin=slave, stdout=slave, stderr=slave, start_new_session=True,
                                    env=dict(os.environ, PS1="# ", PS2="> ", HISTFILE="/dev/null"),
-                                   preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0))
+                                   # Strg+C wirkt auch, wenn der Aufrufer der Tests SIGINT ignoriert (Hintergrundlauf)
+                                   preexec_fn=lambda: (signal.signal(signal.SIGINT, signal.SIG_DFL),
+                                                       fcntl.ioctl(0, termios.TIOCSCTTY, 0)))
         os.close(slave)
+        seen = b""
+        while b"# " not in seen:                                       # vorher würde Strg+C die Shell beenden
+            seen += os.read(self.master, 65536)
+        self.swallow = 0                                               # so viele Zeilen gehen verloren
         self.server = socket.socket(socket.AF_UNIX)
         self.server.bind(os.path.join(path, "ser1.sock"))
         self.server.listen()
@@ -102,13 +109,22 @@ class Serial:
             if self.server in ready:
                 conn, pending = self.server.accept()[0], b""
             elif conn and conn in ready:
-                data = conn.recv(65536)
+                try:
+                    data = conn.recv(65536)
+                except ConnectionResetError:                           # geschlossen, ohne alles zu lesen: wie ein Ende
+                    data = b""
                 if not data:
                     conn.close()
                     conn = None
                     continue
+                if b"\x03" in data:                                   # Strg+C sofort, wie die echte Leitung
+                    os.write(self.master, b"\x03")
+                    pending, data = b"", data.rpartition(b"\x03")[2]
                 *lines, pending = (pending + data).split(b"\n")       # ganze Zeilen: »/run/« nie zerteilt
                 for x in lines:
+                    if self.swallow:
+                        self.swallow -= 1
+                        continue
                     os.write(self.master, x.replace(b"/run/", self.run_dir) + b"\n")
         if conn:
             conn.close()
@@ -129,6 +145,7 @@ def gast(monkeypatch):
         serial = Serial(d)
         m = machine(d)
         monkeypatch.setattr(m, "need", lambda: None)
+        m.serial = serial
         try:
             yield m
         finally:
@@ -143,6 +160,19 @@ def test_run_ausgabe_und_exit_code(gast):
     assert gast.run("printf ohne-ende", 5) == (0, "ohne-ende")
     assert gast.run("true", 5) == (0, "")
     assert not list(gast.dir.glob("vm-*"))                             # Übertragungsdatei wieder weg
+
+
+def test_run_versucht_es_bald_wieder(gast):
+    gast.serial.swallow = 1                                            # die Shell verschluckt die erste Zeile
+    assert gast.run("echo da", 5) == (0, "da\n")
+
+
+def test_verbindung_mit_ungelesenem_text_geschlossen(gast):
+    with socket.socket(socket.AF_UNIX) as s:                           # die Gegenseite sieht dann »Connection reset«
+        s.connect(str(gast.dir / "ser1.sock"))
+        s.sendall(b"echo ungelesen\n")
+        select.select([s], [], [], 5)
+    assert gast.run("echo danach", 5) == (0, "danach\n")
 
 
 def test_run_langer_befehl(gast):

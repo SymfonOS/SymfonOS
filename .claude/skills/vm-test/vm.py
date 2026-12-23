@@ -46,6 +46,9 @@ ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\x1b\][^\x07\x1b]*(?
 DRAWN = 60_000       # Byte: ein schwarzes Bild oder reiner Text ist als PNG kleiner, eine Oberfläche größer
 # Die Debug-Shell läuft unter SELinux als initrc_t; ein angemeldeter Mensch ist unconfined_t
 UNCONFINED = "unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"
+# Emuliert ohne AVX: QEMU liest bei »vpmaskmov« auch ausgeblendete Felder und meldet einen Speicherfehler, den es auf
+# echten CPUs nicht gibt (geprüft 22.12.2026); damit stürzten KWin (Qt, llvmpipe) und Plasma ab
+CPU_TCG = "max,avx=off,avx2=off"
 CRASH = r"Kernel panic|emergency mode|segfault at|general protection fault|Oops|BUG:|dumped core"
 
 # Zeichen → QEMU-Tasten (qcode); Buchstaben und Ziffern stehen nicht in der Tabelle
@@ -241,13 +244,14 @@ class VM:
 
         # »printf %s« trennt die Markierung vom Echo der Eingabe. Mehrere Versuche: ein liegen gebliebener Befehl
         # wird mit Strg+C beendet, und beim Hochfahren gibt es die Shell erst nach einer Weile
-        ready = min(end, time.time() + 60)
+        ready, wait = min(end, time.time() + 60), 1
         while time.time() < ready:
             s.sendall(b"\x03")
             time.sleep(0.3)
             line(f"stty -echo; printf 'V%s\\n' M-{tag}")
-            if until(rb"VM-" + tag.encode(), min(ready, time.time() + 10)):
+            if until(rb"VM-" + tag.encode(), min(ready, time.time() + wait)):
                 break
+            wait = min(10, wait * 2)         # nach Strg+C verschluckt die Shell manchmal die nächste Zeile: bald nochmal
         else:
             raise Guest("keine Root-Shell auf ttyS1 (System noch nicht so weit, oder ohne debug_shell gestartet)", 3)
         for i in range(0, len(b64), 900):                    # Zeilen im tty sind auf 4096 Zeichen begrenzt
@@ -314,7 +318,7 @@ def start(vm, a, iso):
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), a.disk], check=True)
     kvm = os.access("/dev/kvm", os.W_OK)
     cmd = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if kvm else "tcg,thread=multi",
-           "-cpu", "host" if kvm else "max", "-m", str(a.memory), "-smp", str(a.smp),
+           "-cpu", "host" if kvm else CPU_TCG, "-m", str(a.memory), "-smp", str(a.smp),
            "-drive", f"file={disk},format=qcow2,if=none,id=hd0", "-device", "virtio-blk-pci,drive=hd0,bootindex=2",
            "-device", "virtio-vga", "-display", "none", "-device", "virtio-tablet-pci", "-device", "virtio-keyboard-pci",
            "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
@@ -328,6 +332,12 @@ def start(vm, a, iso):
     if iso:
         cmd += ["-drive", f"file={iso},format=raw,if=none,media=cdrom,readonly=on,id=cd0",
                 "-device", "ide-cd,drive=cd0,bootindex=1"]
+    if a.attach:
+        extra = os.path.realpath(a.attach)
+        if not os.path.isfile(extra) or "," in extra or os.path.getsize(extra) % 512:
+            die(f"{extra} fehlt, hat ein Komma im Pfad oder keine durch 512 teilbare Größe (truncate -s %512 DATEI)")
+        cmd += ["-drive", f"file={extra},format=raw,if=none,readonly=on,id=extra0",
+                "-device", "virtio-blk-pci,drive=extra0,serial=extra"]
     if a.firmware == "direct":
         out = subprocess.run(["xorriso", "-indev", iso, "-pvd_info"], capture_output=True, text=True, check=True).stdout
         label = re.search(r"Volume Id\s*:\s*(\S+)", out).group(1)
@@ -478,6 +488,7 @@ def main():
         ("--memory", {"type": int, "default": 6144}), ("--smp", {"type": int, "default": min(4, os.cpu_count() or 2)}),
         ("--disk", {"default": "20G"}), ("--layout", {"choices": ["de", "us"], "default": "de"}),
         ("--append", {"default": "", "help": "zusätzliche Kernel-Parameter"}),
+        ("--attach", {"metavar": "DATEI", "help": "Datei nur lesbar als weitere Platte /dev/disk/by-id/virtio-extra"}),
         ("--fresh", {"action": "store_true", "help": "leere Platte, UEFI-Variablen und Bilder zurücksetzen"}))
     add("wait", ("--desktop", {"action": "store_true"}), ("--drawn", {"action": "store_true"}),
         ("--changed", {"metavar": "PNG"}), ("--serial", {}), ("--text", {}), ("--cmd", {}),
