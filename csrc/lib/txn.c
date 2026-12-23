@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <sys/vfs.h>
+#include <sys/xattr.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -176,33 +177,85 @@ void run_triggers(config *c, strvec *changed, int quiet) {
 /* SELinux: neu ausgepackte Dateien erben den Kontext ihres Verzeichnisses bzw. des Staging-Ordners. Ohne
  * Nachlabeln verlören z. B. /usr/lib/systemd/systemd oder sshd beim ersten Update ihren Einstiegstyp
  * (init_exec_t, sshd_exec_t) und Dienste liefen nach dem Neustart in der falschen Domäne. Nur auf dem
- * laufenden System mit aktivem SELinux; Image-Bau und Installer labeln am Ende mit setfiles. */
-static void relabel_changed(txn *t) {
-    if (!cfg_is_root(t->cfg) || !t->changed.n || access("/sys/fs/selinux/enforce", F_OK) ||
-        access("/usr/sbin/restorecon", X_OK))
-        return;
-    /* Pfade als Argumente, nicht als Listendatei (-f): restorecon wechselt unter enforcing nach setfiles_t und
-     * darf eine von syp angelegte Datei in /run nicht lesen (z. B. wenn syp als systemd-Dienst läuft).
-     * Stapel begrenzen, damit die Kommandozeile unter ARG_MAX bleibt. */
-    enum { HEAD = 3, MAXN = 512, MAXLEN = 64 * 1024 };
-    char **argv = xmalloc((HEAD + MAXN + 1) * sizeof *argv);
-    argv[0] = "/usr/sbin/restorecon";
-    argv[1] = "-F";
-    argv[2] = "-i";
+ * laufenden System mit aktivem SELinux; Image-Bau und Installer labeln am Ende mit setfiles.
+ *
+ * Zwei Schritte: label_staging kennzeichnet jedes Paket schon im Staging-Ordner, die Dateien kommen also mit dem
+ * richtigen Kontext an ihren Platz. Sonst könnte bis zum Ende der Transaktion kein Dienst neue Bibliotheken laden,
+ * und nach einem Abbruch (Stromausfall, volle Platte) bliebe es dabei. relabel_changed läuft am Ende noch einmal,
+ * auch nach einem Fehler: für Pakete, die die Richtlinie selbst ändern, und Verweise. */
+static int selinux_live(txn *t) {
+    return cfg_is_root(t->cfg) && access("/sys/fs/selinux/enforce", F_OK) == 0;
+}
+
+/* argv = Anfang der Befehlszeile (head Einträge), danach die Pfade, in Stapeln unter ARG_MAX */
+static int label_paths(char **cmd, size_t head, const char *prefix, const strvec *paths) {
+    enum { MAXN = 4096, MAXLEN = 512 * 1024 };
+    char **argv = xmalloc((head + MAXN + 1) * sizeof *argv);
+    memcpy(argv, cmd, head * sizeof *argv);
     int bad = 0;
-    for (size_t i = 0; i < t->changed.n;) {
+    for (size_t i = 0; i < paths->n;) {
         size_t n = 0, len = 0;
-        while (i < t->changed.n && n < MAXN && len < MAXLEN) {
-            char *p = xasprintf("/%s", t->changed.v[i++]);
+        while (i < paths->n && n < MAXN && len < MAXLEN) {
+            char *p = xasprintf("%s/%s", prefix, paths->v[i++]);
             len += strlen(p) + 1;
-            argv[HEAD + n++] = p;
+            argv[head + n++] = p;
         }
-        argv[HEAD + n] = NULL;
+        argv[head + n] = NULL;
         int rc = run_cmd(argv, NULL, NULL);
         if (rc) bad = rc;
-        for (size_t k = 0; k < n; k++) free(argv[HEAD + k]);
+        for (size_t k = 0; k < n; k++) free(argv[head + k]);
     }
     free(argv);
+    return bad;
+}
+
+static void label_staging(txn *t, const char *staging, const jval *files) {
+    t->labeled = 0;
+    if (!selinux_live(t) || access("/usr/sbin/setfiles", X_OK)) return;
+    char type[64] = "", line[256];
+    FILE *f = fopen("/etc/selinux/config", "re");
+    if (!f) return;
+    while (fgets(line, sizeof line, f)) sscanf(line, " SELINUXTYPE = %63[A-Za-z0-9_-]", type);
+    fclose(f);
+    if (!*type) return;
+    char *fc = xasprintf("/etc/selinux/%s/contexts/files/file_contexts", type);
+    char *argv[] = {"/usr/sbin/setfiles", "-F", "-r", (char *)staging, fc, (char *)staging, NULL};
+    struct stat top, st;
+    if (path_exists(fc) && stat(staging, &top) == 0) {
+        int rc = run_cmd(argv, NULL, NULL);
+        /* setfiles bleibt beim Durchlaufen auf einem Gerät. Unter overlayfs (Live-System) haben Dateien eine andere
+         * Gerätenummer als ihre Ordner und würden still ausgelassen: die einzeln nennen */
+        strvec other = {0};
+        for (size_t i = 0; files && i < files->n; i++) {
+            const char *path = jgets(files->items[i], "path", "");
+            char *p = path_join(staging, path);
+            if (lstat(p, &st) == 0 && !S_ISDIR(st.st_mode) && st.st_dev != top.st_dev) sv_push(&other, path);
+            free(p);
+        }
+        int rc2 = label_paths(argv, 5, staging, &other);
+        sv_free(&other);
+        if (!rc) rc = rc2;
+        t->labeled = !rc;
+        if (rc) logm(t, "   Warnung: SELinux-Kontexte im Staging nicht gesetzt (setfiles %d)", rc);
+    }
+    free(fc);
+}
+
+/* Kontext aus dem Staging übernehmen, wo nicht umbenannt, sondern kopiert oder neu angelegt wird. Ein Fehler ist
+ * hier keiner: relabel_changed holt es am Ende nach. */
+static void copy_label(txn *t, const char *src, const char *dst) {
+    char ctx[512];
+    if (!t->labeled) return;
+    ssize_t n = lgetxattr(src, "security.selinux", ctx, sizeof ctx);
+    if (n > 0) lsetxattr(dst, "security.selinux", ctx, (size_t)n, 0);
+}
+
+static void relabel_changed(txn *t) {
+    if (!selinux_live(t) || !t->changed.n || access("/usr/sbin/restorecon", X_OK)) return;
+    /* Pfade als Argumente, nicht als Listendatei (-f): restorecon wechselt unter enforcing nach setfiles_t und
+     * darf eine von syp angelegte Datei in /run nicht lesen (z. B. wenn syp als systemd-Dienst läuft). */
+    char *argv[] = {"/usr/sbin/restorecon", "-F", "-i"};
+    int bad = label_paths(argv, 3, "", &t->changed);
     if (bad && !t->quiet) printf("   Warnung: SELinux-Kontexte nicht vollständig gesetzt (restorecon %d)\n", bad);
 }
 
@@ -297,6 +350,7 @@ static int place(txn *t, const char *src, const char *dst, const jval *e) {
         if (!is_dir(dst)) {
             if (mkdir_p(dst, 0755)) return -1;
             chmod(dst, (mode_t)jgeti(e, "mode", 0755));
+            copy_label(t, src, dst);
         }
         return 0;
     }
@@ -313,12 +367,14 @@ static int place(txn *t, const char *src, const char *dst, const jval *e) {
     int rc = 0;
     if (!strcmp(type, "link")) {
         rc = symlink(jgets(e, "target", ""), tmp);
+        if (!rc) copy_label(t, src, tmp);
     } else if (rename(src, tmp)) {
         rc = copy_file(src, tmp); /* z. B. EXDEV über Btrfs-Subvolumes */
         /* chown löscht unter Linux auch für root setuid/setgid – Rechte danach erneut setzen */
         if (!rc && geteuid() == 0 && lstat(src, &st) == 0 &&
             (chown(tmp, st.st_uid, st.st_gid) || chmod(tmp, st.st_mode & 07777)))
             rc = -1;
+        if (!rc) copy_label(t, src, tmp);
     }
     if (!rc && rename(tmp, dst)) rc = -1;
     if (rc) {
@@ -440,6 +496,7 @@ static int do_install(txn *t, hmap *inst, sypfile *f, const char *reason, char *
         free(staging);
         return -1;
     }
+    label_staging(t, staging, f->files);
     char *pre = xasprintf("pre_%s", hook), *post = xasprintf("post_%s", hook);
     int rc = run_script(t, f->info, pre, ver, old ? old->version : NULL);
     hmap oldhash = {0};
@@ -716,7 +773,7 @@ long long txn_execute(txn *t, plan *p, const char *cmdline) {
     }
     free(post_hook);
     free(post_old);
-    if (!rc) relabel_changed(t);   /* vor den Triggern: die laufen u. U. gerade ausgepackte Programme */
+    relabel_changed(t);            /* vor den Triggern: die laufen u. U. gerade ausgepackte Programme */
     if (!rc) run_triggers(t->cfg, &t->changed, t->quiet);
     if (rc) {
         db_tx_end(t->db, tx, "failed", NULL);

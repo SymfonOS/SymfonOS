@@ -12,6 +12,7 @@ typedef struct {
     strvec overwrite;
     int allow_unsigned, trust_scripts, no_scripts, quiet;
     strvec changed;
+    int labeled; /* Staging des laufenden Pakets trägt schon SELinux-Kontexte */
 } txn;
 
 void txn_init(txn *t, config *c, database *d, keyring *k);
