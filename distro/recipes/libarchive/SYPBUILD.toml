@@ -1,15 +1,15 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "libarchive"
-version = "3.8.1-1"
+version = "3.8.2-1"
 summary = "Archivbibliothek (tar, cpio, zip …)"
 license = "BSD-2-Clause"
-url = "https://github.com/libarchive/libarchive/releases/download/v3.8.1/"
+url = "https://github.com/libarchive/libarchive/releases/download/v3.8.2/"
 depends = ["glibc", "acl", "attr", "bzip2", "xz", "zlib", "zstd", "lz4", "openssl", "expat"]
 provides = ["so:libarchive.so.13", "bsdtar"]
 [[source]]
-url = "https://github.com/libarchive/libarchive/releases/download/v3.8.1/libarchive-3.8.1.tar.xz"
-sha256 = "19f917d42d530f98815ac824d90c7eaf648e9d9a50e4f309c812457ffa5496b5"
+url = "https://github.com/libarchive/libarchive/releases/download/v3.8.2/libarchive-3.8.2.tar.xz"
+sha256 = "db0dee91561cbd957689036a3a71281efefd131d35d1d98ebbc32720e4da58e2"
 [build]
 style = "autotools"
 configure_flags = "--without-xml2 --with-expat"

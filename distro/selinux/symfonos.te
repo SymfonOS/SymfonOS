@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.18)
+policy_module(symfonos, 1.19)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -223,3 +223,35 @@ gen_require(`
 allow unconfined_t self:user_namespace create;
 # systemd-user-runtime-dir räumt /run/user/UID beim Abmelden auf (Sockets von PipeWire und Wayland)
 allow systemd_user_runtime_dir_t user_tmp_t:sock_file { getattr unlink };
+
+gen_require(`
+	type kmod_t, systemd_sysusers_t, initrc_tmp_t, tmp_t;
+')
+# dracut stellt das Initramfs in einem temporären Verzeichnis zusammen und ruft dort depmod und systemd-sysusers auf.
+# Beide wechseln in ihre eigene Domäne und durften dieses Verzeichnis nicht betreten: dracut brach ab, nach einem
+# Kernel-Update fehlte das Initramfs. Das Verzeichnis gehört bei »sudo syp upgrade« dem Benutzer (user_tmp_t), beim
+# automatischen Update dem Dienst (initrc_tmp_t). Kernelmodule laden darf kmod_t von dort weiterhin nicht.
+userdom_manage_user_tmp_files(kmod_t)
+userdom_read_user_tmp_symlinks(kmod_t)
+manage_files_pattern(kmod_t, initrc_tmp_t, initrc_tmp_t)
+read_lnk_files_pattern(kmod_t, initrc_tmp_t, initrc_tmp_t)
+manage_files_pattern(systemd_sysusers_t, { tmp_t initrc_tmp_t }, initrc_tmp_t)
+read_lnk_files_pattern(systemd_sysusers_t, initrc_tmp_t, initrc_tmp_t)
+
+########################################
+# SSH-Server: Benutzer arbeiten wie nach der lokalen Anmeldung in unconfined_t. Die Reference Policy sieht für sshd
+# nur ihre eingeschränkten Benutzer vor; mit unserer Zuordnung (__default__ -> unconfined_u) endete jede Anmeldung
+# mit »/bin/bash: Permission denied«. Nur über pam_selinux (kein automatischer Wechsel für Hilfsprogramme von sshd).
+gen_require(`
+	type sshd_t, unconfined_t, init_t;
+')
+corecmd_shell_spec_domtrans(sshd_t, unconfined_t)
+allow sshd_t unconfined_t:process { signal signull };
+allow unconfined_t sshd_t:fd use;
+allow unconfined_t sshd_t:fifo_file rw_inherited_fifo_file_perms;
+allow unconfined_t sshd_t:process sigchld;
+# pam_faillock: Hat sudo den Zähler angelegt, gehört er Benutzer und Gruppe des Benutzers. Ohne dac_override (wie bei
+# login und bei Fedora) zählt sshd die Fehlversuche nicht, und die Sperre nach 5 Versuchen greift über SSH nicht.
+allow sshd_t self:capability dac_override;
+# wie bei login: sucht im Schlüsselbund von init, harmlos
+dontaudit sshd_t init_t:key search;

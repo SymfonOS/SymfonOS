@@ -1,19 +1,19 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "systemd"
-version = "257.8-1"
+version = "257.13-1"
 summary = "System- und Dienstverwaltung"
 license = "LGPL-2.1-or-later"
-url = "https://github.com/systemd/systemd/archive/v257.8/"
+url = "https://github.com/systemd/systemd/archive/v257.13/"
 depends = ["glibc", "acl", "libcap", "libxcrypt", "kmod", "util-linux", "openssl", "zstd", "xz", "lz4", "libelf", "linux-pam", "libselinux", "audit", "tpm2-tss", "cryptsetup", "libpwquality"]
 makedepends = ["meson", "python-jinja", "python-pyelftools", "gperf", "pkgconf", "coreutils"]
 provides = ["udev", "systemd-libs", "so:libsystemd.so.0", "so:libudev.so.1"]
 backup = ["etc/systemd/journald.conf", "etc/systemd/logind.conf", "etc/systemd/system.conf", "etc/systemd/resolved.conf", "etc/systemd/timesyncd.conf"]
 
 [[source]]
-url = "https://github.com/systemd/systemd/archive/v257.8/systemd-257.8.tar.gz"
-sha256 = "f280278161446fe3838bedb970c7b3998043ad107f7627735a81483218c6f6f9"
-filename = "systemd-257.8.tar.gz"
+url = "https://github.com/systemd/systemd/archive/v257.13/systemd-257.13.tar.gz"
+sha256 = "1eb7d5f9ff8a426ff880a3cded9ce819613ba8003ac5ddde9eca162f14ddabe7"
+filename = "systemd-257.13.tar.gz"
 
 [build]
 prepare = '''
@@ -26,7 +26,7 @@ meson setup "$S/_build" "$S" --prefix=/usr --buildtype=release -D default-dnssec
   -D man=disabled -D mode=release -D pam=enabled -D selinux=enabled -D audit=enabled \
   -D tpm2=enabled -D libcryptsetup=enabled -D pwquality=enabled -D bootloader=enabled -D efi=true \
   -D dev-kvm-mode=0660 -D nobody-group=nogroup \
-  -D sysupdate=disabled -D ukify=disabled -D docdir=/usr/share/doc/systemd-257.8 -D default-locale=C.UTF-8
+  -D sysupdate=disabled -D ukify=disabled -D docdir=/usr/share/doc/systemd-257.13 -D default-locale=C.UTF-8
 ninja -C "$S/_build"
 '''
 package = '''

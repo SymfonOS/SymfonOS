@@ -84,7 +84,9 @@ for v in 1-1 2-1; do
   printf '#!/bin/sh\necho %s\n' "$v" > "tree$v/usr/bin/symfonos-upgrade-probe"
   printf '#!/bin/sh\n# Update-Test %s: erzeugt nichts\nexit 0\n' "$v" > "tree$v/$G/symfonos-upgrade-probe"
   chmod 755 "tree$v/usr/bin/symfonos-upgrade-probe" "tree$v/$G/symfonos-upgrade-probe"
-  printf '{"name":"symfonos-upgrade-probe","version":"%s","arch":"x86_64","summary":"symfonOS Update-Test"}' "$v" > "info$v.json"
+  # post_upgrade läuft, wenn alle Dateien liegen, aber vor dem abschließenden restorecon: hält fest, welchen Kontext
+  # die neue Datei schon während der Transaktion hat (Dienste laden dann bereits neue Bibliotheken)
+  printf '{"name":"symfonos-upgrade-probe","version":"%s","arch":"x86_64","summary":"symfonOS Update-Test","scripts":{"post_upgrade":"stat -c %%C /%s/symfonos-upgrade-probe > /var/log/symfonos-upgrade-test.label"}}' "$v" "$G" > "info$v.json"
   syp pack "tree$v" "info$v.json" -o "out$v" -k upg.key >/dev/null
 done
 install -Dm644 upg.pub "$T/etc/syp/keys/upgrade-test.pub"

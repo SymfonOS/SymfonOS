@@ -12,6 +12,10 @@ i() { install -D -m "$1" "$2" "$D/$3"; }
 for f in pam.d/*; do i 644 "$f" "etc/pam.d/${f#pam.d/}"; done
 i 644 pwquality.conf etc/security/pwquality.conf.d/50-symfonos.conf
 i 644 faillock.conf etc/security/faillock.conf
+# Zähler der Fehlversuche beim Start anlegen: sonst entsteht das Verzeichnis bei der ersten Anmeldung mit dem Kontext
+# des jeweiligen Dienstes, und die anderen (z. B. sshd) dürfen die Fehlversuche nicht lesen und nicht zählen
+install -d "$D/usr/lib/tmpfiles.d"
+printf 'd /run/faillock 0755 root root -\nZ /run/faillock - - - -\n' > "$D/usr/lib/tmpfiles.d/symfonos-faillock.conf"
 
 # Kernel-Laufzeitparameter und gesperrte Module (Vorgaben unter /usr/lib, lokale Änderungen in /etc)
 i 644 sysctl.d/50-symfonos-hardening.conf usr/lib/sysctl.d/50-symfonos-hardening.conf
@@ -175,6 +179,8 @@ ConditionSecurity=selinux
 [Service]
 Type=oneshot
 ExecStart=/usr/sbin/setfiles -e /proc -e /sys -e /dev -e /run -F /etc/selinux/refpolicy/contexts/files/file_contexts /
+# setfiles bleibt auf einem Dateisystem: die Btrfs-Subvolumes einzeln
+ExecStart=/bin/sh -c 'for m in /home /var/log /var/cache; do ! mountpoint -q "$$m" || setfiles -F /etc/selinux/refpolicy/contexts/files/file_contexts "$$m" || exit 1; done'
 ExecStart=/usr/bin/rm -f /.autorelabel
 # der Installer startet ein ungelabeltes Ziel einmal permissive; danach gilt wieder enforcing
 ExecStart=/bin/sh -c 'if [ -e /.autorelabel-enforcing ]; then sed -i "s/^SELINUX=.*/SELINUX=enforcing/" /etc/selinux/config; rm -f /.autorelabel-enforcing; fi'

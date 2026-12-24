@@ -34,14 +34,14 @@ PKGS: list[dict] = []
 
 def pkg(name, version, sources, summary, license, depends=(), makedepends=(), style=None, flags="",
         pre="", post="", build=None, package=None, provides=(), backup=(), dir=None, rel=1, options=None,
-        scripts=None, arch=None, url=None, mf="", check=None):
+        scripts=None, arch=None, url=None, mf="", check=None, security=()):
     if isinstance(sources, (str, dict)):
         sources = [sources]
     PKGS.append(dict(name=name, version=f"{version}-{rel}", sources=list(sources), summary=summary,
                      license=license, depends=list(depends), makedepends=list(makedepends), style=style,
                      flags=flags, pre=pre, post=post, build=build, package=package, provides=list(provides),
                      backup=list(backup), dir=dir, options=options or {}, scripts=scripts or {}, arch=arch,
-                     url=url, mf=mf, check=check))
+                     url=url, mf=mf, check=check, security=list(security)))
 
 
 def nox(url):
@@ -65,12 +65,13 @@ pkg("icu", "77.1", {"url": "https://github.com/unicode-org/icu/releases/download
     build='cd "$S/source"\n./configure --prefix=/usr\nmake',
     package='cd "$S/source"\nmake DESTDIR="$DESTDIR" install',
     provides=["so:libicuuc.so.77", "so:libicui18n.so.77", "so:libicudata.so.77"])
-pkg("libxml2", "2.14.5", "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.5.tar.xz",
+pkg("libxml2", "2.15.4", "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz",
     "XML-Bibliothek", "MIT", ["glibc", "zlib", "xz", "icu", "readline"], style="autotools",
-    flags="--with-history --with-icu PYTHON=/usr/bin/python3",
+    flags="--with-history --with-icu --with-schematron --without-python",
+    # 2.15 statt 2.14: Korrekturen erscheinen nur noch dort (gleiche ABI). Python-Bindung: von nichts benutzt, bräuchte Doxygen
     post='sed \'/libs=/s/xml2.*/xml2"/\' -i "$DESTDIR/usr/bin/xml2-config"', provides=["so:libxml2.so.16"])
-pkg("libxslt", "1.1.43", "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz",
-    "XSLT-Bibliothek", "MIT", ["libxml2", "libgcrypt"], style="autotools")
+pkg("libxslt", "1.1.45", "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz",
+    "XSLT-Bibliothek", "MIT", ["libxml2", "libgcrypt"], style="autotools", flags="--without-python")
 pkg("docbook-xml", "4.5", "https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip", "DocBook-XML-DTD 4.5",
     "MIT", ["libxml2"], arch="any",
     package=r'''cd "$SRCDIR"
@@ -206,7 +207,7 @@ pkg("fuse3", "3.17.4", "https://github.com/libfuse/libfuse/releases/download/fus
     post='chmod u+s "$DESTDIR/usr/bin/fusermount3"', options={"hardening_reason": "fusermount3 ist setuid (wie bei Fedora)"})
 pkg("libseccomp", "2.6.0", "https://github.com/seccomp/libseccomp/releases/download/v2.6.0/libseccomp-2.6.0.tar.gz",
     "Seccomp-Filterbibliothek", "LGPL-2.1-only", ["glibc"], ["gperf"], style="autotools")
-pkg("bubblewrap", "0.11.0", "https://github.com/containers/bubblewrap/releases/download/v0.11.0/bubblewrap-0.11.0.tar.xz",
+pkg("bubblewrap", "0.11.1", "https://github.com/containers/bubblewrap/releases/download/v0.11.1/bubblewrap-0.11.1.tar.xz",
     "Sandbox-Werkzeug (Portale, Flatpak)", "LGPL-2.0-or-later", ["glibc", "libcap", "libselinux"], ["meson"],
     style="meson", flags="-Dman=disabled -Dselinux=enabled")
 pkg("hwdata", "0.398", {"url": "https://github.com/vcrhonek/hwdata/archive/v0.398/hwdata-0.398.tar.gz"},
@@ -229,10 +230,10 @@ pkg("libqalculate", "5.7.0", "https://github.com/Qalculate/libqalculate/releases
 # ---------------------------------------------------------------------------------------------------
 # Bilder, Schriften, Text
 # ---------------------------------------------------------------------------------------------------
-pkg("libpng", "1.6.50", ["https://downloads.sourceforge.net/libpng/libpng-1.6.50.tar.xz",
-                         nox("https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.47-apng.patch.gz")],
+pkg("libpng", "1.6.59", ["https://downloads.sourceforge.net/libpng/libpng-1.6.59.tar.xz",
+                         nox("https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.59-apng.patch.gz")],
     "PNG-Bibliothek (mit APNG)", "libpng-2.0", ["zlib"], style="autotools",
-    pre="gzip -cd ../libpng-1.6.47-apng.patch.gz | patch -p1", provides=["so:libpng16.so.16"])
+    pre="gzip -cd ../libpng-1.6.59-apng.patch.gz | patch -p1", provides=["so:libpng16.so.16"])
 pkg("opencv", "4.12.0", {"url": "https://github.com/opencv/opencv/archive/4.12.0/opencv-4.12.0.tar.gz",
                           "filename": "opencv-4.12.0.tar.gz"},
     "Bildverarbeitung (OpenCV, nur core und imgproc)", "Apache-2.0", ["zlib", "gcc"], ["cmake"], style="cmake",
@@ -717,13 +718,13 @@ pkg("dav1d", "1.5.1", "https://downloads.videolan.org/pub/videolan/dav1d/1.5.1/d
     flags="-Denable_tests=false -Denable_tools=false")
 pkg("libass", "0.17.4", "https://github.com/libass/libass/releases/download/0.17.4/libass-0.17.4.tar.xz",
     "Untertitel-Darstellung", "ISC", ["freetype", "fribidi", "fontconfig", "harfbuzz"], ["nasm"], style="autotools")
-pkg("ffmpeg", "7.1.1", ["https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
+pkg("ffmpeg", "7.1.6", ["https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz",
                         nox(BLFS_PATCH + "ffmpeg-7.1.1-chromium_method-1.patch")],
     "Audio- und Video-Werkzeugkasten (FFmpeg)", "GPL-3.0-or-later",
     ["libaom", "dav1d", "libass", "freetype", "lame", "libvpx", "opus", "libvorbis", "x264", "x265", "alsa-lib",
      "libva", "libdrm", "libwebp", "openssl", "zlib", "bzip2", "xz", "pulseaudio", "libxcb",
      "vulkan-loader", "openjpeg", "speexdsp", "libxv", "sdl2"],
-    ["nasm", "vulkan-headers", "glslang"], dir="ffmpeg-7.1.1",
+    ["nasm", "vulkan-headers", "glslang"], dir="ffmpeg-7.1.6",
     pre="patch -Np1 -i ../ffmpeg-7.1.1-chromium_method-1.patch",
     build=r'''cd "$S"
 ./configure --prefix=/usr --enable-gpl --enable-version3 --disable-static --enable-shared --disable-debug \
@@ -733,7 +734,7 @@ pkg("ffmpeg", "7.1.1", ["https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
   --disable-doc --ignore-tests=enhanced-flv-av1
 make''',
     package='cd "$S"\nmake DESTDIR="$DESTDIR" install',
-    provides=["so:libavcodec.so.61", "so:libavformat.so.61", "so:libavutil.so.59", "so:libswscale.so.8"], rel=3)
+    provides=["so:libavcodec.so.61", "so:libavformat.so.61", "so:libavutil.so.59", "so:libswscale.so.8"])
 # Videoplayer mpv (libmpv für Haruna). libplacebo braucht fast_float (Header) und den GL-Lader-Generator glad 2,
 # die im Git-Archiv als Submodule fehlen; beide werden als eigene Quellen nach 3rdparty/ verlinkt.
 pkg("libplacebo", "7.351.0",
@@ -956,7 +957,7 @@ pkg("libcap-ng", "0.8.5", "https://people.redhat.com/sgrubb/libcap-ng/libcap-ng-
     "POSIX-Capabilities (OpenVPN)", "LGPL-2.1-or-later", ["glibc"], style="autotools",
     flags="--disable-static --without-python3")
 # ab 2.6.15 verträgt sich die mitgelieferte DCO-Schnittstelle mit den Kernel-Headern ab 6.16 (ovpn)
-pkg("openvpn", "2.6.16", "https://github.com/OpenVPN/openvpn/releases/download/v2.6.16/openvpn-2.6.16.tar.gz",
+pkg("openvpn", "2.6.24", "https://github.com/OpenVPN/openvpn/releases/download/v2.6.24/openvpn-2.6.24.tar.gz",
     "VPN (OpenVPN)", "GPL-2.0-only WITH openvpn-openssl-exception", ["openssl", "lzo", "lz4", "libcap-ng", "libnl",
                                                                     "systemd", "linux-pam"],
     ["python-docutils"], style="autotools",
@@ -1025,7 +1026,7 @@ PY''', rel=2)
 pkg("xdg-dbus-proxy", "0.1.6", "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.6/xdg-dbus-proxy-0.1.6.tar.xz",
     "D-Bus-Filter für Sandboxen (Flatpak)", "LGPL-2.1-or-later", ["glib2"], ["meson"], style="meson",
     flags="-Dman=disabled -Dtests=false")
-pkg("flatpak", "1.16.1", ["https://github.com/flatpak/flatpak/releases/download/1.16.1/flatpak-1.16.1.tar.xz",
+pkg("flatpak", "1.16.6", ["https://github.com/flatpak/flatpak/releases/download/1.16.6/flatpak-1.16.6.tar.xz",
                           nox("https://dl.flathub.org/repo/flathub.flatpakrepo")],
     "Programme in Sandboxen (Flatpak), mit Flathub als Quelle", "LGPL-2.1-or-later",
     ["glib2", "libarchive", "curl", "libxml2", "zstd", "systemd", "polkit", "fuse3", "libxau", "ostree", "json-glib",
@@ -1094,9 +1095,9 @@ SYS''', backup=["etc/avahi/avahi-daemon.conf"], rel=2)
 pkg("nss-mdns", "0.15.1", "https://github.com/lathiat/nss-mdns/releases/download/v0.15.1/nss-mdns-0.15.1.tar.gz",
     "mDNS-Namensauflösung (.local) über Avahi", "LGPL-2.1-or-later", ["glibc", "avahi"], style="autotools",
     flags="--disable-tests")
-pkg("cups", "2.4.14", "https://github.com/OpenPrinting/cups/releases/download/v2.4.14/cups-2.4.14-source.tar.gz",
+pkg("cups", "2.4.21", "https://github.com/OpenPrinting/cups/releases/download/v2.4.21/cups-2.4.21-source.tar.gz",
     "Drucksystem (CUPS)", "Apache-2.0", ["gnutls", "dbus", "avahi", "linux-pam", "libusb", "systemd", "zlib", "acl"],
-    style="autotools", dir="cups-2.4.14",
+    style="autotools", dir="cups-2.4.21",
     # Verwaltung von Druckern für Mitglieder von wheel (wie sudo), ohne root-Passwort
     flags="--libdir=/usr/lib --with-rundir=/run/cups --with-system-groups='lpadmin wheel' --with-cups-user=lp "
           "--with-cups-group=lp --with-tls=gnutls --with-dnssd=avahi --enable-libusb --with-systemd=/usr/lib/systemd/system "
@@ -2083,7 +2084,7 @@ pkg("ruby", "3.4.5", "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.5.tar.xz
 pkg("libpsl", "0.21.5", "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz",
     "Public Suffix List (Cookies, Domains)", "MIT", ["icu"], ["python"], style="autotools",
     flags="--enable-runtime=libicu --enable-builtin --disable-man")
-pkg("nghttp2", "1.66.0", "https://github.com/nghttp2/nghttp2/releases/download/v1.66.0/nghttp2-1.66.0.tar.xz",
+pkg("nghttp2", "1.72.0", "https://github.com/nghttp2/nghttp2/releases/download/v1.72.0/nghttp2-1.72.0.tar.xz",
     "HTTP/2-Bibliothek", "MIT", ["glibc"], style="autotools", flags="--enable-lib-only")
 pkg("glib-networking", "2.80.1", "https://download.gnome.org/sources/glib-networking/2.80/glib-networking-2.80.1.tar.xz",
     "TLS für GIO (GnuTLS)", "LGPL-2.1-or-later", ["glib2", "gnutls"], ["meson"], style="meson",
@@ -2316,6 +2317,41 @@ for _p in PKGS:
         _v, _r = _p["version"].rsplit("-", 1)
         _p["version"] = f"{_v}-{int(_r) + 1}"
 
+# In dieser Version behobene Lücken laut Änderungsliste des Projekts (→ syp audit, automatische Sicherheitsupdates).
+# Bei der nächsten Version durch deren Lücken ersetzen.
+SECURITY = {
+    "cups": [
+        "CVE-2025-58436", "CVE-2025-61915", "CVE-2026-27447", "CVE-2026-34978", "CVE-2026-34979",
+        "CVE-2026-34980", "CVE-2026-34990", "CVE-2026-39314", "CVE-2026-39316", "CVE-2026-41079",
+        "CVE-2026-55453", "CVE-2026-55467", "CVE-2026-55480", "CVE-2026-61702", "CVE-2026-87875",
+        "CVE-2026-87876", "CVE-2026-105326", "CVE-2026-107655", "CVE-2026-107885", "CVE-2026-107886",
+        "CVE-2026-107888", "CVE-2026-107890", "CVE-2026-118978"],
+    "ffmpeg": [
+        "CVE-2025-1594", "CVE-2025-9951", "CVE-2025-59728", "CVE-2025-59731", "CVE-2025-59732",
+        "CVE-2025-59733", "CVE-2025-71476", "CVE-2026-66037", "CVE-2026-75146",
+        "CVE-2026-107698", "CVE-2026-144455", "CVE-2026-144456", "CVE-2026-154745", "CVE-2026-154749",
+        "CVE-2026-154755"],
+    "flatpak": [
+        "CVE-2026-34078", "CVE-2026-34079"],
+    "libpng": [
+        "CVE-2025-64505", "CVE-2025-64506", "CVE-2025-64720", "CVE-2025-65018", "CVE-2025-66293",
+        "CVE-2026-22695", "CVE-2026-22801", "CVE-2026-25646", "CVE-2026-33416", "CVE-2026-33636",
+        "CVE-2026-34757", "CVE-2026-46675"],
+    "libxml2": [
+        "CVE-2025-10911", "CVE-2026-0989", "CVE-2026-0990", "CVE-2026-0992",
+        "CVE-2026-1757"],
+    "libxslt": [
+        "CVE-2025-7424", "CVE-2025-11731"],
+    "openvpn": [
+        "CVE-2025-13751", "CVE-2026-11771", "CVE-2026-12932", "CVE-2026-12996", "CVE-2026-13117",
+        "CVE-2026-13122", "CVE-2026-13698", "CVE-2026-35058", "CVE-2026-40215", "CVE-2026-63649",
+        "CVE-2026-81738", "CVE-2026-81830", "CVE-2026-82312", "CVE-2026-84226", "CVE-2026-84256",
+        "CVE-2026-84471", "CVE-2026-84732", "CVE-2026-84790", "CVE-2026-135412", "CVE-2026-142094"],
+}
+for _p in PKGS:
+    if _p["name"] in SECURITY:
+        _p["security"] = SECURITY[_p["name"]]
+
 
 def render(p: dict, sums: dict) -> str:
     L = ["# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md", GENERATED, "[package]",
@@ -2336,6 +2372,8 @@ def render(p: dict, sums: dict) -> str:
         L.append(f"provides = {arr(p['provides'])}")
     if p["backup"]:
         L.append(f"backup = {arr(p['backup'])}")
+    if p["security"]:
+        L.append(f"security = {arr(p['security'])}")
     for s in p["sources"]:
         s = {"url": s} if isinstance(s, str) else dict(s)
         L.append("")

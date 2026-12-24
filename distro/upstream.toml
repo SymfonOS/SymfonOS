@@ -1,0 +1,159 @@
+# Release-Tags der Projekte für tools/upstream-updates.py (Workflow »Updates«)
+# kritisch: verarbeitet Daten aus dem Netz oder läuft mit Systemrechten; fehlende Korrekturen lassen die Prüfung scheitern
+# repo: Git-Repo, wenn es sich nicht aus der Quelladresse ergibt · tag: Vorlage der Tags mit {v}
+# reihe: Zahl der Stellen, die bei einer Korrektur gleich bleiben (Standard: alle bis auf die letzte)
+# ende: ab diesem Tag pflegt das Projekt die Reihe nicht mehr
+
+[linux]
+kritisch = true
+repo = "https://github.com/gregkh/linux"
+tag = "v{v}"
+reihe = 2
+
+[openssl]
+kritisch = true
+tag = "openssl-{v}"
+reihe = 2
+
+[openssh]
+kritisch = true
+repo = "https://github.com/openssh/openssh-portable"
+tag = "V_{v}"
+reihe = 1
+
+[curl]
+kritisch = true
+repo = "https://github.com/curl/curl"
+tag = "curl-{v}"
+reihe = 1
+
+[python]
+kritisch = true
+repo = "https://github.com/python/cpython"
+tag = "v{v}"
+reihe = 2
+
+[systemd]
+kritisch = true
+tag = "v{v}"
+reihe = 1
+
+[libxml2]
+kritisch = true
+repo = "https://github.com/GNOME/libxml2"
+tag = "v{v}"
+# Korrekturen erscheinen nur in der neuesten 2.x-Reihe (2.14 bekam seit September 2025 keine mehr)
+reihe = 1
+
+[libxslt]
+kritisch = true
+repo = "https://github.com/GNOME/libxslt"
+tag = "v{v}"
+reihe = 2
+
+[glib2]
+kritisch = true
+repo = "https://github.com/GNOME/glib"
+tag = "{v}"
+reihe = 2
+
+[sudo]
+kritisch = true
+repo = "https://github.com/sudo-project/sudo"
+tag = "v{v}"
+reihe = 3
+
+[sqlite]
+kritisch = true
+repo = "https://github.com/sqlite/sqlite"
+tag = "version-{v}"
+reihe = 2
+
+[expat]
+kritisch = true
+tag = "R_{v}"
+reihe = 1
+
+[flatpak]
+kritisch = true
+tag = "{v}"
+reihe = 2
+
+[libarchive]
+kritisch = true
+tag = "v{v}"
+reihe = 2
+
+[libpng]
+kritisch = true
+repo = "https://github.com/pnggroup/libpng"
+tag = "v{v}"
+reihe = 2
+
+[cups]
+kritisch = true
+tag = "v{v}"
+reihe = 2
+
+[xz]
+kritisch = true
+tag = "v{v}"
+reihe = 2
+
+[util-linux]
+kritisch = true
+repo = "https://github.com/util-linux/util-linux"
+tag = "v{v}"
+reihe = 2
+
+[nghttp2]
+kritisch = true
+tag = "v{v}"
+reihe = 1
+
+[bubblewrap]
+kritisch = true
+tag = "v{v}"
+reihe = 2
+
+[polkit]
+kritisch = true
+tag = "{v}"
+reihe = 0
+
+[shadow]
+kritisch = true
+tag = "{v}"
+reihe = 2
+
+[linux-pam]
+kritisch = true
+tag = "v{v}"
+reihe = 2
+
+[openvpn]
+kritisch = true
+tag = "v{v}"
+reihe = 2
+
+[ghostscript]
+kritisch = true
+reihe = 2
+
+[wpewebkit]
+kritisch = true
+repo = "https://github.com/WebKit/WebKit"
+tag = "wpewebkit-{v}"
+reihe = 2
+
+[qt6-webengine]
+kritisch = true
+repo = "https://github.com/qt/qtwebengine"
+tag = "v{v}"
+reihe = 2
+
+[ffmpeg]
+kritisch = true
+repo = "https://github.com/FFmpeg/FFmpeg"
+tag = "n{v}"
+reihe = 2

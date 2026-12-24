@@ -33,6 +33,11 @@ case $(cat "$PHASE" 2>/dev/null) in
       ctx=$(stat -c %C "$GEN")
       [[ $ctx == *:systemd_generator_exec_t:* ]] || fail "SELinux-Label nach dem Update: $GEN hat $ctx"
       echo "UPGRADE-TEST label $GEN $ctx"
+      # Kontext mitten in der Transaktion (post_upgrade des Testpakets, siehe tools/install-test.sh): Bis zum Ende
+      # falsch gelabelte Bibliotheken ließen während eines OpenSSL-Updates keinen Dienst mehr starten.
+      mid=$(cat /var/log/symfonos-upgrade-test.label 2>/dev/null)
+      [[ $mid == *:systemd_generator_exec_t:* ]] || fail "SELinux-Label während des Updates: $GEN hatte »$mid«"
+      echo "UPGRADE-TEST label während der Transaktion $mid"
     fi
     snap=$(ls -d /.snapshots/syp-*-pre 2>/dev/null | tail -1)
     [[ -n $snap ]] || fail "kein Snapshot vor dem Update in /.snapshots"

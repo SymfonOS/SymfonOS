@@ -192,10 +192,19 @@ def test_secureboot_microsoft_certs(tmp_path):
     assert esl.count(uuid.UUID("77fa9abd-0359-4d32-bd60-28f4e78f784b").bytes_le) == 5
 
 
+def test_sshd_accepts_crypto_policy():
+    # sshd bricht mit »Bad key types« ab, wenn hier Zertifikatstypen stehen: eine CA unterschreibt mit einem
+    # gewöhnlichen Schlüssel (der SSH-Server startete deshalb bis Dezember 2026 gar nicht)
+    for p in ("DEFAULT", "FUTURE", "LEGACY"):
+        s = (SEC / "crypto" / p / "openssh-server.config").read_text()
+        line = [z for z in s.splitlines() if z.startswith("CASignatureAlgorithms ")]
+        assert len(line) == 1 and "-cert-" not in line[0], p
+
+
 def test_install_layout(tmp_path):
     run(SEC / "install.sh", tmp_path)
     for f in ("etc/pam.d/system-auth", "etc/pam.d/sudo", "etc/security/pwquality.conf.d/50-symfonos.conf",
-              "etc/security/faillock.conf", "usr/lib/sysctl.d/50-symfonos-hardening.conf",
+              "etc/security/faillock.conf", "usr/lib/tmpfiles.d/symfonos-faillock.conf", "usr/lib/sysctl.d/50-symfonos-hardening.conf",
               "usr/lib/modprobe.d/50-symfonos-blacklist.conf", "etc/nftables.conf",
               "usr/lib/systemd/system/nftables.service", "etc/audit/rules.d/50-symfonos.rules",
               "etc/ssh/sshd_config.d/50-symfonos.conf", "etc/sudoers.d/00-symfonos",

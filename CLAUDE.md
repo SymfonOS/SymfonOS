@@ -63,6 +63,7 @@ Auto-Modus ab, also nicht versuchen.
 | CI | `ci.yml` | `17 3` + PRs | pytest, lint (Check-Run `test`) |
 | Karma-Seite | `karma-page.yml` | `23 */3` | GitHub-Pages-Seite für Karma/Freigaben testing → stable |
 | Quellsignaturen | `quellsignaturen.yml` | `23 4 * * 1` | Upstream-GPG-Prüfung aller Pakete |
+| Updates | `updates.yml` | `47 4 * * 1` | veraltete Pakete gegen Upstream-Tags (`tools/upstream-updates.py`); rot = Sicherheitsupdate fehlt |
 | Nachbau | `nachbau.yml` | `37 3 * * 3` | unabhängiger Nachbau (Umgebung aus testing, Vergleich mit stable); Eingabe `pakete` |
 | Nachbau-Berichte | `nachbau-berichte.yml` | Issues | wertet Nachbau-Berichte Dritter aus |
 | Modell-Pins | `modell-pins.yml` | `17 5 * * 2` | prüft die festgelegten KI-Modelle des Assistenten |
