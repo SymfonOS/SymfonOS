@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.20)
+policy_module(symfonos, 1.21)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -259,3 +259,11 @@ dontaudit sshd_t init_t:key search;
 # Von Hand angelegtes ~/.ssh (mkdir, Dateimanager) bekommt gleich sein eigenes Label. Als gewöhnliches user_home_t
 # dürfte sshd die authorized_keys nicht lesen, und die Anmeldung mit Schlüssel scheiterte ohne erkennbaren Grund.
 userdom_user_home_dir_filetrans(unconfined_t, ssh_home_t, dir, ".ssh")
+
+# bootctl set-default (kernel-hook nach einem Kernel-Update): Der Kernel schützt EFI-Variablen mit dem Attribut
+# »immutable«; bootctl muss es zum Ändern und Löschen kurz abnehmen. Schreiben darf bootloader_t sie ohnehin.
+gen_require(`
+	type bootloader_t;
+	class capability linux_immutable;
+')
+allow bootloader_t self:capability linux_immutable;
