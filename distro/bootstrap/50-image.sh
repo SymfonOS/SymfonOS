@@ -129,6 +129,11 @@ CONF
 grep -qw symfonos.apptest /proc/cmdline || exit 0
 log() { logger -t symfonos-apptest -- "$*"; }
 sleep 90   # Bildschirmfoto der leeren Arbeitsfläche abwarten
+# … und den Eingabetest: Er legt am Ende ~/fertig an. Sonst nimmt das erste Programm der Konsole mitten im Tippen
+# den Fokus weg (25.12.2026, Krita). Scheitert die Eingabe, geht es nach zweieinhalb Minuten trotzdem weiter
+if grep -qw symfonos.inputtest /proc/cmdline; then
+  for _ in $(seq 150); do [ -e ~/fertig ] && break; sleep 1; done
+fi
 log "beginn"
 for app in krita blender kdenlive ardour9 symfonos-store symfonos-design syp-convert-gui symfonos-assist-gui \
            dolphin okular; do
