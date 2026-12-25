@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.19)
+policy_module(symfonos, 1.20)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -97,7 +97,8 @@ allow cupsd_t etc_t:dir { add_name write };
 # Anmeldung: logind (systemd ≥ 256) übernimmt den pidfd des Anmeldeprozesses; die Reference Policy erlaubt das
 # nur für sshd und login, nicht für den Anmeldebildschirm. Ohne Regel trennt sd-bus logind beim Empfang des
 # Deskriptors vom Bus (pam_systemd: »Message recipient disconnected«) und die Plasma-Sitzung startet nicht.
-allow { systemd_logind_t system_dbusd_t } xdm_t:fd use;
+# Dasselbe gilt für »su -« aus einer Root-Shell außerhalb einer Sitzung (»Failed to create session«).
+allow { systemd_logind_t system_dbusd_t } { xdm_t unconfined_t }:fd use;
 
 # NetworkManager beobachtet Sitzungen und Benutzer über /run/systemd (sonst »logind monitor: -13«)
 allow NetworkManager_t { systemd_sessions_runtime_t systemd_logind_runtime_t systemd_machined_runtime_t }:dir watch;
@@ -255,3 +256,6 @@ allow unconfined_t sshd_t:process sigchld;
 allow sshd_t self:capability dac_override;
 # wie bei login: sucht im Schlüsselbund von init, harmlos
 dontaudit sshd_t init_t:key search;
+# Von Hand angelegtes ~/.ssh (mkdir, Dateimanager) bekommt gleich sein eigenes Label. Als gewöhnliches user_home_t
+# dürfte sshd die authorized_keys nicht lesen, und die Anmeldung mit Schlüssel scheiterte ohne erkennbaren Grund.
+userdom_user_home_dir_filetrans(unconfined_t, ssh_home_t, dir, ".ssh")
