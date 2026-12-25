@@ -341,6 +341,11 @@ CHECKS = [
      "ssh $s 127.0.0.1 'id -Z' && ! ssh $s root@127.0.0.1 true && stat -c %C /run/faillock && echo ssh-ok; "
      "journalctl -u sshd -o cat --no-pager | tail -n 4; sudo systemctl stop sshd; rm -f /tmp/sshk*", 120,
      r"(?s)^disabled\b.*unconfined_t.*faillog_t.*^ssh-ok$", None),
+    ("ping", "ping -c 1 127.0.0.1", 30, r"1 packets received", None),      # brauchte /etc/protocols (iana-etc)
+    # OpenVPN lief ohne CONFIG_TUN nie; die übrigen braucht NetworkManager für IPsec, L2TP, DSL und Mobilfunk
+    ("Kernelmodule für VPN und Mobilfunk", "f=; for m in tun esp4 l2tp_ppp pppoe ppp_mppe qmi_wwan cdc_mbim; do "
+     "sudo modprobe $m || f=\"$f $m\"; done; [ -z \"$f\" ] && [ -c /dev/net/tun ] && echo alle-da || echo \"fehlt:$f\"",
+     60, r"^alle-da$", None),
     ("Dienste Basis", "systemctl is-active systemd-networkd systemd-resolved systemd-timesyncd auditd", 60,
      None, "base"),
     ("Dienste Desktop", "systemctl is-active sddm NetworkManager systemd-resolved avahi-daemon cups.socket", 60,

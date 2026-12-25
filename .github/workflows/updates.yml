@@ -27,7 +27,7 @@ jobs:
           { echo "## Veraltete Pakete"; echo; cat updates.md; } >> "$GITHUB_STEP_SUMMARY"
           case "$rc" in
             0) ;;
-            1) echo "::error title=Sicherheitsupdates fehlen::$(grep -c 'kritisch\*\*' updates.md) kritische Pakete in der Liste – siehe Zusammenfassung des Laufs" ;;
+            1) echo "::error title=Sicherheitsupdates fehlen::$(tail -n 1 updates.md) – siehe Zusammenfassung des Laufs" ;;
             # 2 = ein kritisches Paket ließ sich nicht prüfen (Projektserver nicht erreichbar)
             2) echo "::warning title=Updates::nicht alle kritischen Pakete prüfbar"; rc=0 ;;
           esac

@@ -1,15 +1,16 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "linux"
-version = "6.16.1-7"
+version = "6.18.71-1"
 summary = "Linux-Kernel (symfonOS-Konfiguration)"
 license = "GPL-2.0-only"
 url = "https://www.kernel.org/pub/linux/kernel/v6.x/"
-depends = ["kmod", "dracut", "linux-firmware", "sof-firmware"]
+# symfonos-selinux: ältere Fassungen verbieten dracut unter enforcing das Initramfs; der neue Kernel startete dann nicht
+depends = ["kmod", "dracut", "linux-firmware", "sof-firmware", "symfonos-selinux>=1.0-19"]
 makedepends = ["bc", "libelf", "openssl", "flex", "bison", "perl", "cpio", "python"]
 [[source]]
-url = "https://www.kernel.org/pub/linux/kernel/v6.x/linux-6.16.1.tar.xz"
-sha256 = "ea43491bc7ace1e414b3b2d957f8cf96e7049155123f0acce798accf8da1acba"
+url = "https://www.kernel.org/pub/linux/kernel/v6.x/linux-6.18.71.tar.xz"
+sha256 = "d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536"
 [[source]]
 path = "symfonos.config"
 extract = false
@@ -17,7 +18,7 @@ extract = false
 path = "config-pruefen.py"
 extract = false
 [build]
-dir = "linux-6.16.1"
+dir = "linux-6.18.71"
 build = '''
 cd "$S"
 make mrproper

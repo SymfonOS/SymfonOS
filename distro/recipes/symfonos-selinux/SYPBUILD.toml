@@ -1,7 +1,7 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "symfonos-selinux"
-version = "1.0-19"
+version = "1.0-20"
 summary = "symfonOS-Ergänzungen zur SELinux Reference Policy (Desktop ohne Verweigerungen)"
 license = "GPL-3.0-or-later"
 depends = ["selinux-refpolicy", "policycoreutils"]
@@ -48,5 +48,10 @@ if selinuxenabled 2>/dev/null; then load_policy || true; fi
 # Bis symfonos-installer 1.0-15 ließ die Installation Heimverzeichnisse auf home_root_t; einmalig berichtigen
 for h in /home/*/; do
   case $(stat -c %C "$h" 2>/dev/null) in *:home_root_t:*) restorecon -R "$h" || true ;; esac
+done
+# Bis 1.0-19 bekam ein von Hand angelegtes ~/.ssh das Label user_home_t, sshd durfte die Schlüssel nicht lesen
+for h in /home/*/.ssh; do
+  [ -L "$h" ] && continue
+  case $(stat -c %C "$h" 2>/dev/null) in *:user_home_t:*) restorecon -R "$h" || true ;; esac
 done
 '''

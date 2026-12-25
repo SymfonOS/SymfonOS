@@ -1,11 +1,12 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "inetutils"
-version = "2.6-1"
+version = "2.6-2"
 summary = "ping, hostname, ftp, telnet"
 license = "GPL-3.0-or-later"
 url = "https://ftp.gnu.org/gnu/inetutils/"
-depends = ["glibc", "ncurses", "libcap"]
+# iana-etc: ping sucht »icmp« in /etc/protocols (sonst »unknown protocol icmp«)
+depends = ["glibc", "ncurses", "libcap", "iana-etc"]
 
 [[source]]
 url = "https://ftp.gnu.org/gnu/inetutils/inetutils-2.6.tar.xz"
