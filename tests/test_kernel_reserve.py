@@ -27,7 +27,9 @@ def system(tmp_path):
         "uname": f'cat "{tmp_path}/laufend"',
         "dracut": f'for z; do :; done; echo "dracut $z" >> "{log}"; echo neu > "$z"',
         "grub-mkconfig": f'echo grub-mkconfig >> "{log}"',
-        "bootctl": "exit 0", "symfonos-secureboot": "exit 0",
+        "grub-editenv": f'echo "grub-editenv $2 $3" >> "{log}"',
+        "bootctl": f'[ "$1" != set-default ] || echo "bootctl set-default [$2]" >> "{log}"',
+        "symfonos-secureboot": "exit 0",
     }.items():
         (b / name).write_text(f"#!/bin/sh\n{text}\n")
         (b / name).chmod(0o755)
@@ -143,6 +145,31 @@ def test_aufraeumen_nach_sieben_tagen(system, weg):
     s.laeuft(NEU)
     assert ("grub-mkconfig" in s.hook("--aufraeumen")) == (weg == "grub")
     assert not start.exists() and not (s.mod / ALT).exists() and (s.mod / NEU / "vmlinuz").exists()
+
+
+@pytest.mark.parametrize("weg,gemerkt,zurueck", [
+    ("uefi", f"symfonos-{ALT}.efi", True), ("uefi", "auto-windows", False),
+    ("grub", f"gnulinux-advanced-1a2b>gnulinux-{ALT}-advanced-1a2b", True),
+    ("grub", "osprober-efi-ABCD", False), ("grub", "gnulinux-simple-1a2b", False),
+])
+def test_gemerkter_alter_kernel_wird_zurueckgesetzt(system, weg, gemerkt, zurueck):
+    """Sonst startete nach dem Update dauerhaft der alte Kernel, und weil er läuft, würde er nie entfernt."""
+    s = system
+    if weg == "uefi":
+        efi(s)
+        v = s.root / "sys/firmware/efi/efivars/LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f"
+        v.parent.mkdir(parents=True)
+        v.write_bytes(b"\x07\0\0\0" + (gemerkt + "\0").encode("utf-16-le"))
+        aufruf = "bootctl set-default []"
+    else:
+        (s.root / "boot/grub").mkdir(parents=True)
+        (s.root / "boot/grub/grubenv").write_text(f"# GRUB Environment Block\nsaved_entry={gemerkt}\n####")
+        aufruf = "grub-editenv unset saved_entry"
+    s.hook()
+    assert aufruf not in s.hook()                        # derselbe Kernel (z. B. Firmware-Update): Auswahl bleibt
+    s.update("6.16.1-7", "6.18.71-2", ALT, NEU)
+    assert (aufruf in s.hook()) == zurueck
+    assert aufruf not in s.hook()
 
 
 def test_syp_uebernimmt_reserve_beim_zurueckgehen(tmp_path):

@@ -15,6 +15,7 @@ set -eu
 R=${KERNEL_HOOK_ROOT:-}      # nur für Tests
 MOD=$R/usr/lib/modules
 RESERVE_TAGE=7
+neu=0
 
 ESP=""
 for d in "$R/efi" "$R/boot/efi" "$R/boot"; do
@@ -35,6 +36,21 @@ verwaiste_entfernen() {
       k=${f##*/vmlinuz-}
       [ -d "$MOD/$k" ] || rm -f "$f" "$R/boot/initramfs-$k.img"
     done
+  fi
+}
+
+# Ein neuer Kernel ist da: Hat sich das Startmenü einen bestimmten symfonOS-Kernel als Standard gemerkt (GRUB nach
+# jeder Auswahl, systemd-boot mit der Taste d), startete sonst weiter der alte. Er liefe dann auch nach sieben Tagen
+# noch, würde nie entfernt, und Sicherheitsupdates des Kernels blieben wirkungslos. Andere Systeme bleiben Standard.
+standard_zuruecksetzen() {
+  if [ -n "$ESP" ]; then
+    v=$R/sys/firmware/efi/efivars/LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+    [ -r "$v" ] || return 0
+    case $(tr -cd '[:print:]' < "$v") in symfonos-*.efi) bootctl set-default "" || true ;; esac
+  else
+    e=$R/boot/grub/grubenv
+    [ -r "$e" ] || return 0
+    case $(sed -n 's/^saved_entry=//p' "$e") in *gnulinux-*-symfonos-advanced-*) grub-editenv "$e" unset saved_entry ;; esac
   fi
 }
 
@@ -66,12 +82,14 @@ if [ -n "$ESP" ]; then
     out="$ESP/EFI/Linux/symfonos-$k.efi"
     # Reserve nur neu erzeugen, wenn sich die Kommandozeile geändert hat (z. B. lockdown= mit Secure Boot)
     if [ -e "$d/.syp-reserve" ] && [ -e "$out" ] && [ -z "$(find "$R/etc/kernel/cmdline" -newer "$out")" ]; then continue; fi
+    if [ ! -e "$out" ] && [ ! -e "$d/.syp-reserve" ]; then neu=1; fi
     tmp="$out.new"
     dracut --force --quiet --uefi --kver "$k" --kernel-cmdline "$(tr -s '\n' ' ' < "$R/etc/kernel/cmdline")" "$tmp"
     if command -v symfonos-secureboot >/dev/null; then symfonos-secureboot sign --if-keys "$tmp"; fi
     mv -f "$tmp" "$out"
   done
   verwaiste_entfernen
+  if [ $neu = 1 ]; then standard_zuruecksetzen; fi
   # Bootloader nach einem systemd-Update neu signieren (nur, wenn eigene Schlüssel existieren)
   if command -v symfonos-secureboot >/dev/null; then symfonos-secureboot sign --if-keys; fi
   exit 0
@@ -81,7 +99,9 @@ for d in "$MOD"/*/; do
   k=$(basename "$d")
   [ -f "$d/vmlinuz" ] || continue
   if [ -e "$d/.syp-reserve" ] && [ -e "$R/boot/vmlinuz-$k" ] && [ -e "$R/boot/initramfs-$k.img" ]; then continue; fi
+  if [ ! -e "$R/boot/vmlinuz-$k" ] && [ ! -e "$d/.syp-reserve" ]; then neu=1; fi
   install -Dm644 "$d/vmlinuz" "$R/boot/vmlinuz-$k"
   dracut --force --kver "$k" "$R/boot/initramfs-$k.img"
 done
 verwaiste_entfernen
+if [ $neu = 1 ]; then standard_zuruecksetzen; fi
