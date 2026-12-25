@@ -18,7 +18,7 @@ Was dabei passiert:
 - Das bisherige `@` wird in `@.vor-rollback-<Zeit>` umbenannt und bleibt vollständig erhalten.
 - Eine beschreibbare Kopie des Snapshots wird zum neuen `@`. Das laufende System ändert sich bis zum Neustart nicht.
 - `/home`, `/var/log` und `/var/cache` sind eigene Subvolumes und bleiben unberührt.
-- Mit GRUB liegen Kernel und initramfs in `/boot` innerhalb von `@` und werden mit zurückgesetzt. Mit systemd-boot liegen sie auf der EFI-Partition und bleiben auf dem neuen Stand.
+- Mit GRUB liegen Kernel und initramfs in `/boot` innerhalb von `@` und werden mit zurückgesetzt. Mit systemd-boot liegen sie auf der EFI-Partition und bleiben auf dem neuen Stand. War ein Kernel-Update dabei, beim nächsten Start im Startmenü den vorigen Kernel wählen: Nur er passt zu den zurückgesetzten Modulen.
 
 Läuft der zurückgesetzte Stand, kann der alte gelöscht werden: Oberste Ebene einhängen (`sudo mount -o subvolid=5 /dev/<wurzel> /mnt`), dann `sudo btrfs subvolume delete /mnt/@.vor-rollback-<Zeit>` und `sudo umount /mnt`.
 
@@ -29,6 +29,14 @@ Ein Snapshot hält ersetzte Dateien fest. syp prüft deshalb vor jeder Transakti
 - `sudo syp clean --keep 1` leert den Paket-Cache bis auf eine Version je Paket.
 - Alte Snapshots löschen: `sudo btrfs subvolume delete /.snapshots/syp-<Zeit>-pre`.
 - Alte `@.vor-rollback-*` löschen (siehe oben).
+
+## Der neue Kernel startet nicht
+Nach einem Kernel-Update bleibt der vorige Kernel sieben Tage als Reserve im Startmenü. Startet das Gerät nicht mehr richtig oder fehlt danach WLAN, Ton oder Bild:
+1. Gerät neu starten. Das Startmenü erscheint für drei Sekunden; eine Pfeiltaste hält es an.
+2. systemd-boot (UEFI): den Eintrag mit der älteren Kernelnummer wählen. GRUB: „Erweiterte Optionen“ öffnen und dort den älteren Kernel wählen.
+3. Läuft das System damit, holt `sudo syp rollback` das alte Kernel-Paket zurück, wenn das Kernel-Update die letzte Transaktion war (`syp history` zeigt die Nummer, `sudo syp rollback <Nummer>` nimmt eine bestimmte zurück).
+
+Solange der alte Kernel läuft, wird er nicht entfernt, auch nicht nach sieben Tagen. `uname -r` zeigt, welcher Kernel läuft.
 
 ## Automatische Aktualisierung
 Der Timer `syp-sync.timer` gleicht die Paketquellen regelmäßig ab; `syp upgrade` zeigt dann verfügbare Updates. Die Paketquelle ist das GitHub-Release `repo-x86_64` (Kanal stable) des symfonOS-Projekts: Pakete kommen dorthin erst, wenn sie 7 Tage im Testkanal lagen, Sicherheitsupdates sofort. Index und Pakete sind signiert, der Schlüssel kommt mit dem Paket `symfonos-keyring`.

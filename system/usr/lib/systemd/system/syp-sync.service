@@ -6,6 +6,8 @@ After=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/syp sync
+# Reserve-Kernel sieben Tage nach dem Update entfernen
+ExecStartPost=-/usr/lib/syp/kernel-hook --aufraeumen
 Nice=19
 IOSchedulingClass=idle
 ProtectHome=yes

@@ -1,7 +1,7 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "linux"
-version = "6.18.71-1"
+version = "6.18.71-2"
 summary = "Linux-Kernel (symfonOS-Konfiguration)"
 license = "GPL-2.0-only"
 url = "https://www.kernel.org/pub/linux/kernel/v6.x/"
@@ -22,6 +22,9 @@ dir = "linux-6.18.71"
 build = '''
 cd "$S"
 make mrproper
+# Paketrevision in den Kernelnamen (6.18.71-2-symfonos): Jeder Bau signiert seine Module mit einem eigenen Schlüssel.
+# Mit gleichem Namen könnte der laufende Kernel nach dem Update keine Module mehr laden und nicht als Reserve bleiben
+sed -i "s/^EXTRAVERSION =$/EXTRAVERSION = -$PKGREL/" Makefile
 make defconfig
 cat "$RECIPEDIR/symfonos.config" >> .config
 make olddefconfig
@@ -31,6 +34,7 @@ make
 package = '''
 cd "$S"
 KVER=$(make -s kernelrelease)
+[ "$KVER" = "$PKGVER-$PKGREL-symfonos" ] || { echo "unerwarteter Kernelname $KVER" >&2; exit 1; }
 install -d "$DESTDIR/usr/lib/modules/$KVER"
 make INSTALL_MOD_PATH="$DESTDIR/usr" INSTALL_MOD_STRIP=1 modules_install
 rm -f "$DESTDIR/usr/lib/modules/$KVER/build"
@@ -40,3 +44,25 @@ install -Dm644 System.map "$DESTDIR/usr/lib/modules/$KVER/System.map"
 '''
 [options]
 strip = false
+
+[scripts]
+# Der laufende Kernel hat auf diesem Gerät nachweislich funktioniert und bleibt nach dem Update als Reserve im
+# Startmenü (siehe /usr/lib/syp/kernel-hook). Harte Verweise: braucht keinen Platz und bricht nie das Update ab.
+# Bei der Rückkehr zu einer älteren Fassung nicht, sonst stünde die neuere weiter oben im Menü.
+pre_upgrade = '''
+m=/usr/lib/modules; k=$(uname -r)
+rm -rf "$m/.reserve"
+neuer=$(printf '%s\n' "$SYP_OLD_VERSION" "$SYP_NEW_VERSION" | sort -V | tail -n 1)
+if [ -f "$m/$k/vmlinuz" ] && [ "$neuer" = "$SYP_NEW_VERSION" ] && [ "$k" != "$SYP_NEW_VERSION-symfonos" ]; then
+  cp -al "$m/$k" "$m/.reserve" || rm -rf "$m/.reserve"
+fi
+'''
+post_upgrade = '''
+m=/usr/lib/modules; k=$(uname -r)
+if [ -d "$m/.reserve" ]; then
+  for r in "$m"/*/.syp-reserve; do [ ! -e "$r" ] || rm -rf "${r%/.syp-reserve}"; done
+  rm -rf "$m/$k"
+  mv "$m/.reserve" "$m/$k"
+  touch "$m/$k/.syp-reserve"
+fi
+'''
