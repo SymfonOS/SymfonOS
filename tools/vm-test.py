@@ -20,6 +20,7 @@ Rückgabewert 0 = bestanden. Bei einem Fehler liegen serielles Protokoll und Bil
 """
 import argparse
 import base64
+import base64
 import os
 import re
 import shutil
@@ -514,6 +515,61 @@ def functional_checks(vm, variant: str) -> list[str]:
     return failed
 
 
+# Neuer Kernel nach einem Update: Der laufende wird als Reserve unter anderem Namen abgelegt, sein Startabbild
+# erzeugt der echte kernel-hook neu – also das, was nach »syp upgrade« beim nächsten Start läuft.
+KERNEL_NEU = r"""set -eu; cd /efi/EFI/Linux; k=$(uname -r); r=0.1-reserve-symfonos; m=/usr/lib/modules
+cp -al $m/$k $m/$r; touch $m/$r/.syp-reserve; mv symfonos-$k.efi symfonos-$r.efi
+/usr/lib/syp/kernel-hook >/tmp/hook.log 2>&1 || { tail -n 5 /tmp/hook.log; exit 1; }
+ls; test -e symfonos-$k+3.efi && echo neu-ok"""
+# Startabbild, das sicher abstürzt (kein init im Initramfs, Neustart nach einer Sekunde)
+KERNEL_KAPUTT = r"""set -eu; cd /efi/EFI/Linux; k=$(uname -r)
+dracut --force --quiet --uefi --kver $k --kernel-cmdline "$(tr -s "\n" " " < /etc/kernel/cmdline) rdinit=/fehlt panic=1" /tmp/k.efi
+if command -v symfonos-secureboot >/dev/null; then symfonos-secureboot sign --if-keys /tmp/k.efi; fi
+rm symfonos-$k.efi; cp /tmp/k.efi symfonos-$k+3.efi; ls; echo kaputt-ok"""
+
+
+def kernel_update(vm, start, login_installed):
+    """Kernel-Update auf systemd-boot: Der neue Kernel startet und gilt danach als bewährt; startet er nicht, läuft
+    nach drei Versuchen ohne Zutun die Reserve. start(LABEL) startet die Platte neu, login_installed(vm) meldet an."""
+    def im_gast(titel, skript, muster, timeout):
+        # als eine Zeile: vm.run hängt die Abfrage des Exit-Codes an, ein Heredoc endete dann nie
+        vm.run(f"echo {base64.b64encode(skript.encode()).decode()} | base64 -d > /tmp/s.sh", 30)
+        _, text = vm.run("sudo sh /tmp/s.sh", timeout, SUDO)
+        if not re.search(muster, text, re.M):
+            raise Fail(f"{titel}:\n{text[-2000:]}")
+        log(f"Prüfung ✓ {titel}")
+        return text
+
+    def neustart(label):
+        vm.send("sudo systemctl reboot\n")
+        if not vm.wait_exit(180):
+            raise Fail("Neustart: Das System fährt nicht herunter")
+        vm.stop()
+        return start(label)
+
+    im_gast("Kernel-Update: drei Startversuche eingetragen", KERNEL_NEU, r"^neu-ok$", 600)
+    vm = neustart("neuer-kernel")
+    login_installed(vm)
+    im_gast("Kernel-Update: neuer Kernel gestartet und bewährt",
+            "systemctl is-system-running --wait; systemctl is-active syp-boot-ok systemd-bless-boot; ls /efi/EFI/Linux; "
+            "bootctl status 2>/dev/null | grep 'Current Entry'; "
+            "test -e /efi/EFI/Linux/symfonos-$(uname -r).efi && echo bewaehrt-ok", r"^bewaehrt-ok$", 300)
+    im_gast("Kernel-Update: nicht startender Kernel eingesetzt", KERNEL_KAPUTT, r"^kaputt-ok$", 600)
+    vm = neustart("kaputt-1")
+    for i in (1, 2, 3):
+        if not vm.wait_exit(180):
+            raise Fail(f"Startversuch {i} des defekten Kernels endete nicht mit einem Neustart")
+        vm.stop()
+        log(f"Startversuch {i} des defekten Kernels gescheitert (gewollt)")
+        vm = start(f"kaputt-{i + 1}" if i < 3 else "rueckfall")
+    login_installed(vm)
+    im_gast("Kernel-Update: automatischer Rückfall auf die Reserve",
+            "bootctl status 2>/dev/null | grep 'Current Entry'; ls /efi/EFI/Linux; "
+            "test -e /efi/EFI/Linux/symfonos-$(uname -r)+0-3.efi && echo rueckfall-ok",
+            r"(?s)Current Entry: symfonos-0\.1-reserve-symfonos\.efi.*^rueckfall-ok$", 120)
+    return vm
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("iso")
@@ -528,9 +584,13 @@ def main():
     ap.add_argument("--variant", choices=["base", "desktop"], default="base",
                     help="welche Funktionsprüfungen im installierten System laufen")
     ap.add_argument("--no-checks", action="store_true", help="keine Funktionsprüfungen (nur Start und Anmeldung)")
+    ap.add_argument("--kernel-update", action="store_true",
+                    help="danach: neuer Kernel startet, defekter fällt auf die Reserve zurück (systemd-boot)")
     a = ap.parse_args()
     if a.boot == "systemd-boot" and a.firmware != "uefi":
         ap.error("systemd-boot braucht --firmware uefi")
+    if a.kernel_update and (a.boot != "systemd-boot" or a.tpm):
+        ap.error("--kernel-update braucht --boot systemd-boot, ohne --tpm")
     if a.tpm and not (a.encrypt and a.firmware == "uefi"):
         ap.error("--tpm braucht --encrypt und --firmware uefi")
     out = os.path.realpath(a.out)
@@ -585,8 +645,28 @@ def main():
             tpm.terminate()
             tpm.wait(10)
 
+    def passphrase(vm):
+        # systemd: »Please enter passphrase for disk …: (press TAB for no echo)« – nach dem Doppelpunkt folgt
+        # noch ein Hinweis, die Zeile endet also nicht mit »:«
+        vm.expect([rb"(?i)passphrase for[^\n]*:"], 600)
+        vm.shot("initramfs-passphrase")
+        time.sleep(1)
+        vm.send(LUKS_PW + "\n")
+        log("Passphrase im Initramfs eingegeben")
+
+    def start_installed(label):
+        nonlocal vm
+        vm = VM(out, f"{name}-{label}", base + extra, scale)      # nonlocal: sonst bliebe die VM bei einem Fehler stehen
+        return vm
+
+    def login_installed(vm):
+        if a.encrypt:
+            passphrase(vm)
+        login(vm, "tester", USER_PW, 600)
+
     ok = False
     vm = None
+    extra = []
     try:
         # --- 1. Live-System über die Firmware ---
         iso = ["-drive", f"file={os.path.realpath(a.iso)},format=raw,if=none,media=cdrom,readonly=on,id=cd0",
@@ -653,7 +733,6 @@ def main():
         stop_tpm()
 
         # --- 3. Start von der Platte ---
-        extra = []
         if a.boot == "systemd-boot":
             # »,,« steht in QEMU-Optionen für ein Komma im Wert
             extra = ["-smbios", "type=11,value=io.systemd.stub.kernel-cmdline-extra=console=ttyS0,,115200"]
@@ -674,13 +753,7 @@ def main():
                 vm.type(LUKS_PW)
                 vm.key("ret")
                 log("Passphrase in GRUB eingegeben")
-            # systemd: »Please enter passphrase for disk …: (press TAB for no echo)« – nach dem Doppelpunkt folgt
-            # noch ein Hinweis, die Zeile endet also nicht mit »:«
-            vm.expect([rb"(?i)passphrase for[^\n]*:"], 600)
-            vm.shot("initramfs-passphrase")
-            time.sleep(1)
-            vm.send(LUKS_PW + "\n")
-            log("Passphrase im Initramfs eingegeben")
+            passphrase(vm)
         login(vm, "tester", USER_PW, 600)
         vm.shot("installiert-angemeldet")
         _, info = vm.run("cat /proc/cmdline; findmnt -no SOURCE,FSTYPE,OPTIONS /; "
@@ -693,6 +766,8 @@ def main():
             bad = functional_checks(vm, a.variant)
             if bad:
                 raise Fail(f"Funktionsprüfungen fehlgeschlagen: {', '.join(bad)}")
+        if a.kernel_update:
+            vm = kernel_update(vm, start_installed, login_installed)
         ok = True
         log(f"VM-Test {name} bestanden")
     except Fail as e:

@@ -1,0 +1,11 @@
+[Unit]
+Description=Vollständigen Start melden (Startversuche des neuen Kernels)
+# Boot-Zählung von systemd-boot: Erst danach gilt der Kernel als bewährt (boot-complete.target, systemd-bless-boot).
+After=multi-user.target graphical.target
+Before=boot-complete.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# »-«: Ein Fehler im Hinweis darf den neuen Kernel nicht als gescheitert zählen lassen
+ExecStart=-/usr/lib/syp/kernel-hook --gestartet

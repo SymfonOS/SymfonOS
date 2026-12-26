@@ -754,6 +754,17 @@ static int c_doctor(ctx *c) {
         free(rel);
         free(f);
     }
+    /* kernel-hook --gestartet: der neue Kernel startete nicht, systemd-boot ist zur Reserve zurückgekehrt */
+    char *rf = cfg_path(&c->cfg, "run/syp/kernel-rueckfall");
+    FILE *f = fopen(rf, "r");
+    char kv[128] = "";
+    if (f) {
+        if (fgets(kv, sizeof kv, f)) kv[strcspn(kv, "\n")] = 0;
+        fclose(f);
+        printf("! Kernel %s startet auf diesem Gerät nicht, es läuft die Reserve\n", kv);
+        problems++;
+    }
+    free(rf);
     char *etc = cfg_path(&c->cfg, "etc"), *out = NULL;
     char *argv[] = {"find", etc, "-name", "*.sypnew", NULL};
     if (run_capture(argv, &out) == 0 && out && *out) {

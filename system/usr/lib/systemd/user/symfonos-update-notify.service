@@ -3,4 +3,5 @@ Description=Auf verfügbare Updates hinweisen
 
 [Service]
 Type=oneshot
+ExecStart=/bin/sh -c '[ ! -e /run/syp/kernel-rueckfall ] || notify-send -a Software -i dialog-warning "Neuer Kernel startet nicht" "Es läuft der vorige Kernel. Ein späteres Update kann das beheben."'
 ExecStart=/bin/sh -c 'n=$(syp -n upgrade --no-sync 2>/dev/null | grep -c "^  "); [ "$n" -gt 0 ] && notify-send -a Software -i system-software-update "Updates verfügbar" "$n Pakete können aktualisiert werden." || true'

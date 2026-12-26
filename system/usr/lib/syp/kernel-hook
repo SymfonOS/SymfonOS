@@ -11,10 +11,16 @@
 # .syp-reserve. Er bleibt im Startmenü, falls der neue auf diesem Gerät nicht startet. Seine Startdateien haben sich
 # bewährt und werden deshalb nicht neu erzeugt. »kernel-hook --aufraeumen« (täglich, syp-sync.service) entfernt ihn
 # nach sieben Tagen, aber nie den Kernel, der gerade läuft.
+#
+# Automatischer Rückfall (nur systemd-boot): Gibt es eine Reserve, bekommt der neue Kernel drei Startversuche
+# (symfonos-VERSION+3.efi, systemd-boot zählt herunter). Ist das System vollständig gestartet, nimmt
+# systemd-bless-boot den Zähler weg (vorher läuft syp-boot-ok.service, »kernel-hook --gestartet«). Nach drei
+# gescheiterten Versuchen (+0-3) startet die Reserve. GRUB kann auf Btrfs nichts speichern, also auch nicht zählen.
 set -eu
 R=${KERNEL_HOOK_ROOT:-}      # nur für Tests
 MOD=$R/usr/lib/modules
 RESERVE_TAGE=7
+VERSUCHE=3
 neu=0
 
 ESP=""
@@ -22,12 +28,28 @@ for d in "$R/efi" "$R/boot/efi" "$R/boot"; do
   if [ -f "$d/loader/loader.conf" ]; then ESP=$d; break; fi
 done
 
+# vorhandenes Startabbild eines Kernels, mit oder ohne Zähler im Namen (+3, +2-1, +0-3)
+abbild() {
+  for f in "$ESP/EFI/Linux/symfonos-$1.efi" "$ESP/EFI/Linux/symfonos-$1"+*.efi; do
+    if [ -e "$f" ]; then echo "$f"; return; fi
+  done
+}
+
+reserve_da() {
+  for m in "$MOD"/*/.syp-reserve; do
+    [ -e "$m" ] || continue
+    d=${m%/.syp-reserve}
+    if [ -n "$(abbild "${d##*/}")" ]; then return 0; fi
+  done
+  return 1
+}
+
 # Startdateien ohne zugehörige Module entfernen
 verwaiste_entfernen() {
   if [ -n "$ESP" ]; then
     for f in "$ESP"/EFI/Linux/symfonos-*.efi; do
       [ -e "$f" ] || continue
-      k=${f##*/symfonos-}; k=${k%.efi}
+      k=${f##*/symfonos-}; k=${k%.efi}; k=${k%%+*}
       [ -d "$MOD/$k" ] || rm -f "$f"
     done
   else
@@ -72,6 +94,23 @@ if [ "${1:-}" = --aufraeumen ]; then
   exit 0
 fi
 
+# Start vollständig (syp-boot-ok.service). Läuft die Reserve, weil der neue Kernel gescheitert ist? Dann einen Hinweis
+# für »syp doctor« und die Update-Benachrichtigung hinterlegen.
+if [ "${1:-}" = --gestartet ]; then
+  k=$(uname -r)
+  rm -f "$R/run/syp/kernel-rueckfall"
+  if [ -n "$ESP" ] && [ -e "$MOD/$k/.syp-reserve" ]; then
+    for f in "$ESP"/EFI/Linux/symfonos-*+0-*.efi; do
+      [ -e "$f" ] || continue
+      n=${f##*/symfonos-}; n=${n%%+*}
+      echo "kernel-hook: Kernel $n ist mehrmals nicht gestartet, es läuft die Reserve $k" >&2
+      mkdir -p "$R/run/syp"
+      echo "$n" > "$R/run/syp/kernel-rueckfall"
+    done
+  fi
+  exit 0
+fi
+
 if [ -n "$ESP" ]; then
   [ -r "$R/etc/kernel/cmdline" ] || { echo "kernel-hook: /etc/kernel/cmdline fehlt" >&2; exit 1; }
   bootctl --esp-path="$ESP" update --graceful >/dev/null 2>&1 || true
@@ -79,14 +118,25 @@ if [ -n "$ESP" ]; then
   for d in "$MOD"/*/; do
     k=$(basename "$d")
     [ -f "$d/vmlinuz" ] || continue
+    alt=$(abbild "$k")
     out="$ESP/EFI/Linux/symfonos-$k.efi"
     # Reserve nur neu erzeugen, wenn sich die Kommandozeile geändert hat (z. B. lockdown= mit Secure Boot)
-    if [ -e "$d/.syp-reserve" ] && [ -e "$out" ] && [ -z "$(find "$R/etc/kernel/cmdline" -newer "$out")" ]; then continue; fi
-    if [ ! -e "$out" ] && [ ! -e "$d/.syp-reserve" ]; then neu=1; fi
+    if [ -e "$d/.syp-reserve" ] && [ -n "$alt" ] && [ -z "$(find "$R/etc/kernel/cmdline" -newer "$alt")" ]; then continue; fi
+    if [ -z "$alt" ] && [ ! -e "$d/.syp-reserve" ]; then neu=1; fi
     tmp="$out.new"
-    dracut --force --quiet --uefi --kver "$k" --kernel-cmdline "$(tr -s '\n' ' ' < "$R/etc/kernel/cmdline")" "$tmp"
+    cmdline=$(tr -s '\n' ' ' < "$R/etc/kernel/cmdline")
+    # noch nicht bewährt (neu oder mit Zähler): drei Versuche, sofern es eine Reserve zum Zurückfallen gibt;
+    # war er schon gescheitert, nur einer (vielleicht hilft die neue Firmware)
+    if [ "$alt" != "$out" ] && [ ! -e "$d/.syp-reserve" ] && reserve_da; then
+      case $alt in *+0*) n=1 ;; *) n=$VERSUCHE ;; esac
+      out="$ESP/EFI/Linux/symfonos-$k+$n.efi"
+      # stürzt er ab, nach 30 Sekunden neu starten statt stehen zu bleiben: So kommt der Rückfall ohne Zutun
+      case " $cmdline " in *" panic="*) ;; *) cmdline="$cmdline panic=30" ;; esac
+    fi
+    dracut --force --quiet --uefi --kver "$k" --kernel-cmdline "$cmdline" "$tmp"
     if command -v symfonos-secureboot >/dev/null; then symfonos-secureboot sign --if-keys "$tmp"; fi
     mv -f "$tmp" "$out"
+    if [ -n "$alt" ] && [ "$alt" != "$out" ]; then rm -f "$alt"; fi
   done
   verwaiste_entfernen
   if [ $neu = 1 ]; then standard_zuruecksetzen; fi
