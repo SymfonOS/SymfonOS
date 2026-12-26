@@ -1664,9 +1664,9 @@ pkg("lager", "0.1.3", {"url": "https://github.com/arximboldi/lager/archive/v0.1.
     style="cmake", arch="any", dir="lager-0.1.3",
     flags="-Dlager_BUILD_TESTS=OFF -Dlager_BUILD_FAILURE_TESTS=OFF -Dlager_BUILD_EXAMPLES=OFF "
           "-Dlager_BUILD_DEBUGGER_EXAMPLES=OFF -Dlager_BUILD_DOCS=OFF")
-pkg("quazip", "1.7.2", {"url": "https://github.com/stachenov/quazip/archive/v1.7.2/quazip-1.7.2.tar.gz"},
+pkg("quazip", "1.5", {"url": "https://github.com/stachenov/quazip/archive/v1.5/quazip-1.5.tar.gz"},
     "ZIP-Archive mit Qt (QuaZip)", "LGPL-2.1-or-later", [QB, "qt6-5compat", "zlib", "bzip2"], ["cmake", "ninja"],
-    style="cmake", dir="quazip-1.7.2", flags="-DQUAZIP_QT_MAJOR_VERSION=6 -DCMAKE_INSTALL_LIBDIR=lib")
+    style="cmake", dir="quazip-1.5", flags="-DQUAZIP_QT_MAJOR_VERSION=6 -DCMAKE_INSTALL_LIBDIR=lib")
 pkg("libunibreak", "6.1",
     "https://github.com/adah1972/libunibreak/releases/download/libunibreak_6_1/libunibreak-6.1.tar.gz",
     "Zeilen- und Wortumbruch nach Unicode", "Zlib", ["glibc"], style="autotools", flags="--disable-static")
