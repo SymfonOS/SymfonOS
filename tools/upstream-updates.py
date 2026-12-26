@@ -15,6 +15,7 @@ der Quelle sorgen wie bisher Prüfsumme und Signatur (tools/source-sigs.py).
 
 `ende = "JJJJ-MM-TT"` in distro/upstream.toml: Ab diesem Tag pflegt das Projekt die Reihe nicht mehr; dann schlägt
 --gate an, auch wenn es in der Reihe nichts Neueres gibt.
+`reihe = 0`: jede neuere Version ist eine Korrektur (Microcode, dessen Version nur ein Datum ist).
 Rückgabe: 0 = in Ordnung, 1 = Korrekturen fehlen (nur --gate), 2 = nur Netzfehler.
 """
 from __future__ import annotations
@@ -78,7 +79,7 @@ def vergleich(version: str, namen: list[str], reihe: int | None = None, tag: str
         if z and hier and (z[0] > 1000) == (hier[0] > 1000):
             kandidaten.append((z, re.sub(r"[_]", ".", m["v"])))
     neuer = [k for k in kandidaten if k[0] > hier]
-    in_reihe = [k for k in neuer if fest > 0 and k[0][:fest] == hier[:fest]]
+    in_reihe = [k for k in neuer if (fest > 0 or reihe == 0) and k[0][:fest] == hier[:fest]]
     return (max(in_reihe)[1] if in_reihe else None, max(neuer)[1] if neuer else None)
 
 

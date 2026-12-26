@@ -1,0 +1,30 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# Microcode für Intel-CPUs, Gegenstück zu amd-ucode in linux-firmware: schließt CPU-Lücken, die das BIOS offen lässt.
+# dracut legt das zur CPU passende Stück vor das Initramfs, der Kernel lädt es als Erstes. Die Dateien sind von Intel
+# signiert, die CPU nimmt nur echte an. Nicht dabei: intel-ucode-with-caveats (Xeon E7 v4, kann beim Laden hängen).
+[package]
+name = "intel-ucode"
+version = "20261110-1"
+arch = "any"
+summary = "Microcode-Aktualisierungen für Intel-Prozessoren"
+license = "LicenseRef-intel-ucode"
+url = "https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files"
+
+[[source]]
+url = "https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/archive/refs/tags/microcode-20261110.tar.gz"
+sha256 = "989a5cd345808babee491da69ed80ae5741697bc87743a71d0ba611f3fd6afa5"
+filename = "intel-ucode-20261110.tar.gz"
+
+[build]
+dir = "Intel-Linux-Processor-Microcode-Data-Files-microcode-20261110"
+build = '''
+true
+'''
+package = '''
+cd "$S"
+install -Dm644 -t "$DESTDIR/usr/lib/firmware/intel-ucode" intel-ucode/*
+install -Dm644 -t "$DESTDIR/usr/share/licenses/intel-ucode" license
+'''
+
+[options]
+strip = false

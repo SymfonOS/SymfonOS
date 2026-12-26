@@ -110,6 +110,29 @@ def fetch_sig(url: str, tries: int = 3) -> bytes:
     return sig
 
 
+def fetch_sig_or(url: str, second: str | None) -> bytes:
+    """Wie fetch_sig; liefert der Projektserver keine Signatur, vom zweiten offiziellen Ort (sig2) laden. Über die
+    Echtheit entscheidet in beiden Fällen nur verify() mit den festgelegten Schlüsseln."""
+    first = None
+    try:
+        sig = fetch_sig(url)
+        if is_signature(sig) or not second:
+            return sig
+    except NetError as e:
+        if not second:
+            raise
+        first = e
+    try:
+        other = fetch_sig(second.replace("{file}", url.rsplit("/", 1)[-1].rsplit(".", 1)[0]))
+        if is_signature(other):
+            return other
+    except NetError:
+        pass
+    if first:
+        raise first
+    return sig
+
+
 def recipe(name: str) -> dict:
     with open(RECIPES / name / "SYPBUILD.toml", "rb") as f:
         return tomllib.load(f)
@@ -127,6 +150,7 @@ def write_keys(data: dict) -> None:
             "# keys: Fingerabdrücke (Hauptschlüssel), öffentliche Schlüssel unter distro/keys/upstream/\n"
             "# sig: Endung der Signaturdatei neben dem Archiv; uncompressed: Signatur gilt dem entpackten .tar\n"
             "# tar_sig: die Signatur liegt neben dem entpackten Namen (NAME.tar.sign statt NAME.tar.xz.sign)\n"
+            "# sig2: zweiter offizieller Ort der Signatur ({file} = Name des Archivs), falls der Projektserver keine liefert\n"
             "# sums: signiert ist eine Prüfsummenliste dieses Namens neben dem Archiv (sig gilt ihr)\n"
             "# sig = \"git-tag\": signiert ist der Release-Tag; das Archiv muss dem signierten Baum entsprechen\n")
     out = [head]
@@ -136,6 +160,8 @@ def write_keys(data: dict) -> None:
         out.append(f"\n[{name}]\n" if re.fullmatch(r"[A-Za-z0-9_-]+", name) else f'\n["{name}"]\n')
         out.append("keys = [" + ", ".join(f'"{k}"' for k in e["keys"]) + "]\n")
         out.append(f'sig = "{e["sig"]}"\n')
+        if e.get("sig2"):
+            out.append(f'sig2 = "{e["sig2"]}"\n')
         if e.get("sums"):
             out.append(f'sums = "{e["sums"]}"\n')
         if e.get("uncompressed"):
@@ -227,7 +253,9 @@ def verify(sig: bytes, data: bytes, keyfiles: list[bytes], why: list[str] | None
                 return p[-1].upper()
         if why is not None:
             if not is_signature(sig):
-                why.append(f"Antwort ist keine Signatur: {len(sig)} Bytes, Anfang {sig[:60]!r}")
+                title = re.search(rb"(?is)<title[^>]*>(.{0,200}?)</title>", sig)
+                what = f"Seite {title.group(1).strip()!r}" if title else f"Anfang {sig[:60]!r}"
+                why.append(f"Antwort ist keine Signatur: {len(sig)} Bytes, {what}")
             err = [x for x in r.stderr.decode(errors="replace").splitlines() if x.strip()]
             why.append(f"gpg {r.returncode}: " + " | ".join(err[-3:]))
         return None
@@ -392,7 +420,7 @@ def check_one(name: str, e: dict) -> tuple[str, str]:
             if got and not sums_match(sums, src["url"], data):
                 return "bad", f"{name}: {src['url'].rsplit('/', 1)[-1]} fehlt in {e['sums']} oder Summe falsch"
         else:
-            sig = fetch_sig((tar_url(src["url"]) if e.get("tar_sig") else src["url"]) + e["sig"])
+            sig = fetch_sig_or((tar_url(src["url"]) if e.get("tar_sig") else src["url"]) + e["sig"], e.get("sig2"))
             if e.get("uncompressed"):
                 data = uncompress(src["url"], data)
             got = verify(sig, data, [keyfile(k) for k in e["keys"]], why)

@@ -23,7 +23,7 @@ FREE = re.compile(r"^(L?GPL|AGPL|MPL|MIT|BSD|Apache|ISC|Zlib|CC0|CC-BY|CC-PDDC|O
                   r"NTP|OpenSSL|SSLeay|PostgreSQL|Sendmail|TCL|UCD|W3C|Xfig|blessing|"
                   r"LicenseRef-Public-Domain|Public-Domain|LicenseRef-Arch)([-.].*)?$", re.I)
 # Nicht frei, aber weitergebbar und für Hardware nötig: nur ausdrücklich zugelassen
-REDISTRIBUTABLE = {"LicenseRef-linux-firmware"}
+REDISTRIBUTABLE = {"LicenseRef-linux-firmware", "LicenseRef-intel-ucode"}
 
 
 def _tokens(expr: str) -> list[str]:

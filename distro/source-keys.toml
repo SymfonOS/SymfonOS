@@ -2,6 +2,7 @@
 # keys: Fingerabdrücke (Hauptschlüssel), öffentliche Schlüssel unter distro/keys/upstream/
 # sig: Endung der Signaturdatei neben dem Archiv; uncompressed: Signatur gilt dem entpackten .tar
 # tar_sig: die Signatur liegt neben dem entpackten Namen (NAME.tar.sign statt NAME.tar.xz.sign)
+# sig2: zweiter offizieller Ort der Signatur ({file} = Name des Archivs), falls der Projektserver keine liefert
 # sums: signiert ist eine Prüfsummenliste dieses Namens neben dem Archiv (sig gilt ihr)
 # sig = "git-tag": signiert ist der Release-Tag; das Archiv muss dem signierten Baum entsprechen
 
@@ -692,7 +693,7 @@ keys = ["B002F08B74A148DAA01F7123A48E86DB0B830498"]
 sig = ".asc"
 
 [libarchive]
-keys = ["DB2C7CF1B4C265FAEF56E3FC5848A18B8F14184B"]
+keys = ["659C84C0E23EA1FA97E0B58CC040B508D63D2B36"]
 sig = ".asc"
 
 [libass]
@@ -1060,7 +1061,7 @@ uncompressed = true
 tar_sig = true
 
 [linux-pam]
-keys = ["296D6F29A020808E8717A8842DB5BD89A340AEB7"]
+keys = ["7BECFE3AF7B280BB52FF77F104BA4521C996DDE1"]
 sig = ".asc"
 
 [llvm]
@@ -1148,6 +1149,7 @@ sig = ".asc"
 [ncurses]
 keys = ["19882D92DDA4C400C22C0D56CC2AF4472167BE03"]
 sig = ".asc"
+sig2 = "https://ftp.gnu.org/gnu/ncurses/{file}.sig"
 
 [nettle]
 keys = ["343C2FF0FBEE5EC2EDBEF399F3599FF828C67298"]

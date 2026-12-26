@@ -355,18 +355,25 @@ def test_server_answers_with_something_else(tmp_path):
     root = tmp_path / "repo"
     (root / "distro/keys/upstream").mkdir(parents=True)
     fpr, pub = mkkey(tmp_path / "g1", "Upstream <up@example.invalid>")
+    mkkey(tmp_path / "g2", "Fremd <fremd@example.invalid>")
     (root / f"distro/keys/upstream/{fpr}.asc").write_bytes(pub)
     data = b"archiv\n"
     (tmp_path / "x").write_bytes(data)
     sign(tmp_path / "g1", tmp_path / "x", tmp_path / "x.asc", armor=True)
-    good, bad = (tmp_path / "x.asc").read_bytes(), b"<html>Wartung</html>"
-    asked = {"einmal": 0, "immer": 0}
+    good, bad = (tmp_path / "x.asc").read_bytes(), b"<html><title>Wartung</title></html>"
+    sign(tmp_path / "g2", tmp_path / "x", tmp_path / "fremd.asc", armor=True)
+    fremd = (tmp_path / "fremd.asc").read_bytes()
+    asked = {"einmal": 0, "immer": 0, "zweiter": 0, "fremd": 0}
 
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             name = self.path.strip("/").split("-")[0]
             body = data
-            if self.path.endswith(".asc"):
+            if self.path == "/ort2/zweiter-1.tar.sig":
+                body = good
+            elif self.path == "/ort2/fremd-1.tar.sig":
+                body = fremd
+            elif self.path.endswith(".asc"):
                 asked[name] += 1
                 body = good if name == "einmal" and asked[name] > 1 else bad
             self.send_response(200)
@@ -383,10 +390,14 @@ def test_server_answers_with_something_else(tmp_path):
     for n in asked:
         recipe(root, n, f"{base}/{n}-1.tar", data)
     (root / "distro/source-keys.toml").write_text(
-        "".join(f'[{n}]\nkeys = ["{fpr}"]\nsig = ".asc"\n' for n in asked))
+        "".join(f'[{n}]\nkeys = ["{fpr}"]\nsig = ".asc"\n' for n in asked if n in ("einmal", "immer")) +
+        "".join(f'[{n}]\nkeys = ["{fpr}"]\nsig = ".asc"\nsig2 = "{base}/ort2/{{file}}.sig"\n' for n in ("zweiter", "fremd")))
     r = tool(root, "check", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
     srv.shutdown()
     assert r.returncode == 1, r.stdout + r.stderr
     assert "ok    einmal" in r.stdout and asked["einmal"] == 2
-    assert "immer: Signatur von immer-1.tar ungültig" in r.stdout and "keine Signatur: 20 Bytes" in r.stdout
+    assert "immer: Signatur von immer-1.tar ungültig" in r.stdout and "keine Signatur: 35 Bytes, Seite b'Wartung'" in r.stdout
     assert asked["immer"] == 3
+    # zweiter offizieller Ort: hilft bei fehlender Antwort, eine fremde Signatur gilt dort ebenso wenig
+    assert "ok    zweiter" in r.stdout
+    assert "fremd: Signatur von fremd-1.tar ungültig" in r.stdout and "ok    fremd" not in r.stdout

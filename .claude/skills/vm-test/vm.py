@@ -318,7 +318,7 @@ def start(vm, a, iso):
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), a.disk], check=True)
     kvm = os.access("/dev/kvm", os.W_OK)
     cmd = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if kvm else "tcg,thread=multi",
-           "-cpu", "host" if kvm else CPU_TCG, "-m", str(a.memory), "-smp", str(a.smp),
+           "-cpu", a.cpu or ("host" if kvm else CPU_TCG), "-m", str(a.memory), "-smp", str(a.smp),
            "-drive", f"file={disk},format=qcow2,if=none,id=hd0", "-device", "virtio-blk-pci,drive=hd0,bootindex=2",
            "-device", "virtio-vga", "-display", "none", "-device", "virtio-tablet-pci", "-device", "virtio-keyboard-pci",
            "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
@@ -487,6 +487,7 @@ def main():
     add("up", ("iso", {"nargs": "?"}), ("--firmware", {"choices": ["direct", "uefi", "bios"], "default": "direct"}),
         ("--memory", {"type": int, "default": 6144}), ("--smp", {"type": int, "default": min(4, os.cpu_count() or 2)}),
         ("--disk", {"default": "20G"}), ("--layout", {"choices": ["de", "us"], "default": "de"}),
+        ("--cpu", {"help": "QEMU-CPU statt der üblichen, z. B. Skylake-Client für ein Intel-System"}),
         ("--append", {"default": "", "help": "zusätzliche Kernel-Parameter"}),
         ("--attach", {"metavar": "DATEI", "help": "Datei nur lesbar als weitere Platte /dev/disk/by-id/virtio-extra"}),
         ("--fresh", {"action": "store_true", "help": "leere Platte, UEFI-Variablen und Bilder zurücksetzen"}))
