@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.21)
+policy_module(symfonos, 1.22)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -267,3 +267,26 @@ gen_require(`
 	class capability linux_immutable;
 ')
 allow bootloader_t self:capability linux_immutable;
+
+########################################
+# Verschlüsselte USB-Sticks und Platten auf dem Desktop (udisks über Dolphin): Entsperren scheiterte mit »Message
+# recipient disconnected from message bus«, das Verzeichnis für die LUKS2-Sperren war nicht beschreibbar.
+gen_require(`
+	type devicekit_disk_t, device_t, init_t;
+	class key search;
+	class process setfscreate;
+	class dir { write add_name remove_name };
+')
+# logind-Sperre gegen Ruhezustand während der Arbeit: Ohne die Regel trennt der D-Bus udisks beim Empfang ab
+systemd_write_inherited_logind_inhibit_pipes(devicekit_disk_t)
+# Sperrdateien von cryptsetup (/run/cryptsetup)
+lvm_manage_runtime_files(devicekit_disk_t)
+# libdevmapper versucht zusätzlich, den Eintrag unter /dev/mapper selbst anzulegen (lvm2 ist ohne udev_sync gebaut).
+# Das macht schon udev, und ein Fehlschlag bleibt folgenlos: udisks bekommt deshalb kein Recht auf Geräteknoten.
+dontaudit devicekit_disk_t self:process setfscreate;
+dontaudit devicekit_disk_t device_t:dir { write add_name remove_name };
+# Merkliste der Einhängungen von libmount (/run/mount/utab)
+mount_manage_runtime_files(devicekit_disk_t)
+mount_watch_runtime_files(devicekit_disk_t)
+# sucht im Schlüsselbund von init, harmlos
+dontaudit devicekit_disk_t init_t:key search;
