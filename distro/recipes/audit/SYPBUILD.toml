@@ -30,3 +30,12 @@ make DESTDIR="$DESTDIR" install
 install -d "$DESTDIR/var/log/audit"
 chmod 700 "$DESTDIR/var/log/audit"
 '''
+
+[scripts]
+# restorecon lädt diese Bibliothek. syp vor 1.0.0-35 kennzeichnet neue Dateien erst am Ende mit restorecon, das sie
+# dann unter enforcing selbst nicht lesen darf: polkit, udisks und die Anmeldung blieben kaputt. Deshalb schon hier.
+post_upgrade = '''
+if [ -e /sys/fs/selinux/enforce ] && command -v setfattr >/dev/null; then
+  setfattr -n security.selinux -v system_u:object_r:lib_t:s0 /usr/lib/libaudit.so.1.* || true
+fi
+'''

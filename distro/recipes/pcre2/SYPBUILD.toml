@@ -13,3 +13,16 @@ sha256 = "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
 [build]
 style = "autotools"
 configure_flags = "--enable-unicode --enable-jit --enable-pcre2-16 --enable-pcre2-32 --enable-pcre2grep-libz --enable-pcre2grep-libbz2 --enable-pcre2test-libreadline"
+
+[scripts]
+# restorecon lädt diese Bibliothek. syp vor 1.0.0-35 kennzeichnet neue Dateien erst am Ende mit restorecon, das sie
+# dann unter enforcing selbst nicht lesen darf: polkit, udisks und die Anmeldung blieben kaputt. Deshalb schon hier.
+post_upgrade = '''
+if [ -e /sys/fs/selinux/enforce ] && command -v setfattr >/dev/null; then
+  setfattr -n security.selinux -v system_u:object_r:lib_t:s0 /usr/lib/libpcre2-8.so.0.* || true
+fi
+# Die vorübersetzten Ausdrücke gelten nur für die pcre2-Version, die sie erzeugt hat
+for f in /etc/selinux/*/contexts/files/file_contexts /etc/selinux/*/contexts/files/file_contexts.homedirs; do
+  if [ -f "$f.bin" ] && command -v sefcontext_compile >/dev/null; then sefcontext_compile "$f" || true; fi
+done
+'''
