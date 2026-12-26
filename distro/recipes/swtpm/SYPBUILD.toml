@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "swtpm"
-version = "0.10.1-1"
+version = "0.10.2-1"
 summary = "TPM-Emulator für virtuelle Maschinen (QEMU)"
 license = "BSD-3-Clause"
-url = "https://github.com/stefanberger/swtpm/archive/v0.10.1/"
+url = "https://github.com/stefanberger/swtpm/archive/v0.10.2/"
 depends = ["libtpms", "json-glib", "glib2", "openssl", "gnutls", "libtasn1", "libseccomp"]
 makedepends = ["autoconf", "automake", "libtool", "python"]
 
 [[source]]
-url = "https://github.com/stefanberger/swtpm/archive/v0.10.1/swtpm-0.10.1.tar.gz"
-sha256 = "f8da11cadfed27e26d26c5f58a7b8f2d14d684e691927348906b5891f525c684"
+url = "https://github.com/stefanberger/swtpm/archive/v0.10.2/swtpm-0.10.2.tar.gz"
+sha256 = "f61cf6f1e9bbcb4cefb30b70cafaf1c4df54c6961e65cfa63830e8ad0e220134"
 
 [build]
 build = '''

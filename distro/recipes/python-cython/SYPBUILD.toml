@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "python-cython"
-version = "3.1.3-2"
+version = "3.1.8-2"
 summary = "C-Erweiterungen für Python"
 license = "Apache-2.0"
-url = "https://github.com/cython/cython/releases/download/3.1.3/"
+url = "https://github.com/cython/cython/releases/download/3.1.8/"
 depends = ["python"]
 makedepends = ["python-setuptools", "python-wheel"]
 
 [[source]]
-url = "https://github.com/cython/cython/releases/download/3.1.3/cython-3.1.3.tar.gz"
-sha256 = "10ee785e42328924b78f75a74f66a813cb956b4a9bc91c44816d089d5934c089"
+url = "https://github.com/cython/cython/releases/download/3.1.8/cython-3.1.8.tar.gz"
+sha256 = "518475fbe633ba30c1577669f417440f41e1a23ad6b6e2dbb20703cd457f04ef"
 
 [build]
 style = "python"

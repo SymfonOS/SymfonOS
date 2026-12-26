@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "openjpeg"
-version = "2.5.3-1"
+version = "2.5.4-1"
 summary = "JPEG-2000-Bibliothek"
 license = "BSD-2-Clause"
-url = "https://github.com/uclouvain/openjpeg/archive/v2.5.3/"
+url = "https://github.com/uclouvain/openjpeg/archive/v2.5.4/"
 depends = ["libpng", "libtiff", "lcms2"]
 makedepends = ["cmake"]
 
 [[source]]
-url = "https://github.com/uclouvain/openjpeg/archive/v2.5.3/openjpeg-2.5.3.tar.gz"
-sha256 = "368fe0468228e767433c9ebdea82ad9d801a3ad1e4234421f352c8b06e7aa707"
+url = "https://github.com/uclouvain/openjpeg/archive/v2.5.4/openjpeg-2.5.4.tar.gz"
+sha256 = "a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a"
 
 [build]
 style = "cmake"

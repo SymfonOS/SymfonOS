@@ -34,7 +34,7 @@ Ein Commit auf `main` und jeder Paketbau müssen bestehen:
 | Prüfung | Wo | Wirkung |
 |---|---|---|
 | C-Code mit `-Werror` | `ci.yml` | Warnungen brechen den Bau ab |
-| Testsuite (Paketformat, Signaturen, Solver, Transaktionen, Rollback, Index-Schutz, Konverter, Härtung, Sicherheitsschicht, Prüfungsmodus, Kanäle, Bootstrap-Logik) | `ci.yml` | rund 75 Tests |
+| Testsuite (Paketformat, Signaturen, Solver, Transaktionen, Rollback, Index-Schutz, Konverter, Härtung, Sicherheitsschicht, Prüfungsmodus, Kanäle, Bootstrap-Logik) | `ci.yml` | über 250 Tests |
 | dieselben Tests mit **AddressSanitizer und UBSan** | `ci.yml` | Speicherfehler und undefiniertes Verhalten fallen auf |
 | `shellcheck` für alle Systemskripte, `ruff` für Python | `ci.yml` | |
 | Härtungs- und Rechteprüfung jedes gebauten Pakets | `syp build` | PIE, RELRO, NX, TEXTREL, RPATH, world-writable → Abbruch |

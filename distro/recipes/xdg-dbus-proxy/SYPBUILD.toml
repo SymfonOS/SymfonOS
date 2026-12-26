@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "xdg-dbus-proxy"
-version = "0.1.6-1"
+version = "0.1.9-1"
 summary = "D-Bus-Filter für Sandboxen (Flatpak)"
 license = "LGPL-2.1-or-later"
-url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.6/"
+url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/"
 depends = ["glib2"]
 makedepends = ["meson"]
 
 [[source]]
-url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.6/xdg-dbus-proxy-0.1.6.tar.xz"
-sha256 = "131bf59fce7c7ee7ecbc5d9106d6750f4f597bfe609966573240f7e4952973a1"
+url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz"
+sha256 = "5450dda586ec3bb3ca709d311e845487883faa3b09cf562608d7e84f4311dced"
 
 [build]
 style = "meson"

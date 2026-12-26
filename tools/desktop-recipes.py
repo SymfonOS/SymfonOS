@@ -27,7 +27,7 @@ KF = "6.17.0"
 PLASMA = "6.4.4"
 GEAR = "25.08.0"
 LLVM = "20.1.8"
-KHRONOS = "1.4.321"
+KHRONOS = "1.4.370"
 
 PKGS: list[dict] = []
 
@@ -132,12 +132,12 @@ pkg("perl-uri", "5.32", "https://www.cpan.org/authors/id/O/OA/OALDERS/URI-5.32.t
 pkg("python-mako", "1.3.10", "https://files.pythonhosted.org/packages/source/M/Mako/mako-1.3.10.tar.gz",
     "Mako-Templates (für Mesa)", "MIT", ["python", "python-markupsafe"], ["python-setuptools", "python-wheel"],
     style="python", arch="any")
-pkg("libyaml", "0.2.5", "https://github.com/yaml/libyaml/releases/download/0.2.5/yaml-0.2.5.tar.gz",
+pkg("libyaml", "0.2.7", "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz",
     "YAML-Parser", "MIT", ["glibc"], style="autotools")
 pkg("python-pyyaml", "6.0.2", "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.2.tar.gz",
     "YAML für Python", "MIT", ["python", "libyaml"], ["python-setuptools", "python-wheel", "python-cython"],
     style="python")
-pkg("python-cython", "3.1.3", "https://github.com/cython/cython/releases/download/3.1.3/cython-3.1.3.tar.gz",
+pkg("python-cython", "3.1.8", "https://github.com/cython/cython/releases/download/3.1.8/cython-3.1.8.tar.gz",
     "C-Erweiterungen für Python", "Apache-2.0", ["python"], ["python-setuptools", "python-wheel"],
     style="python")
 pkg("python-ply", "3.11", "https://files.pythonhosted.org/packages/source/p/ply/ply-3.11.tar.gz",
@@ -190,7 +190,7 @@ pkg("gnutls", "3.8.10", "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8
     style="autotools", flags="--with-system-priority-file=/etc/crypto-policies/back-ends/gnutls.config "
                              "--with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt "
                              "--with-included-unistring=no --without-p11-kit --disable-guile --disable-doc", rel=2)
-pkg("brotli", "1.1.0", {"url": "https://github.com/google/brotli/archive/v1.1.0/brotli-1.1.0.tar.gz"},
+pkg("brotli", "1.1.1", {"url": "https://github.com/google/brotli/archive/v1.1.1/brotli-1.1.1.tar.gz"},
     "Brotli-Kompression", "MIT", ["glibc"], ["cmake"], style="cmake")
 pkg("libnl", "3.11.0", "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz",
     "Netlink-Bibliotheken", "LGPL-2.1-only", ["glibc"], style="autotools")
@@ -210,7 +210,7 @@ pkg("libseccomp", "2.6.0", "https://github.com/seccomp/libseccomp/releases/downl
 pkg("bubblewrap", "0.11.1", "https://github.com/containers/bubblewrap/releases/download/v0.11.1/bubblewrap-0.11.1.tar.xz",
     "Sandbox-Werkzeug (Portale, Flatpak)", "LGPL-2.0-or-later", ["glibc", "libcap", "libselinux"], ["meson"],
     style="meson", flags="-Dman=disabled -Dselinux=enabled")
-pkg("hwdata", "0.398", {"url": "https://github.com/vcrhonek/hwdata/archive/v0.398/hwdata-0.398.tar.gz"},
+pkg("hwdata", "0.414", {"url": "https://github.com/vcrhonek/hwdata/archive/v0.414/hwdata-0.414.tar.gz"},
     "Hardware-Kennungen (PCI, USB, Monitore)", "GPL-2.0-or-later", arch="any",
     build='cd "$S"\n./configure --prefix=/usr --disable-blacklist',
     package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
@@ -281,10 +281,10 @@ pkg("giflib", "5.2.2", ["https://sourceforge.net/projects/giflib/files/giflib-5.
     package='cd "$S"\nmake PREFIX=/usr DESTDIR="$DESTDIR" install-bin install-include install-lib\nrm -f "$DESTDIR/usr/lib/libgif.a"')
 pkg("lcms2", "2.17", "https://github.com/mm2/Little-CMS/releases/download/lcms2.17/lcms2-2.17.tar.gz",
     "Farbmanagement (Little CMS)", "MIT", ["libjpeg-turbo", "libtiff"], style="autotools")
-pkg("openjpeg", "2.5.3", {"url": "https://github.com/uclouvain/openjpeg/archive/v2.5.3/openjpeg-2.5.3.tar.gz"},
+pkg("openjpeg", "2.5.4", {"url": "https://github.com/uclouvain/openjpeg/archive/v2.5.4/openjpeg-2.5.4.tar.gz"},
     "JPEG-2000-Bibliothek", "BSD-2-Clause", ["libpng", "libtiff", "lcms2"], ["cmake"], style="cmake",
     flags="-DBUILD_STATIC_LIBS=OFF")
-pkg("graphite2", "1.3.14", "https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz",
+pkg("graphite2", "1.3.15", "https://github.com/silnrsi/graphite/releases/download/1.3.15/graphite2-1.3.15.tgz",
     "Schriftsatz für komplexe Schriften", "LGPL-2.1-or-later OR MPL-2.0 OR GPL-2.0-or-later", ["gcc"], ["cmake"],
     style="cmake",
     pre="sed -i '/cmptest/d' tests/CMakeLists.txt\nsed -i '/cmake_policy(SET CMP0012 NEW)/d' CMakeLists.txt\n"
@@ -304,7 +304,7 @@ pkg("shared-mime-info", "2.4", {"url": "https://gitlab.freedesktop.org/xdg/share
 pkg("desktop-file-utils", "0.28", "https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.28.tar.xz",
     "Werkzeuge für .desktop-Dateien", "GPL-2.0-or-later", ["glib2"], ["meson"], style="meson")
 # FreeType (Basis) bleibt ohne HarfBuzz, sonst entstünde ein Abhängigkeitszyklus
-pkg("harfbuzz", "11.4.1", "https://github.com/harfbuzz/harfbuzz/releases/download/11.4.1/harfbuzz-11.4.1.tar.xz",
+pkg("harfbuzz", "11.4.5", "https://github.com/harfbuzz/harfbuzz/releases/download/11.4.5/harfbuzz-11.4.5.tar.xz",
     "Text-Shaping", "MIT", ["glib2", "graphite2", "icu", "freetype"], ["meson"], style="meson",
     flags="-Dgraphite2=enabled -Dicu=enabled -Dfreetype=enabled -Dglib=enabled -Dgobject=enabled "
           "-Dintrospection=disabled -Dtests=disabled -Ddocs=disabled -Dcairo=disabled",
@@ -316,7 +316,7 @@ pkg("harfbuzz", "11.4.1", "https://github.com/harfbuzz/harfbuzz/releases/downloa
 pkg("fontconfig", "2.17.1", "https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.17.1/fontconfig-2.17.1.tar.xz",
     "Schriftkonfiguration", "HPND AND MIT", ["freetype", "expat", "util-linux"], ["gperf", "python"],
     style="autotools", flags="--disable-docs", backup=["etc/fonts/fonts.conf"], provides=["so:libfontconfig.so.1"])
-pkg("fribidi", "1.0.16", "https://github.com/fribidi/fribidi/releases/download/v1.0.16/fribidi-1.0.16.tar.xz",
+pkg("fribidi", "1.0.18", "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz",
     "Bidirektionaler Text", "LGPL-2.1-or-later", ["glibc"], ["meson"], style="meson", flags="-Ddocs=false -Dtests=false")
 pkg("pixman", "0.46.4", "https://www.cairographics.org/releases/pixman-0.46.4.tar.gz", "Pixel-Manipulation",
     "MIT", ["glibc"], ["meson"], style="meson", flags="-Dtests=disabled -Ddemos=disabled")
@@ -342,13 +342,13 @@ pkg("json-glib", "1.10.6", "https://download.gnome.org/sources/json-glib/1.10/js
 pkg("libgudev", "238", "https://download.gnome.org/sources/libgudev/238/libgudev-238.tar.xz", "GObject-Anbindung für udev",
     "LGPL-2.1-or-later", ["glib2", "systemd"], ["meson"], style="meson",
     flags="-Dintrospection=disabled -Dvapi=disabled -Dtests=disabled")
-pkg("exiv2", "0.28.5", {"url": "https://github.com/Exiv2/exiv2/archive/v0.28.5/exiv2-0.28.5.tar.gz"},
+pkg("exiv2", "0.28.9", {"url": "https://github.com/Exiv2/exiv2/archive/v0.28.9/exiv2-0.28.9.tar.gz"},
     "Bild-Metadaten (Exif, IPTC, XMP)", "GPL-2.0-or-later", ["expat", "zlib", "brotli", "curl", "inih"], ["cmake"],
     style="cmake", flags="-DEXIV2_ENABLE_VIDEO=yes -DEXIV2_ENABLE_WEBREADY=yes -DEXIV2_ENABLE_CURL=yes "
                          "-DEXIV2_BUILD_SAMPLES=no -DEXIV2_BUILD_UNIT_TESTS=no -DCMAKE_SKIP_INSTALL_RPATH=ON")
 pkg("inih", "61", {"url": "https://github.com/benhoyt/inih/archive/r61/inih-r61.tar.gz"}, "INI-Parser", "BSD-3-Clause",
     ["glibc"], ["meson"], style="meson")
-pkg("utfcpp", "4.0.6", {"url": "https://github.com/nemtrif/utfcpp/archive/v4.0.6/utfcpp-4.0.6.tar.gz"},
+pkg("utfcpp", "4.0.9", {"url": "https://github.com/nemtrif/utfcpp/archive/v4.0.9/utfcpp-4.0.9.tar.gz"},
     "UTF-8 für C++ (Header)", "BSL-1.0", [], ["cmake"], style="cmake", arch="any")
 pkg("taglib", "2.1.1", "https://taglib.org/releases/taglib-2.1.1.tar.gz", "Audio-Metadaten", "LGPL-2.1-only OR MPL-1.1",
     ["zlib", "gcc"], ["cmake", "utfcpp"], style="cmake", flags="-DBUILD_SHARED_LIBS=ON")
@@ -475,8 +475,8 @@ pkg("spirv-tools", f"{KHRONOS}.0",
     "SPIR-V-Werkzeuge", "Apache-2.0", ["gcc"], ["cmake", "spirv-headers", "python"], style="cmake",
     flags="-DSPIRV_WERROR=OFF -DBUILD_SHARED_LIBS=ON -DSPIRV_TOOLS_BUILD_STATIC=OFF -DSPIRV-Headers_SOURCE_DIR=/usr "
           "-DSPIRV_SKIP_TESTS=ON")
-pkg("spirv-llvm-translator", "20.1.5",
-    {"url": "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v20.1.5/SPIRV-LLVM-Translator-20.1.5.tar.gz"},
+pkg("spirv-llvm-translator", "20.1.20",
+    {"url": "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v20.1.20/SPIRV-LLVM-Translator-20.1.20.tar.gz"},
     "LLVM-IR ↔ SPIR-V", "Apache-2.0 WITH LLVM-exception", ["llvm", "spirv-tools"], ["cmake", "spirv-headers"],
     style="cmake", flags="-DBUILD_SHARED_LIBS=ON -DCMAKE_SKIP_INSTALL_RPATH=ON "
                          "-DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=/usr -DLLVM_INCLUDE_TESTS=OFF")
@@ -716,7 +716,7 @@ pkg("libaom", "3.12.1", "https://storage.googleapis.com/aom-releases/libaom-3.12
 pkg("dav1d", "1.5.1", "https://downloads.videolan.org/pub/videolan/dav1d/1.5.1/dav1d-1.5.1.tar.xz",
     "AV1-Decoder (schnell)", "BSD-2-Clause", ["glibc"], ["meson", "nasm"], style="meson",
     flags="-Denable_tests=false -Denable_tools=false")
-pkg("libass", "0.17.4", "https://github.com/libass/libass/releases/download/0.17.4/libass-0.17.4.tar.xz",
+pkg("libass", "0.17.5", "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
     "Untertitel-Darstellung", "ISC", ["freetype", "fribidi", "fontconfig", "harfbuzz"], ["nasm"], style="autotools")
 pkg("ffmpeg", "7.1.6", ["https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz",
                         nox(BLFS_PATCH + "ffmpeg-7.1.1-chromium_method-1.patch")],
@@ -824,7 +824,7 @@ pkg("mlt", "7.32.0", [{"url": "https://github.com/mltframework/mlt/archive/v7.32
 # ---------------------------------------------------------------------------------------------------
 # Systemdienste für den Desktop
 # ---------------------------------------------------------------------------------------------------
-pkg("polkit", "126", {"url": "https://github.com/polkit-org/polkit/archive/126/polkit-126.tar.gz"},
+pkg("polkit", "128", {"url": "https://github.com/polkit-org/polkit/archive/128/polkit-128.tar.gz"},
     "Berechtigungsdienst (polkit)", "LGPL-2.0-or-later", ["duktape", "glib2", "systemd", "linux-pam", "expat"],
     ["meson", "libxslt", "docbook-xsl-nons", "gettext"], style="meson",
     flags="-Dman=false -Dsession_tracking=logind -Dtests=false -Dintrospection=false "
@@ -927,8 +927,8 @@ disable strongswan.service
 disable strongswan-starter.service
 PRE""",
     backup=["etc/ipsec.conf", "etc/ipsec.secrets", "etc/strongswan.conf"], rel=2)
-pkg("networkmanager-l2tp", "1.20.20",
-    "https://github.com/nm-l2tp/NetworkManager-l2tp/releases/download/1.20.20/NetworkManager-l2tp-1.20.20.tar.xz",
+pkg("networkmanager-l2tp", "1.20.26",
+    "https://github.com/nm-l2tp/NetworkManager-l2tp/releases/download/1.20.26/NetworkManager-l2tp-1.20.26.tar.xz",
     "L2TP- und L2TP/IPsec-Verbindungen in NetworkManager", "GPL-2.0-or-later",
     ["networkmanager", "ppp", "openssl", "nss", "glib2", "xl2tpd", "strongswan"], ["gettext"], style="autotools",
     flags="--disable-static --without-gnome --sysconfdir=/etc")
@@ -993,16 +993,16 @@ pkg("gpgme", "1.24.3", GNUPG + "gpgme/gpgme-1.24.3.tar.bz2", "GnuPG Made Easy (S
     "LGPL-2.1-or-later", ["gnupg", "libassuan", "libgpg-error"], style="autotools",
     flags="--disable-static --enable-languages=cpp --disable-gpg-test --disable-gpgsm-test --disable-gpgconf-test "
           "--disable-g13-test")
-pkg("ostree", "2025.6", "https://github.com/ostreedev/ostree/releases/download/v2025.6/libostree-2025.6.tar.xz",
+pkg("ostree", "2025.7", "https://github.com/ostreedev/ostree/releases/download/v2025.7/libostree-2025.7.tar.xz",
     "Versionierte Dateisystembäume (Speicher für Flatpak)", "LGPL-2.0-or-later",
     ["glib2", "xz", "zlib", "e2fsprogs", "curl", "gpgme", "libarchive", "libselinux", "openssl", "util-linux",
      "systemd", "fuse3"], ["bison", "libxslt"], style="autotools",
     flags="--with-curl --without-soup --without-soup3 --with-gpgme --with-openssl --with-libarchive --with-selinux "
           "--without-avahi --without-composefs --without-dracut --with-libsystemd --disable-man --disable-gtk-doc "
           "--with-systemdsystemunitdir=/usr/lib/systemd/system")
-pkg("libfyaml", "0.9", "https://github.com/pantoniou/libfyaml/releases/download/v0.9/libfyaml-0.9.tar.gz",
+pkg("libfyaml", "0.9.6", "https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz",
     "YAML-Bibliothek (AppStream)", "MIT", ["glibc"], style="autotools", flags="--disable-static")
-pkg("libxmlb", "0.3.23", "https://github.com/hughsie/libxmlb/releases/download/0.3.23/libxmlb-0.3.23.tar.xz",
+pkg("libxmlb", "0.3.30", "https://github.com/hughsie/libxmlb/releases/download/0.3.30/libxmlb-0.3.30.tar.xz",
     "Binäre XML-Zwischenspeicher (AppStream)", "LGPL-2.1-or-later", ["glib2", "xz", "zstd"], ["meson"], style="meson",
     flags="-Dgtkdoc=false -Dintrospection=false -Dtests=false -Dstemmer=false -Dlzma=enabled -Dzstd=enabled")
 pkg("appstream", "1.1.0", "https://www.freedesktop.org/software/appstream/releases/AppStream-1.1.0.tar.xz",
@@ -1023,7 +1023,7 @@ s, n = re.subn(r"metainfo_i18n = i18n\.itstool_join\(.*?\n\)\n",
 assert n == 1, "itstool_join nicht gefunden"
 open(p, "w").write(s)
 PY''', rel=2)
-pkg("xdg-dbus-proxy", "0.1.6", "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.6/xdg-dbus-proxy-0.1.6.tar.xz",
+pkg("xdg-dbus-proxy", "0.1.9", "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz",
     "D-Bus-Filter für Sandboxen (Flatpak)", "LGPL-2.1-or-later", ["glib2"], ["meson"], style="meson",
     flags="-Dman=disabled -Dtests=false")
 pkg("flatpak", "1.16.6", ["https://github.com/flatpak/flatpak/releases/download/1.16.6/flatpak-1.16.6.tar.xz",
@@ -1049,11 +1049,11 @@ pkg("keyutils", "1.6.3", "https://git.kernel.org/pub/scm/linux/kernel/git/dhowel
           'grep -q SOURCE_DATE_EPOCH Makefile\nmake',
     package='cd "$S"\nmake NO_ARLIB=1 LIBDIR=/usr/lib USRLIBDIR=/usr/lib BINDIR=/usr/bin SBINDIR=/usr/bin '
             'DESTDIR="$DESTDIR" install', backup=["etc/request-key.conf"], rel=2)
-pkg("libbytesize", "2.11", "https://github.com/storaged-project/libbytesize/releases/download/2.11/libbytesize-2.11.tar.gz",
+pkg("libbytesize", "2.12", "https://github.com/storaged-project/libbytesize/releases/download/2.12/libbytesize-2.12.tar.gz",
     "Größenangaben in Bytes (libblockdev)", "LGPL-2.1-or-later", ["pcre2", "gmp", "mpfr"], ["python", "gettext"],
     style="autotools", flags="--without-python3 --without-gtk-doc --without-tools")
-pkg("libnvme", "1.15", {"url": "https://github.com/linux-nvme/libnvme/archive/v1.15/libnvme-1.15.tar.gz",
-                        "filename": "libnvme-1.15.tar.gz"},
+pkg("libnvme", "1.17.1", {"url": "https://github.com/linux-nvme/libnvme/archive/v1.17.1/libnvme-1.17.1.tar.gz",
+                        "filename": "libnvme-1.17.1.tar.gz"},
     "NVMe-Verwaltung (libblockdev)", "LGPL-2.1-or-later", ["json-c", "openssl", "keyutils"], ["meson"], style="meson",
     flags="-Dpython=disabled -Dtests=false -Dexamples=false -Ddocs=false -Dlibdbus=disabled -Dliburing=disabled")
 pkg("libatasmart", "0.19", "http://0pointer.de/public/libatasmart-0.19.tar.xz", "S.M.A.R.T. von ATA-Laufwerken",
@@ -1133,7 +1133,7 @@ make DESTDIR="$DESTDIR" soinstall
 install -d "$DESTDIR/usr/include/ghostscript"
 install -m644 base/*.h "$DESTDIR/usr/include/ghostscript"
 ln -sfn ghostscript "$DESTDIR/usr/include/ps"''', rel=2)
-pkg("libcupsfilters", "2.1.1", "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.1/libcupsfilters-2.1.1.tar.xz",
+pkg("libcupsfilters", "2.1.2", "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.2/libcupsfilters-2.1.2.tar.xz",
     "Druckfilter-Bibliothek (OpenPrinting)", "Apache-2.0",
     ["cups", "qpdf", "fontconfig", "freetype", "lcms2", "libjpeg-turbo", "libpng", "libtiff", "dbus", "ghostscript"],
     style="autotools",
@@ -1155,7 +1155,7 @@ pkg("xdg-user-dirs", "0.18", "https://user-dirs.freedesktop.org/releases/xdg-use
     flags="--disable-documentation", backup=["etc/xdg/user-dirs.conf", "etc/xdg/user-dirs.defaults"])
 pkg("hicolor-icon-theme", "0.18", "https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz",
     "Grundgerüst für Symbolthemen", "GPL-2.0-only", [], ["meson"], style="meson", arch="any")
-pkg("xdg-desktop-portal", "1.20.3", "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.20.3/xdg-desktop-portal-1.20.3.tar.xz",
+pkg("xdg-desktop-portal", "1.20.4", "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.20.4/xdg-desktop-portal-1.20.4.tar.xz",
     "Portale für Desktop-Programme (Dateidialog, Bildschirmfreigabe)", "LGPL-2.1-or-later",
     ["fuse3", "gdk-pixbuf", "json-glib", "pipewire", "dbus", "glib2", "bubblewrap", "systemd", "gst-plugins-base"],
     ["meson", "python-docutils"], style="meson",
@@ -1219,7 +1219,7 @@ qt("qtquicktimeline", ["qt6-base", "qt6-declarative"], "Qt 6 Quick Timeline")
 qt("qtnetworkauth", ["qt6-base"], "Qt 6 OAuth")
 pkg("double-conversion", "3.3.1", {"url": "https://github.com/google/double-conversion/archive/v3.3.1/double-conversion-3.3.1.tar.gz"},
     "Gleitkomma-Konvertierung", "BSD-3-Clause", ["gcc"], ["cmake"], style="cmake", flags="-DBUILD_SHARED_LIBS=ON")
-pkg("md4c", "0.5.2", {"url": "https://github.com/mity/md4c/archive/release-0.5.2/md4c-0.5.2.tar.gz"},
+pkg("md4c", "0.5.3", {"url": "https://github.com/mity/md4c/archive/release-0.5.3/md4c-0.5.3.tar.gz"},
     "Markdown-Parser", "MIT", ["glibc"], ["cmake"], style="cmake")
 pkg("libb2", "0.98.1", "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz",
     "BLAKE2-Hash", "CC0-1.0", ["glibc"], style="autotools", flags="--enable-native=no --enable-openmp=no")
@@ -1369,10 +1369,10 @@ pkg("kirigami-addons", "1.9.0", "https://download.kde.org/stable/kirigami-addons
     "Zusätzliche Kirigami-Bedienelemente", "LGPL-2.1-or-later",
     ["kirigami", "ki18n", "kconfig", "kcoreaddons", "kglobalaccel", "kguiaddons", QD], KDE_MK, style="cmake",
     flags=KDE_FLAGS)
-pkg("hunspell", "1.7.2", "https://github.com/hunspell/hunspell/releases/download/v1.7.2/hunspell-1.7.2.tar.gz",
+pkg("hunspell", "1.7.6", "https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar.gz",
     "Rechtschreibprüfung (Hunspell)", "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later", ["gcc", "readline", "ncurses"],
     style="autotools", flags="--with-ui --with-readline")
-pkg("editorconfig", "0.12.9", {"url": "https://github.com/editorconfig/editorconfig-core-c/archive/v0.12.9/editorconfig-core-c-0.12.9.tar.gz"},
+pkg("editorconfig", "0.12.11", {"url": "https://github.com/editorconfig/editorconfig-core-c/archive/v0.12.11/editorconfig-core-c-0.12.11.tar.gz"},
     "EditorConfig-Bibliothek", "BSD-2-Clause", ["pcre2"], ["cmake"], style="cmake", flags="-DBUILD_DOCUMENTATION=OFF")
 pkg("libavif", "1.3.0", {"url": "https://github.com/AOMediaCodec/libavif/archive/v1.3.0/libavif-1.3.0.tar.gz"},
     "AVIF-Bilder", "BSD-2-Clause", ["libaom", "dav1d", "libpng", "libjpeg-turbo"], ["cmake", "ninja"], style="cmake",
@@ -1380,7 +1380,7 @@ pkg("libavif", "1.3.0", {"url": "https://github.com/AOMediaCodec/libavif/archive
 pkg("highway", "1.3.0", {"url": "https://github.com/google/highway/archive/1.3.0/highway-1.3.0.tar.gz"},
     "SIMD-Bibliothek (für JPEG XL)", "Apache-2.0 OR BSD-3-Clause", ["gcc"], ["cmake", "ninja"], style="cmake",
     flags="-DBUILD_SHARED_LIBS=ON -DHWY_ENABLE_TESTS=OFF -DHWY_ENABLE_EXAMPLES=OFF -DHWY_ENABLE_CONTRIB=ON")
-pkg("libjxl", "0.11.1", {"url": "https://github.com/libjxl/libjxl/archive/v0.11.1/libjxl-0.11.1.tar.gz"},
+pkg("libjxl", "0.11.2", {"url": "https://github.com/libjxl/libjxl/archive/v0.11.2/libjxl-0.11.2.tar.gz"},
     "JPEG-XL-Bilder", "BSD-3-Clause", ["highway", "brotli", "lcms2", "libpng", "libjpeg-turbo", "giflib", "libwebp"],
     ["cmake", "ninja", "python"], style="cmake",
     flags="-DJPEGXL_ENABLE_TOOLS=ON -DJPEGXL_ENABLE_PLUGINS=OFF -DJPEGXL_ENABLE_BENCHMARK=OFF -DJPEGXL_ENABLE_EXAMPLES=OFF "
@@ -1615,8 +1615,8 @@ gear("elisa", ["kcoreaddons", "kcrash", "ki18n", "kio", "kiconthemes", "kfilemet
                "kcolorscheme", "kcodecs", "kdbusaddons", "kirigami", "kirigami-addons", "qqc2-desktop-style",
                "qt6-multimedia", "qt6-svg", QD], "Musikplayer (Elisa)", license="LGPL-3.0-or-later")
 # Haruna: Videoplayer auf Basis von libmpv (Qt Quick, Kirigami)
-pkg("kdsingleapplication", "1.2.0",
-    {"url": "https://github.com/KDAB/KDSingleApplication/archive/v1.2.0/KDSingleApplication-1.2.0.tar.gz"},
+pkg("kdsingleapplication", "1.2.1",
+    {"url": "https://github.com/KDAB/KDSingleApplication/archive/v1.2.1/KDSingleApplication-1.2.1.tar.gz"},
     "Nur eine Programminstanz (KDAB, Qt 6)", "MIT", [QB], ["cmake", "ninja"], style="cmake",
     flags="-DKDSingleApplication_QT6=ON -DKDSingleApplication_EXAMPLES=OFF -DKDSingleApplication_TESTS=OFF")
 pkg("mpvqt", "1.1.1", {"url": "https://github.com/KDE/mpvqt/archive/v1.1.1/mpvqt-1.1.1.tar.gz"},
@@ -1628,7 +1628,7 @@ pkg("haruna", "1.7.1", {"url": "https://github.com/KDE/haruna/archive/v1.7.1/har
      "qqc2-desktop-style", "hicolor-icon-theme"], KDE_MK, style="cmake", flags=KDE_FLAGS)
 # Für Krita 6 (Qt 6) vorbereitet – Krita selbst fehlt noch, siehe docs/DESKTOP.md: Header-Bibliotheken für Datenmodell (immer/zug/lager), SIMD (xsimd), Eigen, dazu
 # QuaZip (Ressourcenpakete), libunibreak (Textwerkzeug) und SDL2 (Tonausgabe der Animation über MLT)
-pkg("eigen", "3.4.0", "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.bz2",
+pkg("eigen", "3.4.1", "https://gitlab.com/libeigen/eigen/-/archive/3.4.1/eigen-3.4.1.tar.bz2",
     "Lineare Algebra (C++-Header)", "MPL-2.0", [], ["cmake", "ninja"], style="cmake", arch="any",
     flags="-DBUILD_TESTING=OFF -DEIGEN_BUILD_DOC=OFF -DEIGEN_BUILD_PKGCONFIG=ON")
 # Blender 5.2 braucht die Eigen-5-API (jacobiSvd<Options>()); nur als Bauabhängigkeit neben Eigen 3.4 abgelegt
@@ -1644,17 +1644,17 @@ pkg("immer", "0.8.1", {"url": "https://github.com/arximboldi/immer/archive/v0.8.
     "Unveränderliche Datenstrukturen (C++-Header)", "BSL-1.0", [], ["cmake", "ninja"], style="cmake", arch="any",
     dir="immer-0.8.1",
     flags="-Dimmer_BUILD_TESTS=OFF -Dimmer_BUILD_EXAMPLES=OFF -Dimmer_BUILD_DOCS=OFF -Dimmer_BUILD_EXTRAS=OFF")
-pkg("zug", "0.1.1", {"url": "https://github.com/arximboldi/zug/archive/v0.1.1/zug-0.1.1.tar.gz"},
-    "Transducer (C++-Header)", "BSL-1.0", [], ["cmake", "ninja"], style="cmake", arch="any", dir="zug-0.1.1",
+pkg("zug", "0.1.2", {"url": "https://github.com/arximboldi/zug/archive/v0.1.2/zug-0.1.2.tar.gz"},
+    "Transducer (C++-Header)", "BSL-1.0", [], ["cmake", "ninja"], style="cmake", arch="any", dir="zug-0.1.2",
     flags="-Dzug_BUILD_TESTS=OFF -Dzug_BUILD_EXAMPLES=OFF -Dzug_BUILD_DOCS=OFF")
-pkg("lager", "0.1.1", {"url": "https://github.com/arximboldi/lager/archive/v0.1.1/lager-0.1.1.tar.gz"},
+pkg("lager", "0.1.3", {"url": "https://github.com/arximboldi/lager/archive/v0.1.3/lager-0.1.3.tar.gz"},
     "Unidirektionaler Datenfluss (C++-Header)", "MIT", ["immer", "zug"], ["cmake", "ninja", "boost"],
-    style="cmake", arch="any", dir="lager-0.1.1",
+    style="cmake", arch="any", dir="lager-0.1.3",
     flags="-Dlager_BUILD_TESTS=OFF -Dlager_BUILD_FAILURE_TESTS=OFF -Dlager_BUILD_EXAMPLES=OFF "
           "-Dlager_BUILD_DEBUGGER_EXAMPLES=OFF -Dlager_BUILD_DOCS=OFF")
-pkg("quazip", "1.5", {"url": "https://github.com/stachenov/quazip/archive/v1.5/quazip-1.5.tar.gz"},
+pkg("quazip", "1.7.2", {"url": "https://github.com/stachenov/quazip/archive/v1.7.2/quazip-1.7.2.tar.gz"},
     "ZIP-Archive mit Qt (QuaZip)", "LGPL-2.1-or-later", [QB, "qt6-5compat", "zlib", "bzip2"], ["cmake", "ninja"],
-    style="cmake", dir="quazip-1.5", flags="-DQUAZIP_QT_MAJOR_VERSION=6 -DCMAKE_INSTALL_LIBDIR=lib")
+    style="cmake", dir="quazip-1.7.2", flags="-DQUAZIP_QT_MAJOR_VERSION=6 -DCMAKE_INSTALL_LIBDIR=lib")
 pkg("libunibreak", "6.1",
     "https://github.com/adah1972/libunibreak/releases/download/libunibreak_6_1/libunibreak-6.1.tar.gz",
     "Zeilen- und Wortumbruch nach Unicode", "Zlib", ["glibc"], style="autotools", flags="--disable-static")
@@ -1864,15 +1864,15 @@ pkg("pyside6", PYSIDE, PYSIDE_SRC, "Qt für Python (PySide6)", PYSIDE_LIC,
 # 3D (Blender 5.2): Bildbibliotheken der VFX-Referenzplattform (OpenEXR, OpenColorIO, OpenImageIO), oneTBB, fmt,
 # NumPy. Versionen wie in Blenders build_files/build_environment/cmake/versions.cmake
 CMAKE_OLD = " -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
-pkg("libdeflate", "1.24", {"url": "https://github.com/ebiggers/libdeflate/archive/v1.24/libdeflate-1.24.tar.gz"},
+pkg("libdeflate", "1.27", {"url": "https://github.com/ebiggers/libdeflate/archive/v1.27/libdeflate-1.27.tar.gz"},
     "Schnelle DEFLATE-/zlib-/gzip-Kompression", "MIT", ["glibc"], ["cmake", "ninja"], style="cmake",
-    dir="libdeflate-1.24", flags="-DLIBDEFLATE_BUILD_STATIC_LIB=OFF -DLIBDEFLATE_BUILD_GZIP=OFF")
-pkg("openjph", "0.25.2", {"url": "https://github.com/aous72/OpenJPH/archive/0.25.2/OpenJPH-0.25.2.tar.gz"},
+    dir="libdeflate-1.27", flags="-DLIBDEFLATE_BUILD_STATIC_LIB=OFF -DLIBDEFLATE_BUILD_GZIP=OFF")
+pkg("openjph", "0.25.3", {"url": "https://github.com/aous72/OpenJPH/archive/0.25.3/OpenJPH-0.25.3.tar.gz"},
     "HTJ2K (JPEG 2000 Teil 15) für OpenEXR", "BSD-2-Clause", ["gcc"], ["cmake", "ninja"], style="cmake",
-    dir="OpenJPH-0.25.2", flags="-DOJPH_BUILD_EXECUTABLES=OFF -DOJPH_ENABLE_TIFF_SUPPORT=OFF")
-pkg("openexr", "3.4.10", {"url": "https://github.com/AcademySoftwareFoundation/openexr/archive/v3.4.10/openexr-3.4.10.tar.gz"},
+    dir="OpenJPH-0.25.3", flags="-DOJPH_BUILD_EXECUTABLES=OFF -DOJPH_ENABLE_TIFF_SUPPORT=OFF")
+pkg("openexr", "3.4.19", {"url": "https://github.com/AcademySoftwareFoundation/openexr/archive/v3.4.19/openexr-3.4.19.tar.gz"},
     "Bilder mit hohem Dynamikumfang (OpenEXR)", "BSD-3-Clause", ["imath", "libdeflate", "openjph"],
-    ["cmake", "ninja"], style="cmake", dir="openexr-3.4.10",
+    ["cmake", "ninja"], style="cmake", dir="openexr-3.4.19",
     flags="-DOPENEXR_BUILD_EXAMPLES=OFF -DOPENEXR_TEST_LIBRARIES=OFF -DOPENEXR_TEST_TOOLS=OFF "
           "-DOPENEXR_TEST_PYTHON=OFF -DOPENEXR_BUILD_PYTHON=OFF")
 pkg("onetbb", "2022.3.0", {"url": "https://github.com/uxlfoundation/oneTBB/archive/v2022.3.0/oneTBB-2022.3.0.tar.gz"},
@@ -1888,20 +1888,20 @@ pkg("yaml-cpp", "0.8.0", {"url": "https://github.com/jbeder/yaml-cpp/archive/0.8
     "YAML für C++", "MIT", ["gcc"], ["cmake", "ninja"], style="cmake", dir="yaml-cpp-0.8.0",
     pre="sed -i '1i #include <cstdint>' src/emitterutils.cpp",
     flags="-DYAML_BUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF -DYAML_CPP_BUILD_TOOLS=OFF" + CMAKE_OLD)
-pkg("pystring", "1.1.4", {"url": "https://github.com/imageworks/pystring/archive/v1.1.4/pystring-1.1.4.tar.gz"},
+pkg("pystring", "1.1.5", {"url": "https://github.com/imageworks/pystring/archive/v1.1.5/pystring-1.1.5.tar.gz"},
     "Python-Zeichenkettenfunktionen für C++", "BSD-3-Clause", ["gcc"], ["cmake", "ninja"], style="cmake",
-    dir="pystring-1.1.4", flags="-DBUILD_SHARED_LIBS=ON" + CMAKE_OLD, rel=2,
+    dir="pystring-1.1.5", flags="-DBUILD_SHARED_LIBS=ON" + CMAKE_OLD,
     post='install -Dm644 "$S/pystring.h" "$DESTDIR/usr/include/pystring/pystring.h"')
 # minizip-ng wie in OpenColorIOs eigenem Bau (nur zlib), ohne zlib-Kompatibilitätsschicht
 pkg("minizip-ng", "4.0.10", {"url": "https://github.com/zlib-ng/minizip-ng/archive/4.0.10/minizip-ng-4.0.10.tar.gz"},
     "ZIP-Archive (minizip-ng)", "Zlib", ["zlib"], ["cmake", "ninja"], style="cmake", dir="minizip-ng-4.0.10",
     flags="-DBUILD_SHARED_LIBS=ON -DMZ_COMPAT=OFF -DMZ_BZIP2=OFF -DMZ_LZMA=OFF -DMZ_ZSTD=OFF -DMZ_PKCRYPT=OFF "
           "-DMZ_WZAES=OFF -DMZ_OPENSSL=OFF -DMZ_LIBBSD=OFF -DMZ_ICONV=OFF -DMZ_FETCH_LIBS=OFF -DMZ_ZLIB=ON")
-pkg("opencolorio", "2.5.0",
-    {"url": "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/v2.5.0/OpenColorIO-2.5.0.tar.gz"},
+pkg("opencolorio", "2.5.2",
+    {"url": "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/v2.5.2/OpenColorIO-2.5.2.tar.gz"},
     "Farbmanagement für Film und Grafik (OpenColorIO)", "BSD-3-Clause",
     ["expat", "yaml-cpp", "pystring", "imath", "minizip-ng", "zlib"], ["cmake", "ninja"], style="cmake",
-    dir="OpenColorIO-2.5.0",
+    dir="OpenColorIO-2.5.2",
     flags="-DOCIO_BUILD_APPS=OFF -DOCIO_BUILD_TESTS=OFF -DOCIO_BUILD_GPU_TESTS=OFF -DOCIO_BUILD_PYTHON=OFF "
           "-DOCIO_BUILD_DOCS=OFF -DOCIO_INSTALL_EXT_PACKAGES=NONE")
 pkg("openimageio", "3.1.13.1",
@@ -1997,7 +1997,7 @@ pkg("libzip", "1.11.4", "https://libzip.org/download/libzip-1.11.4.tar.xz", "ZIP
 pkg("kcolorpicker", "0.3.1", {"url": "https://github.com/ksnip/kColorPicker/archive/v0.3.1/kColorPicker-0.3.1.tar.gz"},
     "Farbwähler (Qt)", "LGPL-3.0-or-later", [QB], ["cmake", "ninja"], style="cmake",
     flags="-DBUILD_WITH_QT6=ON -DBUILD_SHARED_LIBS=ON")
-pkg("kimageannotator", "0.7.1", {"url": "https://github.com/ksnip/kImageAnnotator/archive/v0.7.1/kImageAnnotator-0.7.1.tar.gz"},
+pkg("kimageannotator", "0.7.2", {"url": "https://github.com/ksnip/kImageAnnotator/archive/v0.7.2/kImageAnnotator-0.7.2.tar.gz"},
     "Bildanmerkungen (Qt)", "LGPL-3.0-or-later", [QB, QS, "kcolorpicker"], ["cmake", "ninja", "qt6-tools"],
     style="cmake", flags="-DBUILD_WITH_QT6=ON -DBUILD_SHARED_LIBS=ON")
 
@@ -2052,11 +2052,11 @@ pkg("qemu", "10.1.0", "https://download.qemu.org/qemu-10.1.0.tar.xz",
     package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
 
 # TPM-2.0-Emulator für die Windows-VM (Windows 11 verlangt ein TPM); GitHub-Archive ohne configure
-pkg("libtpms", "0.10.1", {"url": "https://github.com/stefanberger/libtpms/archive/v0.10.1/libtpms-0.10.1.tar.gz"},
+pkg("libtpms", "0.10.3", {"url": "https://github.com/stefanberger/libtpms/archive/v0.10.3/libtpms-0.10.3.tar.gz"},
     "TPM-Bibliothek (TPM 1.2 und 2.0)", "BSD-3-Clause", ["openssl"], ["autoconf", "automake", "libtool"],
     build='cd "$S"\nautoreconf -fi\n./configure --prefix=/usr --disable-static --with-openssl --with-tpm2\nmake',
     package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
-pkg("swtpm", "0.10.1", {"url": "https://github.com/stefanberger/swtpm/archive/v0.10.1/swtpm-0.10.1.tar.gz"},
+pkg("swtpm", "0.10.2", {"url": "https://github.com/stefanberger/swtpm/archive/v0.10.2/swtpm-0.10.2.tar.gz"},
     "TPM-Emulator für virtuelle Maschinen (QEMU)", "BSD-3-Clause",
     ["libtpms", "json-glib", "glib2", "openssl", "gnutls", "libtasn1", "libseccomp"],
     ["autoconf", "automake", "libtool", "python"],
@@ -2189,8 +2189,8 @@ pkg("cog", "0.18.5", "https://wpewebkit.org/releases/cog-0.18.5.tar.xz",
 # WebKitGTK-Zweig ist nur ein Platzhalter. Qt WebEngine (Chromium) baut auf einem CI-Rechner länger als eine
 # Bauetappe; ccache im Bau-chroot (/var/cache/ccache-qtwebengine, Teil des Zwischenstands) trägt die bereits
 # übersetzten Teile in die nächste Etappe, bis der Bau einmal durchläuft.
-pkg("xxhash", "0.8.3", {"url": "https://github.com/Cyan4973/xxHash/archive/v0.8.3/xxHash-0.8.3.tar.gz"},
-    "Schnelle Prüfsummen (für ccache)", "BSD-2-Clause", ["glibc"], style="make", dir="xxHash-0.8.3",
+pkg("xxhash", "0.8.4", {"url": "https://github.com/Cyan4973/xxHash/archive/v0.8.4/xxHash-0.8.4.tar.gz"},
+    "Schnelle Prüfsummen (für ccache)", "BSD-2-Clause", ["glibc"], style="make", dir="xxHash-0.8.4",
     mf="PREFIX=/usr", package='cd "$S"\nmake DESTDIR="$DESTDIR" PREFIX=/usr install\nrm -f "$DESTDIR"/usr/lib/libxxhash.a')
 pkg("ccache", "4.11.3", "https://github.com/ccache/ccache/releases/download/v4.11.3/ccache-4.11.3.tar.xz",
     "Compiler-Cache (setzt den Bau von Qt WebEngine über mehrere Etappen fort)", "GPL-3.0-or-later",

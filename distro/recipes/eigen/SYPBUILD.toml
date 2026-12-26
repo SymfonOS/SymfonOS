@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "eigen"
-version = "3.4.0-1"
+version = "3.4.1-1"
 arch = "any"
 summary = "Lineare Algebra (C++-Header)"
 license = "MPL-2.0"
-url = "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/"
+url = "https://gitlab.com/libeigen/eigen/-/archive/3.4.1/"
 makedepends = ["cmake", "ninja"]
 
 [[source]]
-url = "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.bz2"
-sha256 = "b4c198460eba6f28d34894e3a5710998818515104d6e74e5cc331ce31e46e626"
+url = "https://gitlab.com/libeigen/eigen/-/archive/3.4.1/eigen-3.4.1.tar.bz2"
+sha256 = "8bb7280b7551bf06418d11a9671fdf998cb927830cf21589b394382d26779821"
 
 [build]
 style = "cmake"

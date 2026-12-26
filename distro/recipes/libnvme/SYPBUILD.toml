@@ -2,17 +2,17 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libnvme"
-version = "1.15-1"
+version = "1.17.1-1"
 summary = "NVMe-Verwaltung (libblockdev)"
 license = "LGPL-2.1-or-later"
-url = "https://github.com/linux-nvme/libnvme/archive/v1.15/"
+url = "https://github.com/linux-nvme/libnvme/archive/v1.17.1/"
 depends = ["json-c", "openssl", "keyutils"]
 makedepends = ["meson"]
 
 [[source]]
-url = "https://github.com/linux-nvme/libnvme/archive/v1.15/libnvme-1.15.tar.gz"
-sha256 = "c21cd9379390bdc52c9d9569a241274f8115fc247b76a5d922d639f48c8174a2"
-filename = "libnvme-1.15.tar.gz"
+url = "https://github.com/linux-nvme/libnvme/archive/v1.17.1/libnvme-1.17.1.tar.gz"
+sha256 = "4e935f8d23df7f4a77eec1d84b200ea862c051fc08c6981316d73b882e9689c2"
+filename = "libnvme-1.17.1.tar.gz"
 
 [build]
 style = "meson"

@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "spirv-llvm-translator"
-version = "20.1.5-1"
+version = "20.1.20-1"
 summary = "LLVM-IR ↔ SPIR-V"
 license = "Apache-2.0 WITH LLVM-exception"
-url = "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v20.1.5/"
+url = "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v20.1.20/"
 depends = ["llvm", "spirv-tools"]
 makedepends = ["cmake", "spirv-headers"]
 
 [[source]]
-url = "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v20.1.5/SPIRV-LLVM-Translator-20.1.5.tar.gz"
-sha256 = "83048509774d865dab7631c887b0673753f59f337256bb56829ea32f30d7584b"
+url = "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v20.1.20/SPIRV-LLVM-Translator-20.1.20.tar.gz"
+sha256 = "6f152329557d0a0517f2ac13875a39c9d6058fbcc9095769bf241aa182cc1a52"
 
 [build]
 style = "cmake"

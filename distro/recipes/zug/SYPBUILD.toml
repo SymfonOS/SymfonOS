@@ -2,18 +2,18 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "zug"
-version = "0.1.1-1"
+version = "0.1.2-1"
 arch = "any"
 summary = "Transducer (C++-Header)"
 license = "BSL-1.0"
-url = "https://github.com/arximboldi/zug/archive/v0.1.1/"
+url = "https://github.com/arximboldi/zug/archive/v0.1.2/"
 makedepends = ["cmake", "ninja"]
 
 [[source]]
-url = "https://github.com/arximboldi/zug/archive/v0.1.1/zug-0.1.1.tar.gz"
-sha256 = "1b9c8f962e40baa6f0c6af35f957444850063d550078a3ebd0227727b8ef193c"
+url = "https://github.com/arximboldi/zug/archive/v0.1.2/zug-0.1.2.tar.gz"
+sha256 = "75ff666a4ce1615b3ca26abbb17b10f5cb5cf5f86c9c293ec430c34750d3ea27"
 
 [build]
-dir = "zug-0.1.1"
+dir = "zug-0.1.2"
 style = "cmake"
 configure_flags = "-Dzug_BUILD_TESTS=OFF -Dzug_BUILD_EXAMPLES=OFF -Dzug_BUILD_DOCS=OFF"

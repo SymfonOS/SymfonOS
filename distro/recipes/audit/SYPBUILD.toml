@@ -1,19 +1,19 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "audit"
-version = "4.1.1-2"
+version = "4.1.4-1"
 summary = "Linux-Audit-Daemon und -Bibliothek"
 license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
-url = "https://github.com/linux-audit/audit-userspace/archive/v4.1.1/"
+url = "https://github.com/linux-audit/audit-userspace/archive/v4.1.4/"
 depends = ["glibc", "libcap"]
 makedepends = ["autoconf", "automake", "libtool"]
 provides = ["so:libaudit.so.1", "auditd"]
 backup = ["etc/audit/auditd.conf"]
 
 [[source]]
-url = "https://github.com/linux-audit/audit-userspace/archive/v4.1.1/audit-userspace-4.1.1.tar.gz"
-sha256 = "c2dd5fe7c204a5725bc96e3a6eadc86ece4a13e4a4bb98e79f6fe104a09cd4c3"
-filename = "audit-userspace-4.1.1.tar.gz"
+url = "https://github.com/linux-audit/audit-userspace/archive/v4.1.4/audit-userspace-4.1.4.tar.gz"
+sha256 = "8396544ea08c69b39f5c00027549394f2149b31c4a9e693097d6ce134f3ffe3d"
+filename = "audit-userspace-4.1.4.tar.gz"
 
 [build]
 build = '''

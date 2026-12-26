@@ -6,7 +6,7 @@ aufgebaut ist, wie gearbeitet wird und was offen ist. Mit dem Nutzer wird **Deut
 ## Was ist symfonOS
 
 Eigenständige Quellcode-Linux-Distribution für kreative Arbeit (Überblick in `README.md`).
-Eigenes Paketsystem `syp` (C, `csrc/`), Toolchain nach LFS, 605 Rezepte in `distro/recipes/`,
+Eigenes Paketsystem `syp` (C, `csrc/`), Toolchain nach LFS, über 600 Rezepte in `distro/recipes/`,
 KDE Plasma 6, SELinux, Secure Boot, Prüfungsmodus mit cog und Safe Exam Browser.
 
 | Pfad | Inhalt |
@@ -28,7 +28,7 @@ KDE Plasma 6, SELinux, Secure Boot, Prüfungsmodus mit cog und Safe Exam Browser
 QT_QPA_PLATFORM=offscreen SYP_SKIP_BUILD=1 python3 -m pytest -q -p no:cacheprovider tests
 make lint
 ```
-Letzter Stand: 139 bestanden, 1 übersprungen.
+Letzter Stand (26.12.2026): 258 bestanden, 2 übersprungen.
 
 Regeln für Änderungen an Paketen:
 - Jede Änderung an einem Rezept oder einer lokalen Quelle braucht eine **Versions- bzw. Revisionserhöhung** (`rel`),

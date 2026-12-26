@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "spirv-headers"
-version = "1.4.321.0-1"
+version = "1.4.370.0-1"
 arch = "any"
 summary = "SPIR-V-Header"
 license = "MIT"
-url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-1.4.321.0/"
+url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-1.4.370.0/"
 makedepends = ["cmake"]
 
 [[source]]
-url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-1.4.321.0/SPIRV-Headers-vulkan-sdk-1.4.321.0.tar.gz"
-sha256 = "5bbea925663d4cd2bab23efad53874f2718248a73dcaf9dd21dff8cb48e602fc"
+url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-1.4.370.0/SPIRV-Headers-vulkan-sdk-1.4.370.0.tar.gz"
+sha256 = "81774784df75dbb93a5eb0561e66e90f656bf412f5ddd232cce7360e13fe0263"
 
 [build]
 style = "cmake"

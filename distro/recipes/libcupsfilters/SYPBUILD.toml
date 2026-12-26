@@ -2,15 +2,15 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libcupsfilters"
-version = "2.1.1-1"
+version = "2.1.2-1"
 summary = "Druckfilter-Bibliothek (OpenPrinting)"
 license = "Apache-2.0"
-url = "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.1/"
+url = "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.2/"
 depends = ["cups", "qpdf", "fontconfig", "freetype", "lcms2", "libjpeg-turbo", "libpng", "libtiff", "dbus", "ghostscript"]
 
 [[source]]
-url = "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.1/libcupsfilters-2.1.1.tar.xz"
-sha256 = "6c303e36cfde05a6c88fb940c62b6a18e7cdbfb91f077733ebc98f104925ce36"
+url = "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.2/libcupsfilters-2.1.2.tar.xz"
+sha256 = "cd1f0003af7cc35beeb4e7b13cb4392b53b9885684bd8b60099036ef0587e54f"
 
 [build]
 style = "autotools"

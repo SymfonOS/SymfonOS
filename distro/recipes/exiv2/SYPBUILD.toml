@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "exiv2"
-version = "0.28.5-1"
+version = "0.28.9-1"
 summary = "Bild-Metadaten (Exif, IPTC, XMP)"
 license = "GPL-2.0-or-later"
-url = "https://github.com/Exiv2/exiv2/archive/v0.28.5/"
+url = "https://github.com/Exiv2/exiv2/archive/v0.28.9/"
 depends = ["expat", "zlib", "brotli", "curl", "inih"]
 makedepends = ["cmake"]
 
 [[source]]
-url = "https://github.com/Exiv2/exiv2/archive/v0.28.5/exiv2-0.28.5.tar.gz"
-sha256 = "e1671f744e379a87ba0c984617406fdf8c0ad0c594e5122f525b2fb7c28d394d"
+url = "https://github.com/Exiv2/exiv2/archive/v0.28.9/exiv2-0.28.9.tar.gz"
+sha256 = "700b76b97695b2fab4ef8c79619c68ae57d09e0c130724791cafbd39e0eb4aef"
 
 [build]
 style = "cmake"

@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libtpms"
-version = "0.10.1-1"
+version = "0.10.3-1"
 summary = "TPM-Bibliothek (TPM 1.2 und 2.0)"
 license = "BSD-3-Clause"
-url = "https://github.com/stefanberger/libtpms/archive/v0.10.1/"
+url = "https://github.com/stefanberger/libtpms/archive/v0.10.3/"
 depends = ["openssl"]
 makedepends = ["autoconf", "automake", "libtool"]
 
 [[source]]
-url = "https://github.com/stefanberger/libtpms/archive/v0.10.1/libtpms-0.10.1.tar.gz"
-sha256 = "ebc24f3191d90f6cf0b4d4200cd876db4bd224b3c565708bbea0a82ee275e0fb"
+url = "https://github.com/stefanberger/libtpms/archive/v0.10.3/libtpms-0.10.3.tar.gz"
+sha256 = "624b1bb12f0c491c1bcad7ea5255997a3b2620a05daae3d6ad0f803891cb4723"
 
 [build]
 build = '''
