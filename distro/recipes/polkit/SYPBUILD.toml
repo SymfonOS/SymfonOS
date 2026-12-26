@@ -22,3 +22,11 @@ install -Dm644 /dev/stdin "$DESTDIR/usr/lib/sysusers.d/polkit.conf" <<'SYS'
 u polkitd 27 "PolicyKit Daemon Owner" /etc/polkit-1 /usr/bin/nologin
 SYS
 '''
+
+[scripts]
+post_upgrade = '''
+if [ -e /sys/fs/selinux/enforce ] && [ -S /run/dbus/system_bus_socket ]; then
+  restorecon -RF /usr/lib/polkit-1 /usr/share/polkit-1 /usr/lib/libpolkit-*.so.0* /usr/share/dbus-1/system.d /usr/share/dbus-1/system-services /usr/lib/systemd/system/polkit* || true
+  busctl --system call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig || true
+fi
+'''

@@ -824,6 +824,15 @@ pkg("mlt", "7.32.0", [{"url": "https://github.com/mltframework/mlt/archive/v7.32
 # ---------------------------------------------------------------------------------------------------
 # Systemdienste für den Desktop
 # ---------------------------------------------------------------------------------------------------
+def busregeln(*pfade: str) -> dict:
+    """Update-Skript für Pakete mit Regeln für den Systembus. dbus liest sie beim Austausch sofort neu; syp vor
+    1.0.0-35 kennzeichnet sie aber erst am Ende (SELinux), der Dienst bekäme bis zum Neustart seinen Namen nicht."""
+    return {"post_upgrade": "if [ -e /sys/fs/selinux/enforce ] && [ -S /run/dbus/system_bus_socket ]; then\n"
+                            f"  restorecon -RF {' '.join(pfade)} || true\n"
+                            "  busctl --system call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus "
+                            "ReloadConfig || true\nfi"}
+
+
 pkg("polkit", "128", {"url": "https://github.com/polkit-org/polkit/archive/128/polkit-128.tar.gz"},
     "Berechtigungsdienst (polkit)", "LGPL-2.0-or-later", ["duktape", "glib2", "systemd", "linux-pam", "expat"],
     ["meson", "libxslt", "docbook-xsl-nons", "gettext"], style="meson",
@@ -831,7 +840,9 @@ pkg("polkit", "128", {"url": "https://github.com/polkit-org/polkit/archive/128/p
           "-Dpolkitd_user=polkitd -Dpolkitd_uid=27 -Dexamples=false -Dgtk_doc=false -Dpam_include=system-auth",
     post='install -Dm644 /dev/stdin "$DESTDIR/usr/lib/sysusers.d/polkit.conf" <<\'SYS\'\n'
          'u polkitd 27 "PolicyKit Daemon Owner" /etc/polkit-1 /usr/bin/nologin\nSYS',
-    provides=["so:libpolkit-gobject-1.so.0"])
+    provides=["so:libpolkit-gobject-1.so.0"],
+    scripts=busregeln("/usr/lib/polkit-1", "/usr/share/polkit-1", "/usr/lib/libpolkit-*.so.0*",
+                      "/usr/share/dbus-1/system.d", "/usr/share/dbus-1/system-services", "/usr/lib/systemd/system/polkit*"))
 pkg("upower", "1.90.9", {"url": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.90.9/upower-v1.90.9.tar.bz2"},
     "Energieverwaltung (Akku, Netzteil)", "GPL-2.0-or-later", ["libgudev", "libusb", "glib2", "systemd", "polkit"],
     ["meson", "gettext"], style="meson", flags="-Dgtk-doc=false -Dman=false -Dintrospection=disabled -Didevice=disabled")
@@ -931,7 +942,8 @@ pkg("networkmanager-l2tp", "1.20.26",
     "https://github.com/nm-l2tp/NetworkManager-l2tp/releases/download/1.20.26/NetworkManager-l2tp-1.20.26.tar.xz",
     "L2TP- und L2TP/IPsec-Verbindungen in NetworkManager", "GPL-2.0-or-later",
     ["networkmanager", "ppp", "openssl", "nss", "glib2", "xl2tpd", "strongswan"], ["gettext"], style="autotools",
-    flags="--disable-static --without-gnome --sysconfdir=/etc")
+    flags="--disable-static --without-gnome --sysconfdir=/etc",
+    scripts=busregeln("/usr/share/dbus-1/system.d"))
 pkg("networkmanager", "1.54.0", "https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/1.54.0/downloads/NetworkManager-1.54.0.tar.xz",
     "Netzwerkverwaltung (NetworkManager)", "GPL-2.0-or-later AND LGPL-2.1-or-later",
     ["glib2", "dbus", "systemd", "util-linux", "libndp", "curl", "gnutls", "polkit", "libselinux", "readline", "iwd",

@@ -16,3 +16,11 @@ sha256 = "7df462d80fa9ed5d584e59e446bf60549be966e8700bf9db6231bdca49e400fe"
 [build]
 style = "autotools"
 configure_flags = "--disable-static --without-gnome --sysconfdir=/etc"
+
+[scripts]
+post_upgrade = '''
+if [ -e /sys/fs/selinux/enforce ] && [ -S /run/dbus/system_bus_socket ]; then
+  restorecon -RF /usr/share/dbus-1/system.d || true
+  busctl --system call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig || true
+fi
+'''
