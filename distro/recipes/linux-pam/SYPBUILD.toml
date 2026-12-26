@@ -1,27 +1,30 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "linux-pam"
-version = "1.7.1-3"
+version = "1.7.4-1"
+security = ["CVE-2026-54411"]
 summary = "Pluggable Authentication Modules"
 license = "BSD-3-Clause OR GPL-2.0-or-later"
-url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.1/"
+url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.4/"
 depends = ["glibc", "libxcrypt", "libselinux", "audit"]
 makedepends = ["meson"]
 provides = ["so:libpam.so.0", "pam"]
 backup = ["etc/security/limits.conf", "etc/security/access.conf", "etc/environment"]
 
 [[source]]
-url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.1/Linux-PAM-1.7.1.tar.xz"
-sha256 = "21dbcec6e01dd578f14789eac9024a18941e6f2702a05cf91b28c232eeb26ab0"
+url = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.4/Linux-PAM-1.7.4.tar.xz"
+sha256 = "c343f85891c6fbdd039599612a63144a4c6ebc1b74cad7cfd1e49315d67c0ab2"
 
 [build]
 style = "meson"
-configure_flags = "-D docs=disabled -D examples=false -D xtests=false -D selinux=enabled -D audit=enabled -D logind=disabled"
+# vendordir leer: Vorgaben bleiben in /etc/security (seit 1.7.2 sonst /usr/share/pam)
+configure_flags = "-D docs=disabled -D examples=false -D xtests=false -D selinux=enabled -D audit=enabled -D logind=disabled -D vendordir="
 # faillock.conf kommt (gehärtet) aus symfonos-security
 # unix_chkpwd prüft Passwörter für nicht privilegierte Programme (Bildschirmsperre) und muss setuid sein;
 # meson setzt das Bit nur beim Installieren als root
 post_install = '''
 rm -f "$DESTDIR/etc/security/faillock.conf"
+rmdir "$DESTDIR/run/sepermit" "$DESTDIR/run"   # flüchtig (tmpfs); pam_sepermit wird nicht benutzt
 f=$(find "$DESTDIR/usr" -name unix_chkpwd -type f)
 test -n "$f"
 chmod 4755 $f

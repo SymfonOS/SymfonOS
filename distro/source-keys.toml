@@ -692,7 +692,7 @@ keys = ["B002F08B74A148DAA01F7123A48E86DB0B830498"]
 sig = ".asc"
 
 [libarchive]
-keys = ["DB2C7CF1B4C265FAEF56E3FC5848A18B8F14184B"]
+keys = ["659C84C0E23EA1FA97E0B58CC040B508D63D2B36"]
 sig = ".asc"
 
 [libass]
@@ -1060,7 +1060,7 @@ uncompressed = true
 tar_sig = true
 
 [linux-pam]
-keys = ["296D6F29A020808E8717A8842DB5BD89A340AEB7"]
+keys = ["7BECFE3AF7B280BB52FF77F104BA4521C996DDE1"]
 sig = ".asc"
 
 [llvm]
