@@ -541,7 +541,8 @@ def kernel_update(vm, start, login_installed):
         return text
 
     def neustart(label):
-        vm.send("sudo systemctl reboot\n")
+        # über run(): nach langen Schritten fragt sudo erneut nach dem Passwort
+        vm.run("sudo sh -c '(sleep 2; systemctl reboot) >/dev/null 2>&1 &'", 60, SUDO)
         if not vm.wait_exit(180):
             raise Fail("Neustart: Das System fährt nicht herunter")
         vm.stop()
