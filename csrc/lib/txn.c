@@ -481,6 +481,19 @@ static int do_remove(txn *t, hmap *inst, const char *name) {
     return 0;
 }
 
+/* Markierung eines Reserve-Kernels (Paket linux, kernel-hook) zum Pfad usr/lib/modules/VERSION/…, sonst NULL */
+static char *reserve_marker(txn *t, const char *path) {
+    static const char pre[] = "usr/lib/modules/";
+    if (!str_starts(path, pre)) return NULL;
+    const char *end = strchr(path + sizeof pre - 1, '/');
+    if (!end) return NULL;
+    char *rel = xasprintf("%.*s/.syp-reserve", (int)(end - path), path), *full = rp(t, rel);
+    free(rel);
+    if (path_exists(full)) return full;
+    free(full);
+    return NULL;
+}
+
 /* post_install/post_upgrade laufen erst, wenn alle Pakete der Transaktion entpackt sind: Skripte brauchen oft
  * Programme aus Paketen, die keine Abhängigkeit sind (tail aus coreutils beim Aufbau einer neuen Wurzel). */
 static int do_install(txn *t, hmap *inst, sypfile *f, const char *reason, char **post_hook, char **post_old) {
@@ -541,6 +554,10 @@ static int do_install(txn *t, hmap *inst, sypfile *f, const char *reason, char *
             }
         }
         rc = place(t, src, dst, e);
+        /* gehört jetzt wieder dem Paket und ist keine Reserve mehr */
+        char *marker = !rc && str_ends(path, "/vmlinuz") ? reserve_marker(t, path) : NULL;
+        if (marker) unlink(marker);
+        free(marker);
         free(src);
         free(dst);
     }
@@ -625,6 +642,10 @@ static int check_conflicts(txn *t, sypfile *files, size_t n, strvec *removing) {
                     if (glob_match(t->overwrite.v[j], abs)) ow = 1;
                 const char *al = hm_get(&alias, path);
                 if (al && (!strcmp(al, pname) || sv_contains(removing, al))) ow = 1;
+                /* Rückkehr zu dem Kernel, der als Reserve noch da ist: dessen Dateien darf das Paket übernehmen */
+                char *marker = reserve_marker(t, path);
+                if (marker) ow = 1;
+                free(marker);
                 if (path_exists(target) && !is_dir(target) && !ow)
                     sv_push_own(&problems, xasprintf("/%s existiert im Dateisystem (keinem Paket zugeordnet)", path));
                 free(target);

@@ -22,7 +22,7 @@ accel=tcg; [[ -w /dev/kvm ]] && accel=kvm
 echo ":: Boote $ISO grafisch (Label $label, $accel)"
 timeout "${TIMEOUT:-1500}" qemu-system-x86_64 -machine q35,accel=$accel -m 6144 -smp 4 \
   -cdrom "$ISO" -kernel "$T/vmlinuz" -initrd "$T/initrd" \
-  -append "root=live:CDLABEL=$label rd.live.image console=ttyS0,115200 systemd.journald.forward_to_console=1 ${APPEND:-}" \
+  -append "root=live:CDLABEL=$label rd.live.image console=ttyS0,115200 systemd.journald.forward_to_console=1 ${APPEND:-}$([[ ${INPUTTEST:-0} == 1 ]] && echo " symfonos.inputtest")" \
   -device virtio-vga -display none -device virtio-tablet-pci -device virtio-keyboard-pci \
   -audiodev none,id=snd0 -device ich9-intel-hda -device hda-output,audiodev=snd0 \
   -serial file:"$T/serial.log" -monitor unix:"$T/mon.sock",server,nowait -no-reboot &
@@ -55,7 +55,7 @@ for i in $(seq "${TIMEOUT:-1500}"); do
 done
 sleep "${SETTLE:-60}"   # Sitzung fertig aufbauen lassen, späte Abstürze erfassen
 shot desktop
-inputtest=-
+inputtest=- layout=1
 if [[ ${INPUTTEST:-0} == 1 ]] && ((session)); then
   # Tastatur wie ein Mensch (QEMU sendkey, US-Belegung; nur Zeichen, die auf de und us gleich liegen):
   # KRunner (Alt+F2) → »konsole« → in der Konsole »logger inputtest ok« → steht im Journal (Konsole)
@@ -70,17 +70,22 @@ if [[ ${INPUTTEST:-0} == 1 ]] && ((session)); then
     grep -aqE "\]: inputtest ok" <<<"$(clean)" && { inputtest=1; break; }
     sleep 1
   done
-  # Tastaturbelegung: die Taste »y« (US-Lage) muss auf der deutschen Belegung ein z ergeben. Neu seit dem 22.12.2026,
-  # nur Warnung, bis drei Läufe in Folge bestanden sind
+  # Tastaturbelegung: die Taste »y« (US-Lage) muss auf der deutschen Belegung ein z ergeben. Gate seit dem 25.12.2026
+  # (fünf bestandene Läufe in Folge)
   if ((inputtest)); then
     typ "logger belegung y"; key ret; layout=0
     for i in $(seq 30); do
       grep -aqE "\]: belegung z" <<<"$(clean)" && { layout=1; break; }
       sleep 1
     done
-    ((layout)) && echo ":: Tastaturbelegung: deutsch" ||
-      echo "::warning title=Tastaturbelegung::die Plasma-Sitzung nutzt nicht die deutsche Belegung (/etc/xdg/kxkbrc)"
+    if ((layout)); then echo ":: Tastaturbelegung: deutsch"
+    elif grep -aqE "\]: belegung y" <<<"$(clean)"; then
+      echo "::error title=Tastaturbelegung::die Plasma-Sitzung nutzt nicht die deutsche Belegung (/etc/xdg/kxkbrc)"
+    else shot input-belegung; echo "::error title=Tastaturbelegung::der getippte Befehl kam nicht an, siehe input-belegung.png"
+    fi
   fi
+  # der Programmstart-Test wartet darauf (/usr/lib/symfonos/apptest)
+  typ "touch fertig"; key ret
   echo ":: Eingabetest: $( ((inputtest)) && echo bestanden || echo 'nicht bestanden')"
 fi
 if [[ ${APPTEST:-0} == 1 ]] && ((session)); then
@@ -146,6 +151,7 @@ if [[ $inputtest == 0 ]]; then
     echo "::warning title=Eingabetest::Tastatureingabe (KRunner → Konsole → logger) nicht im Journal angekommen, siehe input-*.png"
   fi
 fi
+((layout)) || inputfail=1
 if ((graphical && session && !inputfail && !needlefail)) && [[ -z $crashes && ( -z $fails || ${STRICT:-1} == 0 ) ]]; then
   echo ":: Desktop startet: SDDM → KWin (Wayland) → Plasma"
   exit 0

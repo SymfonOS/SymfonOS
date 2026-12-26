@@ -6,45 +6,102 @@
 #       Kernel-Kommandozeile aus /etc/kernel/cmdline ist eingebettet und damit mitsigniert.
 #       Mit eigenen Secure-Boot-Schlüsseln werden UKI und Bootloader automatisch signiert.
 #   GRUB (BIOS oder ausdrücklich gewählt): vmlinuz und Initramfs in /boot, Menü über grub-mkconfig.
+#
+# Reserve-Kernel: Beim Update behält das Paket linux den laufenden Kernel samt Modulen und markiert ihn mit
+# .syp-reserve. Er bleibt im Startmenü, falls der neue auf diesem Gerät nicht startet. Seine Startdateien haben sich
+# bewährt und werden deshalb nicht neu erzeugt. »kernel-hook --aufraeumen« (täglich, syp-sync.service) entfernt ihn
+# nach sieben Tagen, aber nie den Kernel, der gerade läuft.
 set -eu
+R=${KERNEL_HOOK_ROOT:-}      # nur für Tests
+MOD=$R/usr/lib/modules
+RESERVE_TAGE=7
+neu=0
 
 ESP=""
-for d in /efi /boot/efi /boot; do
+for d in "$R/efi" "$R/boot/efi" "$R/boot"; do
   if [ -f "$d/loader/loader.conf" ]; then ESP=$d; break; fi
 done
 
+# Startdateien ohne zugehörige Module entfernen
+verwaiste_entfernen() {
+  if [ -n "$ESP" ]; then
+    for f in "$ESP"/EFI/Linux/symfonos-*.efi; do
+      [ -e "$f" ] || continue
+      k=${f##*/symfonos-}; k=${k%.efi}
+      [ -d "$MOD/$k" ] || rm -f "$f"
+    done
+  else
+    for f in "$R"/boot/vmlinuz-*; do
+      [ -e "$f" ] || continue
+      k=${f##*/vmlinuz-}
+      [ -d "$MOD/$k" ] || rm -f "$f" "$R/boot/initramfs-$k.img"
+    done
+  fi
+}
+
+# Ein neuer Kernel ist da: Hat sich das Startmenü einen bestimmten symfonOS-Kernel als Standard gemerkt (GRUB nach
+# jeder Auswahl, systemd-boot mit der Taste d), startete sonst weiter der alte. Er liefe dann auch nach sieben Tagen
+# noch, würde nie entfernt, und Sicherheitsupdates des Kernels blieben wirkungslos. Andere Systeme bleiben Standard.
+standard_zuruecksetzen() {
+  if [ -n "$ESP" ]; then
+    v=$R/sys/firmware/efi/efivars/LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+    [ -r "$v" ] || return 0
+    case $(tr -cd '[:print:]' < "$v") in symfonos-*.efi) bootctl set-default "" || true ;; esac
+  else
+    e=$R/boot/grub/grubenv
+    [ -r "$e" ] || return 0
+    case $(sed -n 's/^saved_entry=//p' "$e") in *gnulinux-*-symfonos-advanced-*) grub-editenv "$e" unset saved_entry ;; esac
+  fi
+}
+
+if [ "${1:-}" = --aufraeumen ]; then
+  weg=0
+  for m in "$MOD"/*/.syp-reserve; do
+    [ -e "$m" ] || continue
+    d=${m%/.syp-reserve}
+    [ "${d##*/}" != "$(uname -r)" ] || continue
+    [ -n "$(find "$m" -mtime +$((RESERVE_TAGE - 1)))" ] || continue
+    echo "kernel-hook: Reserve-Kernel ${d##*/} entfernt"
+    rm -rf "$d"
+    weg=1
+  done
+  if [ $weg = 1 ]; then
+    verwaiste_entfernen
+    if [ -z "$ESP" ] && [ -d "$R/boot/grub" ]; then grub-mkconfig -o "$R/boot/grub/grub.cfg"; fi
+  fi
+  exit 0
+fi
+
 if [ -n "$ESP" ]; then
-  [ -r /etc/kernel/cmdline ] || { echo "kernel-hook: /etc/kernel/cmdline fehlt" >&2; exit 1; }
+  [ -r "$R/etc/kernel/cmdline" ] || { echo "kernel-hook: /etc/kernel/cmdline fehlt" >&2; exit 1; }
   bootctl --esp-path="$ESP" update --graceful >/dev/null 2>&1 || true
   mkdir -p "$ESP/EFI/Linux"
-  for d in /usr/lib/modules/*/; do
+  for d in "$MOD"/*/; do
     k=$(basename "$d")
     [ -f "$d/vmlinuz" ] || continue
     out="$ESP/EFI/Linux/symfonos-$k.efi"
+    # Reserve nur neu erzeugen, wenn sich die Kommandozeile geändert hat (z. B. lockdown= mit Secure Boot)
+    if [ -e "$d/.syp-reserve" ] && [ -e "$out" ] && [ -z "$(find "$R/etc/kernel/cmdline" -newer "$out")" ]; then continue; fi
+    if [ ! -e "$out" ] && [ ! -e "$d/.syp-reserve" ]; then neu=1; fi
     tmp="$out.new"
-    dracut --force --quiet --uefi --kver "$k" --kernel-cmdline "$(tr -s '\n' ' ' < /etc/kernel/cmdline)" "$tmp"
+    dracut --force --quiet --uefi --kver "$k" --kernel-cmdline "$(tr -s '\n' ' ' < "$R/etc/kernel/cmdline")" "$tmp"
     if command -v symfonos-secureboot >/dev/null; then symfonos-secureboot sign --if-keys "$tmp"; fi
     mv -f "$tmp" "$out"
   done
-  for f in "$ESP"/EFI/Linux/symfonos-*.efi; do
-    [ -e "$f" ] || continue
-    k=${f##*/symfonos-}; k=${k%.efi}
-    [ -d "/usr/lib/modules/$k" ] || rm -f "$f"
-  done
+  verwaiste_entfernen
+  if [ $neu = 1 ]; then standard_zuruecksetzen; fi
   # Bootloader nach einem systemd-Update neu signieren (nur, wenn eigene Schlüssel existieren)
   if command -v symfonos-secureboot >/dev/null; then symfonos-secureboot sign --if-keys; fi
   exit 0
 fi
 
-for d in /usr/lib/modules/*/; do
+for d in "$MOD"/*/; do
   k=$(basename "$d")
   [ -f "$d/vmlinuz" ] || continue
-  install -Dm644 "$d/vmlinuz" "/boot/vmlinuz-$k"
-  dracut --force --kver "$k" "/boot/initramfs-$k.img"
+  if [ -e "$d/.syp-reserve" ] && [ -e "$R/boot/vmlinuz-$k" ] && [ -e "$R/boot/initramfs-$k.img" ]; then continue; fi
+  if [ ! -e "$R/boot/vmlinuz-$k" ] && [ ! -e "$d/.syp-reserve" ]; then neu=1; fi
+  install -Dm644 "$d/vmlinuz" "$R/boot/vmlinuz-$k"
+  dracut --force --kver "$k" "$R/boot/initramfs-$k.img"
 done
-# Verwaiste Kernel in /boot entfernen
-for f in /boot/vmlinuz-*; do
-  [ -e "$f" ] || continue
-  k=${f#/boot/vmlinuz-}
-  [ -d "/usr/lib/modules/$k" ] || rm -f "$f" "/boot/initramfs-$k.img"
-done
+verwaiste_entfernen
+if [ $neu = 1 ]; then standard_zuruecksetzen; fi
