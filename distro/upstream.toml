@@ -10,6 +10,16 @@ repo = "https://github.com/gregkh/linux"
 tag = "v{v}"
 reihe = 2
 
+[intel-ucode]
+kritisch = true
+tag = "microcode-{v}"
+# Version ist ein Datum: jede neuere zählt als Korrektur
+reihe = 0
+
+[linux-firmware]
+repo = "https://gitlab.com/kernel-firmware/linux-firmware"
+tag = "{v}"
+
 [openssl]
 kritisch = true
 tag = "openssl-{v}"

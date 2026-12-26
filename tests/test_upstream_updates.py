@@ -31,6 +31,9 @@ spec.loader.exec_module(uu)
     ("1.2.3-1", ["20250101"], None, None, (None, None)),
     # fremde Tags im selben Repo
     ("2.50.0-2", ["wpewebkit-2.50.6", "webkitgtk-2.50.9"], 2, "wpewebkit-{v}", ("2.50.6", "2.50.6")),
+    # Microcode: Version ist ein Datum, mit reihe = 0 zählt jede neuere als Korrektur; der Standard nennt sie nur
+    ("20260812-1", ["microcode-20261110", "microcode-20260812"], 0, "microcode-{v}", ("20261110", "20261110")),
+    ("20260812-1", ["20261224"], None, "{v}", (None, "20261224")),
     # aktuell
     ("6.18.71-1", ["v6.18.71", "v6.18.70"], 2, "v{v}", (None, None)),
 ])

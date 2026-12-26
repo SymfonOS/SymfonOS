@@ -1,13 +1,13 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "linux-firmware"
-version = "20250808-1"
+version = "20261224-1"
 summary = "Firmware für Grafik, WLAN, Bluetooth, Audio"
 license = "LicenseRef-linux-firmware"
 url = "https://www.kernel.org/pub/linux/kernel/firmware/"
 [[source]]
-url = "https://www.kernel.org/pub/linux/kernel/firmware/linux-firmware-20250808.tar.xz"
-sha256 = "c029551b45a15926c9d7a5df1a0b540044064f19157c57fc11d91fd0aade837f"
+url = "https://www.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261224.tar.xz"
+sha256 = "c87e3991a53c78308c1eaa96d2ccf546980593eb09831fdba0a100acde37500c"
 [build]
 build = '''
 true
