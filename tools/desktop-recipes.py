@@ -2157,6 +2157,12 @@ CVE-2026-113904 CVE-2026-113949 CVE-2026-132500 CVE-2026-135055 CVE-2026-146739 
 WPEWEBKIT_FIX = r"""f="$S/Source/cmake/FindGStreamer.cmake"
 sed -i 's/^    list(APPEND _GSTREAMER_REQUIRED_VARS .*/    if (GStreamer_FIND_REQUIRED_${_component})\n    &\n    endif ()/' "$f"
 grep -q 'if (GStreamer_FIND_REQUIRED_' "$f"
+# getDMABuf() braucht GStreamer-GL, wird aber auch ohne übersetzt
+for f in gstreamer/VideoFrameGStreamer.cpp gstreamer/VideoFrameGStreamer.h texmap/coordinated/CoordinatedPlatformLayerBufferVideo.cpp; do
+  f="$S/Source/WebCore/platform/graphics/$f"
+  sed -i 's/^#if USE(GBM) && GST_CHECK_VERSION(1, 24, 0)$/#if USE(GBM) \&\& USE(GSTREAMER_GL) \&\& GST_CHECK_VERSION(1, 24, 0)/' "$f"
+  grep -q '^#if USE(GBM) && USE(GSTREAMER_GL)' "$f"
+done
 """
 pkg("wpewebkit", "2.54.6", "https://wpewebkit.org/releases/wpewebkit-2.54.6.tar.xz",
     "WPE WebKit: Browser-Engine für Kiosk-Anwendungen", "LGPL-2.1-or-later AND BSD-2-Clause",
