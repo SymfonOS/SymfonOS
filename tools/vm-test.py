@@ -313,6 +313,25 @@ bad = [f"{c}: {p}" for c, p in probleme if p]
 print("\n".join(bad) if bad else f"alle {len(cmds)} vorhanden")
 """
 
+# LUKS-Abbild als Schleifengerät über udisks entsperren, einhängen, beschreiben, aushängen und wieder sperren
+LUKS = r"""
+f=/var/tmp/stick.img; p=/run/stick.pw; printf Probe-Stick-2026 > $p; truncate -s 64M $f; d=$(losetup --show -f $f)
+weg() { set +e; umount /dev/mapper/stick 2>/dev/null; cryptsetup close stick 2>/dev/null; losetup -d $d; rm -f $f $p; }
+trap weg EXIT
+set -e
+# per Pipe: Dateien in /run darf cryptsetup unter enforcing nicht lesen
+cat $p | cryptsetup luksFormat -q --pbkdf-memory 65536 --iter-time 200 $d -
+cat $p | cryptsetup open -d - $d stick; mkfs.ext4 -q /dev/mapper/stick; cryptsetup close stick
+udevadm trigger --settle $d; systemctl start udisks2; sleep 2
+udisksctl unlock --no-user-interaction -b $d --key-file $p
+m=$(lsblk -nro PATH,TYPE $d | awk '$2 == "crypt" {print $1}')
+udisksctl mount --no-user-interaction -b $m
+touch "$(findmnt -no TARGET $m)/probe"
+udisksctl unmount --no-user-interaction -b $m
+udisksctl lock --no-user-interaction -b $d
+echo luks-ok
+"""
+
 # Funktionsprüfungen im installierten System: (Name, Befehl, Zeitlimit, Muster in der Ausgabe oder None,
 # nur für »desktop«/»base«/None = beide). Ohne Muster zählt der Exit-Code 0.
 CHECKS = [
@@ -358,6 +377,9 @@ CHECKS = [
      60, r"^0$", None),
     ("Netzwerk im Panel (NetworkManager)", "nmcli -t -f STATE general", 60, r"^connected", "desktop"),
     ("Rechteverwaltung (polkit)", "sudo busctl status org.freedesktop.PolicyKit1 >/dev/null && echo polkit-ok", 60, r"^polkit-ok$", "desktop"),
+    # wie ein Klick auf einen LUKS-Stick in Dolphin: SELinux ließ udisks nicht entsperren (Dezember 2026)
+    ("Verschlüsselter Datenträger (udisks)", f"sudo bash -c \"$(echo {base64.b64encode(LUKS.encode()).decode()} | base64 -d)\"",
+     180, r"^luks-ok$", "desktop"),
     ("Assistent ohne Modell", "printf 'wie komme ich ins internet\\n/exit\\n' | symfonos-assist 2>&1 | head -40", 120,
      r"Netzwerk-Symbol", "desktop"),
     ("Handbuch: Updates testen", "printf 'wie kann ich updates testen und abstimmen\\n/exit\\n' | symfonos-assist 2>&1 | head -40",
