@@ -1,0 +1,6 @@
+Lauf 51970825317, Sat Dec 26 18:30:53 UTC 2026, rc=0
+Commit: 1b572d560937bb4ef7a881256b4596ab6a9e769c
+ISO: ja · Desktop-ISO: success
+:: gebaut 7, vorhanden 626, fehlgeschlagen 0, offen 0 (7 min)
+-rw-r--r-- 1 runner root 1806878720 Dec 26 17:42 out/desktop/symfonos-desktop-2026.12.26-x86_64.iso
+-rw-r--r-- 1 runner root  811388928 Dec 26 17:20 out/symfonos-base-2026.12.26-x86_64.iso
