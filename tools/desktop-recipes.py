@@ -2175,6 +2175,10 @@ for f in gstreamer/VideoFrameGStreamer.cpp gstreamer/VideoFrameGStreamer.h texma
   sed -i 's/^#if USE(GBM) && GST_CHECK_VERSION(1, 24, 0)$/#if USE(GBM) \&\& USE(GSTREAMER_GL) \&\& GST_CHECK_VERSION(1, 24, 0)/' "$f"
   grep -q '^#if USE(GBM) && USE(GSTREAMER_GL)' "$f"
 done
+sed -i 's/^#if GST_CHECK_VERSION(1, 24, 0)$/#if USE(GSTREAMER_GL) \&\& GST_CHECK_VERSION(1, 24, 0)/' "$f"
+grep -q '^#if USE(GSTREAMER_GL) && GST_CHECK_VERSION' "$f"
+# ohne das speichert ccache nichts, was vorkompilierte Header nutzt (JavaScriptCore, WebCore)
+export CCACHE_SLOPPINESS="$CCACHE_SLOPPINESS,pch_defines" CXXFLAGS="$CXXFLAGS -fpch-preprocess" CFLAGS="$CFLAGS -fpch-preprocess"
 """
 pkg("wpewebkit", "2.54.6", "https://wpewebkit.org/releases/wpewebkit-2.54.6.tar.xz",
     "WPE WebKit: Browser-Engine für Kiosk-Anwendungen", "LGPL-2.1-or-later AND BSD-2-Clause",
