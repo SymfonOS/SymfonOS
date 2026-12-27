@@ -2,11 +2,11 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "openimageio"
-version = "3.1.13.1-1"
+version = "3.1.13.1-2"
 summary = "Bilder lesen und schreiben (OpenImageIO)"
 license = "Apache-2.0"
 url = "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/v3.1.13.1/"
-depends = ["openexr", "imath", "opencolorio", "onetbb", "libtiff", "libpng", "libjpeg-turbo", "libwebp", "giflib", "openjpeg", "openjph", "libjxl", "ffmpeg", "freetype", "zlib"]
+depends = ["openexr", "imath", "opencolorio>=2.5.2", "onetbb", "libtiff", "libpng", "libjpeg-turbo", "libwebp", "giflib", "openjpeg", "openjph", "libjxl", "ffmpeg", "freetype", "zlib"]
 makedepends = ["cmake", "ninja", "fmt", "robin-map"]
 
 [[source]]

@@ -1699,11 +1699,11 @@ pkg("krita", "6.0.4.1", {"url": "https://github.com/KDE/krita/archive/v6.0.4.1/k
     "Malprogramm (Krita 6, Vorschau auf Qt 6)", "GPL-3.0-or-later",
     [QB, QD, "qt6-svg", "qt6-5compat", "qt6-wayland", "kconfig", "kwidgetsaddons", "kcompletion", "kcoreaddons",
      "kguiaddons", "ki18n", "kitemviews", "kcolorscheme", "kcrash", "boost", "eigen", "xsimd", "immer", "zug",
-     "lager", "quazip", "libunibreak", "sdl2", "mlt", "libmypaint", "opencolorio", "fftw", "gsl", "ffmpeg", "exiv2", "lcms2", "libpng", "zlib", "libtiff",
+     "lager", "quazip", "libunibreak", "sdl2", "mlt", "libmypaint", "opencolorio>=2.5.2", "fftw", "gsl", "ffmpeg", "exiv2", "lcms2", "libpng", "zlib", "libtiff",
      "python", "python-pyqt6", "python-pyqt6-sip",
      "libjpeg-turbo", "giflib", "libwebp", "libjxl", "openjpeg", "imath", "poppler", "freetype", "harfbuzz",
      "fontconfig", "fribidi", "libx11", "libxi", "hicolor-icon-theme"],
-    KDE_MK + ["python-sip", "python-pyqt-builder"], style="cmake", dir="krita-6.0.4.1", rel=2,
+    KDE_MK + ["python-sip", "python-pyqt-builder"], style="cmake", dir="krita-6.0.4.1", rel=3,
     # ohne Farbmanagement-API wird der Protokoll-Header nicht erzeugt, die Datei bindet ihn aber unbedingt ein
     pre="sed -i '/qwayland-color-management-v1.h/d' plugins/platforms/wayland/KritaPlatformPluginWayland.cpp",
     flags=KDE_FLAGS + " -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6 -DBUILD_TESTING=OFF -DENABLE_UPDATERS=OFF "
@@ -1921,6 +1921,9 @@ pkg("minizip-ng", "4.0.10", {"url": "https://github.com/zlib-ng/minizip-ng/archi
     "ZIP-Archive (minizip-ng)", "Zlib", ["zlib"], ["cmake", "ninja"], style="cmake", dir="minizip-ng-4.0.10",
     flags="-DBUILD_SHARED_LIBS=ON -DMZ_COMPAT=OFF -DMZ_BZIP2=OFF -DMZ_LZMA=OFF -DMZ_ZSTD=OFF -DMZ_PKCRYPT=OFF "
           "-DMZ_WZAES=OFF -DMZ_OPENSSL=OFF -DMZ_LIBBSD=OFF -DMZ_ICONV=OFF -DMZ_FETCH_LIBS=OFF -DMZ_ZLIB=ON")
+# Achtung ABI: 2.5.2 hat neue virtuelle Funktionen mitten in GpuShaderDesc, der SONAME (libOpenColorIO.so.2.5) blieb
+# gleich. Gegen 2.5.0 gebaute Programme rufen dann die falsche Funktion auf (Blender stürzte beim Start ab,
+# 27.12.2026). Bei jedem Update blender, krita und openimageio neu bauen und die Mindestversion dort anheben.
 pkg("opencolorio", "2.5.2",
     {"url": "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/v2.5.2/OpenColorIO-2.5.2.tar.gz"},
     "Farbmanagement für Film und Grafik (OpenColorIO)", "BSD-3-Clause",
@@ -1931,9 +1934,9 @@ pkg("opencolorio", "2.5.2",
 pkg("openimageio", "3.1.13.1",
     {"url": "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/v3.1.13.1/OpenImageIO-3.1.13.1.tar.gz"},
     "Bilder lesen und schreiben (OpenImageIO)", "Apache-2.0",
-    ["openexr", "imath", "opencolorio", "onetbb", "libtiff", "libpng", "libjpeg-turbo", "libwebp", "giflib",
+    ["openexr", "imath", "opencolorio>=2.5.2", "onetbb", "libtiff", "libpng", "libjpeg-turbo", "libwebp", "giflib",
      "openjpeg", "openjph", "libjxl", "ffmpeg", "freetype", "zlib"],
-    ["cmake", "ninja", "fmt", "robin-map"], style="cmake", dir="OpenImageIO-3.1.13.1",
+    ["cmake", "ninja", "fmt", "robin-map"], style="cmake", dir="OpenImageIO-3.1.13.1", rel=2,
     flags="-DOIIO_BUILD_TESTS=OFF -DBUILD_DOCS=OFF -DINSTALL_DOCS=OFF -DINSTALL_FONTS=OFF -DUSE_PYTHON=OFF "
           "-DUSE_QT=OFF -DUSE_OPENCV=OFF -DUSE_OPENVDB=OFF -DUSE_PTEX=OFF -DUSE_DCMTK=OFF -DUSE_LIBRAW=OFF "
           "-DSTOP_ON_WARNING=OFF -DOIIO_INTERNALIZE_FMT=ON")
@@ -1976,11 +1979,11 @@ pkg("python-pyqt6", "6.9.1", "https://files.pythonhosted.org/packages/source/p/p
 # über CUDA/HIP; Cycles rendert auf der CPU, die Oberfläche läuft über OpenGL (X11 und Wayland)
 pkg("blender", "5.2.3", "https://download.blender.org/source/blender-5.2.3.tar.xz",
     "3D-Modellierung, Animation und Rendern (Blender)", "GPL-3.0-or-later",
-    ["python", "python-numpy", "openimageio", "opencolorio", "openexr", "imath", "onetbb", "fmt", "libepoxy",
+    ["python", "python-numpy", "openimageio", "opencolorio>=2.5.2", "openexr", "imath", "onetbb", "fmt", "libepoxy",
      "freetype", "harfbuzz", "fribidi", "libpng", "libjpeg-turbo", "zlib", "zstd", "fftw", "ffmpeg", "libsndfile",
      "openjpeg", "libwebp", "gmp", "pulseaudio", "pipewire", "libx11", "libxi", "libxfixes", "libxrender",
      "libxkbcommon", "wayland", "mesa", "hicolor-icon-theme", "shared-mime-info"],
-    ["cmake", "ninja", "eigen5", "wayland-protocols", "pkgconf"], style="cmake", dir="blender-5.2.3",
+    ["cmake", "ninja", "eigen5", "wayland-protocols", "pkgconf"], style="cmake", dir="blender-5.2.3", rel=2,
     flags="-DEigen3_ROOT=/usr/lib/eigen5 -DWITH_INSTALL_PORTABLE=OFF -DWITH_LIBS_PRECOMPILED=OFF -DWITH_BUILDINFO=OFF -DPYTHON_VERSION=3.13 "
           "-DWITH_PYTHON_INSTALL=OFF -DWITH_PYTHON_INSTALL_NUMPY=OFF -DWITH_PYTHON_INSTALL_ZSTANDARD=OFF "
           "-DWITH_PYTHON_INSTALL_REQUESTS=OFF -DWITH_LIBMV=OFF -DWITH_CYCLES_OSL=OFF -DWITH_CYCLES_EMBREE=OFF "
@@ -2462,7 +2465,8 @@ def main() -> int:
         if m:
             provided |= set(re.findall(r'"([^"]+)"', m.group(1)))
     missing = sorted({d for p in PKGS for d in p["depends"] + p["makedepends"]
-                      if d not in known and d not in provided})
+                      # mit Versionsbedingung (»name>=1.2«) zählt nur der Name
+                      if re.split(r"[<>=]", d)[0] not in known and d not in provided})
     if missing:
         raise SystemExit(f"unbekannte Abhängigkeiten: {missing}")
     changed = 0

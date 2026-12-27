@@ -3,3 +3,5 @@
 # Flatpak-Systemhelfer (eigene Domäne, siehe symfonos.te)
 /usr/libexec/flatpak-system-helper	--	gen_context(system_u:object_r:flatpak_helper_exec_t,s0)
 /usr/lib/flatpak-system-helper	--	gen_context(system_u:object_r:flatpak_helper_exec_t,s0)
+# Laufzeitverzeichnis von auditd ab 4.1.2 (siehe symfonos.te)
+/run/audit(/.*)?	gen_context(system_u:object_r:auditd_runtime_t,s0)
