@@ -20,9 +20,9 @@ Rückgabewert 0 = bestanden. Bei einem Fehler liegen serielles Protokoll und Bil
 """
 import argparse
 import base64
-import base64
 import os
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -519,15 +519,55 @@ def functional_checks(vm, variant: str) -> list[str]:
 
 # Neuer Kernel nach einem Update: Der laufende wird als Reserve unter anderem Namen abgelegt, sein Startabbild
 # erzeugt der echte kernel-hook neu – also das, was nach »syp upgrade« beim nächsten Start läuft.
+# Protokoll in /root: /tmp/hook.log gehört nach den Funktionsprüfungen tester, root darf sie dort nicht überschreiben
+# (fs.protected_regular=2).
 KERNEL_NEU = r"""set -eu; cd /efi/EFI/Linux; k=$(uname -r); r=0.1-reserve-symfonos; m=/usr/lib/modules
 cp -al $m/$k $m/$r; touch $m/$r/.syp-reserve; mv symfonos-$k.efi symfonos-$r.efi
-/usr/lib/syp/kernel-hook >/tmp/hook.log 2>&1 || { tail -n 5 /tmp/hook.log; exit 1; }
+/usr/lib/syp/kernel-hook >/root/hook.log 2>&1 || { tail -n 5 /root/hook.log; exit 1; }
 ls; test -e symfonos-$k+3.efi && echo neu-ok"""
 # Startabbild, das sicher abstürzt (kein init im Initramfs, Neustart nach einer Sekunde)
 KERNEL_KAPUTT = r"""set -eu; cd /efi/EFI/Linux; k=$(uname -r)
 dracut --force --quiet --uefi --kver $k --kernel-cmdline "$(tr -s "\n" " " < /etc/kernel/cmdline) rdinit=/fehlt panic=1" /tmp/k.efi
 if command -v symfonos-secureboot >/dev/null; then symfonos-secureboot sign --if-keys /tmp/k.efi; fi
 rm symfonos-$k.efi; cp /tmp/k.efi symfonos-$k+3.efi; ls; echo kaputt-ok"""
+
+
+# Update eines alten Stands (ISO von vor Wochen) auf das Repo URL. Die Fehler, die das findet, sieht kein anderer Test:
+# Sie hängen daran, dass noch das alte syp und die alten SELinux-Regeln laufen (Dezember 2026: auditd, polkit, semodule).
+ALTSTAND = r"""set -eu; url=$1
+printf '\n[[repo]]\nname = "testing"\nurl = "%s"\nflat = true\npriority = 5\n' "$url" >> /etc/syp/syp.toml
+getenforce; syp info syp | grep Version; syp sync; syp -y upgrade > /tmp/update.log 2>&1 || { tail -n 30 /tmp/update.log; exit 1; }
+grep -E '^->' /tmp/update.log | tail -n 100
+echo "== Meldungen"; grep -nE 'Permission denied|Fehler|Warnung|fehlgeschlagen|Failed' /tmp/update.log && exit 1
+echo "== falsch gekennzeichnet"; restorecon -Rnv /usr /etc /boot > /tmp/label.log 2>&1 || { tail -n 5 /tmp/label.log; exit 1; }
+grep -v 'Regex version' /tmp/label.log | head -n 20; test "$(grep -c '^Would relabel' /tmp/label.log)" = 0
+echo aktuell-ok"""
+ALTSTAND_NACHHER = r"""set -eu; getenforce | grep -q Enforcing; systemctl is-active auditd dbus
+syp -n upgrade | grep -q 'Nichts zu tun' || { echo "noch nicht alles aktualisiert"; syp -n upgrade | head -n 20; exit 1; }
+echo "== Verweigerungen seit dem Start"; ausearch -m avc -ts boot 2>/dev/null | grep denied | cut -c1-300 | sort -u | head -n 20 || true
+echo nachher-ok"""
+
+
+def update_altstand(vm, url, start, login_installed, strict):
+    """syp upgrade vom alten Stand unter enforcing, dann Neustart: Alles muss laufen und richtig gekennzeichnet sein."""
+    def im_gast(titel, skript, muster, timeout, arg=""):
+        vm.run(f"echo {base64.b64encode(skript.encode()).decode()} | base64 -d > /tmp/s.sh", 30)
+        _, text = vm.run(f"sudo bash /tmp/s.sh {arg}", timeout, SUDO)
+        text = re.sub(r"__RC=\d+__", "", text).replace("VMT> ", "").strip()
+        if not re.search(muster, text, re.M):
+            raise Fail(f"{titel}:\n{text[-3000:]}")
+        log(f"Prüfung ✓ {titel}:\n{text[-3000:]}")
+
+    im_gast("Update vom alten Stand", ALTSTAND, r"^aktuell-ok$", 1800, shlex.quote(url))
+    vm.run("sudo sh -c '(sleep 2; systemctl reboot) >/dev/null 2>&1 &'", 60, SUDO)
+    if not vm.wait_exit(300):
+        raise Fail("Neustart nach dem Update: Das System fährt nicht herunter")
+    vm.stop()
+    vm = start("aktualisiert")
+    login_installed(vm)
+    system_state(vm, "Nach dem Update", strict)
+    im_gast("Neustart nach dem Update", ALTSTAND_NACHHER, r"^nachher-ok$", 300)
+    return vm
 
 
 def kernel_update(vm, start, login_installed):
@@ -589,7 +629,11 @@ def main():
     ap.add_argument("--no-checks", action="store_true", help="keine Funktionsprüfungen (nur Start und Anmeldung)")
     ap.add_argument("--kernel-update", action="store_true",
                     help="danach: neuer Kernel startet, defekter fällt auf die Reserve zurück (systemd-boot)")
+    ap.add_argument("--update", metavar="URL", help="ISO ist ein alter Stand: nach der Installation auf dieses Paket-Repo "
+                    "aktualisieren und neu starten, erst danach die Funktionsprüfungen (systemd-boot)")
     a = ap.parse_args()
+    if a.update and (a.boot != "systemd-boot" or a.tpm or a.kernel_update):
+        ap.error("--update braucht --boot systemd-boot, ohne --tpm und --kernel-update")
     if a.boot == "systemd-boot" and a.firmware != "uefi":
         ap.error("systemd-boot braucht --firmware uefi")
     if a.kernel_update and (a.boot != "systemd-boot" or a.tpm):
@@ -765,6 +809,8 @@ def main():
         if a.encrypt and "/dev/mapper/" not in info:
             raise Fail("Wurzel liegt nicht auf einem entsperrten LUKS-Gerät")
         system_state(vm, "Installiertes System", a.strict)
+        if a.update:
+            vm = update_altstand(vm, a.update, start_installed, login_installed, a.strict)
         if not a.no_checks:
             bad = functional_checks(vm, a.variant)
             if bad:

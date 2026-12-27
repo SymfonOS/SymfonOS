@@ -2,6 +2,8 @@
 Abhängigkeitsprüfung und Signaturpflicht."""
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 
@@ -165,6 +167,20 @@ def test_promote_release_ci(tmp_path):
         ["app-1-1-x86_64.syp", "libfoo-2-1-x86_64.syp"]
     assert sorted(f for f in os.listdir(rel / "repo-x86_64-testing") if f.endswith(".syp")) == ["libfoo-2-1-x86_64.syp"]
     assert names(rel / "repo-x86_64", pub) == ["app 1-1", "libfoo 2-1"]
+    # Beide Kanäle lassen sich so benutzen, wie /etc/syp/syp.toml sie vorgibt (testing einkommentiert); der eine
+    # Index geht aber nicht als der andere durch
+    conf = re.sub(r"(?m)^#(?=\[\[repo\]\]|name =|url =|flat =|priority =)", "", (ROOT / "system/etc/syp/syp.toml").read_text())
+    conf = conf.replace("https://github.com/SymfonOS/SymfonOS/releases/download", f"file://{rel}")
+    assert conf.count("[[repo]]") == 2 and conf.count(f"file://{rel}") == 2
+    root = tmp_path / "root"
+    (root / "etc/syp/keys").mkdir(parents=True)
+    shutil.copy(pub, root / "etc/syp/keys/ci.pub")
+    (root / "etc/syp/syp.toml").write_text(conf)
+    out = syp("--root", root, "sync").stdout
+    assert "testing: Index signiert" in out and "symfonos: Index signiert" in out
+    (root / "etc/syp/syp.toml").write_text(conf.replace("repo-x86_64\"", "repo-x86_64-testing\""))
+    r = syp("--root", root, "sync", check=False)
+    assert r.returncode and "Index gehört zu Repo »testing«" in r.stdout + r.stderr
     # Neubau mit gleicher Version (neue Bau-Revision): gleicher Dateiname, anderer Inhalt – das Release muss
     # die neue Datei bekommen, sonst passt die Prüfsumme im signierten Index nicht zur Datei
     for f in src.rglob("libfoo-2-1-*.syp"):

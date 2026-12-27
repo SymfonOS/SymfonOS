@@ -23,7 +23,7 @@ st=$w/stable
 mkdir -p "$st"
 
 # 1. testing veröffentlichen
-"$ROOT/tools/publish-repo.sh" "$SRC" "$KEY" "$TESTING_TAG"
+"$ROOT/tools/publish-repo.sh" "$SRC" "$KEY" "$TESTING_TAG" testing
 
 # 2. Stand von stable laden. Gibt es das Release, MUSS der Index geladen und gültig signiert sein: ein leerer
 #    Stand würde beim Veröffentlichen alle Pakete aus stable löschen.
@@ -78,6 +78,6 @@ if [ "$after" -lt "$before" ]; then
 fi
 
 # 4. stable veröffentlichen (neu signiert)
-"$ROOT/tools/publish-repo.sh" "$st" "$KEY" "$STABLE_TAG"
+"$ROOT/tools/publish-repo.sh" "$st" "$KEY" "$STABLE_TAG" symfonos
 n=$(grep -c '→ stable' "$w/promote.log" || true)
 echo "::notice title=testing → stable::$n Pakete übernommen; $(tail -1 "$w/promote.log" | sed 's/^:: //')"
