@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "md4c"
-version = "0.5.2-1"
+version = "0.5.3-1"
 summary = "Markdown-Parser"
 license = "MIT"
-url = "https://github.com/mity/md4c/archive/release-0.5.2/"
+url = "https://github.com/mity/md4c/archive/release-0.5.3/"
 depends = ["glibc"]
 makedepends = ["cmake"]
 
 [[source]]
-url = "https://github.com/mity/md4c/archive/release-0.5.2/md4c-0.5.2.tar.gz"
-sha256 = "55d0111d48fb11883aaee91465e642b8b640775a4d6993c2d0e7a8092758ef21"
+url = "https://github.com/mity/md4c/archive/release-0.5.3/md4c-0.5.3.tar.gz"
+sha256 = "353c346f376b87c954a13f3415ede2d51264cc61dc5abcd38ff1d2aa0d059b9e"
 
 [build]
 style = "cmake"

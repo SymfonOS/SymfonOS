@@ -21,7 +21,7 @@ Eine schlanke, moderne Linux-Distribution für kreative Arbeit: Grafik, Illustra
 ```mermaid
 flowchart TB
   subgraph Build["Build & Verteilung (CI)"]
-    SRC[distro/recipes: 605 Rezepte] -->|syp buildall in der LFS-Chroot| PKGS[Signierte .syp-Pakete]
+    SRC[distro/recipes: über 600 Rezepte] -->|syp buildall in der LFS-Chroot| PKGS[Signierte .syp-Pakete]
     PKGS --> ISO[50-image.sh → Basis- und Desktop-ISO]
     ISO --> TESTS[QEMU-Tests: Boot, Desktop, Installation,<br/>Update + Rollback, SELinux enforcing]
     TESTS -->|nur wenn grün| TESTING[(testing<br/>repo-x86_64-testing)]
@@ -58,9 +58,9 @@ flowchart TB
 | 5 | Prüfungsmodus (nftables, Kiosk, Dienste/USB), SEB-Varianten | ✅ Trockenlauf getestet |
 | 6 | CI/CD: Bau, Tests, Paket-Repo als Release, automatische Updates mit Snapshot und Rollback | ✅ Update- und Rollback-Test im installierten System |
 | 7 | Kanäle `testing` → `stable` (`tools/promote.py`: 7 Tage, Sicherheits-Schnellspur, Sperrliste, Abhängigkeitsprüfung) | ✅ in der Bau-CI: Releases `repo-x86_64-testing` → `repo-x86_64` |
-| 8 | Kern in C (`syp`, `syp-convert`), Quellcode-Distribution: LFS-Toolchain, 140 Rezepte, `syp buildall` in der Chroot, Live-/Installations-ISO | ✅ ISO `source-nightly`, Boot-Test in QEMU bestanden (Firewall, Audit, SELinux, WLAN-Dienst laufen); Test auf echter Hardware offen |
+| 8 | Kern in C (`syp`, `syp-convert`), Quellcode-Distribution: LFS-Toolchain, `syp buildall` in der Chroot, Live-/Installations-ISO | ✅ ISO `source-nightly`, Boot-Test in QEMU bestanden (Firewall, Audit, SELinux, WLAN-Dienst laufen); Test auf echter Hardware offen |
 | 8a | Sicherheit auf Fedora-Niveau: SELinux, Krypto-Richtlinien, PAM, Audit, Firewall, Secure Boot (eigene Schlüssel, UKI), TPM2 | ✅ umgesetzt; SELinux enforcing, kein MS-signierter shim |
-| 8b | Desktop aus Quellcode (LLVM, Mesa, Wayland, Qt 6, KDE Plasma 6, SDDM, PipeWire) – siehe [docs/DESKTOP.md](docs/DESKTOP.md) | 🔨 329 Rezepte, CI-Bau läuft; ISO `desktop-nightly` mit grafischem Boot-Test |
+| 8b | Desktop aus Quellcode (LLVM, Mesa, Wayland, Qt 6, KDE Plasma 6, SDDM, PipeWire) – siehe [docs/DESKTOP.md](docs/DESKTOP.md) | ✅ ISO `desktop-nightly`; VM-Tests: Installation verschlüsselt, Desktop, Prüfungsmodus; Test auf echter Hardware offen |
 | 9 | Delta-Updates, Software-Center mit Screenshots/AppStream, Flatpak-Integration im Store | offen |
 
 ## Schnellstart (Entwicklung)
@@ -68,7 +68,7 @@ flowchart TB
 ```bash
 pip install -e ".[gui,test]"
 make -C csrc                           # syp und syp-convert (C11; libarchive, libzstd, libsodium, sqlite3, libcurl)
-make test                              # ~95 Tests: Paketsystem, Konverter, Sicherheitsschicht, Kanäle, Prüfungsmodus, Assistent
+make test                              # über 250 Tests: Paketsystem, Konverter, Sicherheitsschicht, Kanäle, Prüfungsmodus, Assistent
 syp keygen ~/dev --comment test        # Schlüsselpaar
 syp build distro/recipes/symfonos-tools/SYPBUILD.toml -k ~/dev.key   # ein Rezept als .syp bauen
 syp-convert paket.deb --offline        # Fremdpaket umwandeln

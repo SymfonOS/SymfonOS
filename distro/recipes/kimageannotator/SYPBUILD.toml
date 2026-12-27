@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "kimageannotator"
-version = "0.7.1-1"
+version = "0.7.2-1"
 summary = "Bildanmerkungen (Qt)"
 license = "LGPL-3.0-or-later"
-url = "https://github.com/ksnip/kImageAnnotator/archive/v0.7.1/"
+url = "https://github.com/ksnip/kImageAnnotator/archive/v0.7.2/"
 depends = ["qt6-base", "qt6-svg", "kcolorpicker"]
 makedepends = ["cmake", "ninja", "qt6-tools"]
 
 [[source]]
-url = "https://github.com/ksnip/kImageAnnotator/archive/v0.7.1/kImageAnnotator-0.7.1.tar.gz"
-sha256 = "2335c5be15a5dde34c3333c10a6339da114e2232e4c4642dea1793e491e09677"
+url = "https://github.com/ksnip/kImageAnnotator/archive/v0.7.2/kImageAnnotator-0.7.2.tar.gz"
+sha256 = "7eb593d975b1590a184354ef68dbc3c26479d58eaea00de461d73695176f623c"
 
 [build]
 style = "cmake"

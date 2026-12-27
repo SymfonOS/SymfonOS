@@ -1,15 +1,15 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "squashfs-tools"
-version = "4.7.2-1"
+version = "4.7.5-1"
 summary = "SquashFS-Werkzeuge (Live-System)"
 license = "GPL-2.0-or-later"
 url = "https://github.com/plougher/squashfs-tools/archive/refs/tags/"
 depends = ["glibc", "zlib", "xz", "lz4", "zstd", "lzo"]
 [[source]]
-url = "https://github.com/plougher/squashfs-tools/archive/refs/tags/4.7.2.tar.gz"
-sha256 = "4672b5c47d9418d3a5ae5b243defc6d9eae8275b9771022247c6a6082c815914"
-filename = "squashfs-tools-4.7.2.tar.gz"
+url = "https://github.com/plougher/squashfs-tools/archive/refs/tags/4.7.5.tar.gz"
+sha256 = "547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6"
+filename = "squashfs-tools-4.7.5.tar.gz"
 [build]
 build = '''
 cd "$S/squashfs-tools"

@@ -2,19 +2,19 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "lager"
-version = "0.1.1-1"
+version = "0.1.3-1"
 arch = "any"
 summary = "Unidirektionaler Datenfluss (C++-Header)"
 license = "MIT"
-url = "https://github.com/arximboldi/lager/archive/v0.1.1/"
+url = "https://github.com/arximboldi/lager/archive/v0.1.3/"
 depends = ["immer", "zug"]
 makedepends = ["cmake", "ninja", "boost"]
 
 [[source]]
-url = "https://github.com/arximboldi/lager/archive/v0.1.1/lager-0.1.1.tar.gz"
-sha256 = "9e4743c3fe2c95c1653c3fd088a2200108f09d758725697831852dc91d15d174"
+url = "https://github.com/arximboldi/lager/archive/v0.1.3/lager-0.1.3.tar.gz"
+sha256 = "55d3442d2d4306aad78fa2af5d3db01af65f4fdbfc58c4620fba13dbde82e599"
 
 [build]
-dir = "lager-0.1.1"
+dir = "lager-0.1.3"
 style = "cmake"
 configure_flags = "-Dlager_BUILD_TESTS=OFF -Dlager_BUILD_FAILURE_TESTS=OFF -Dlager_BUILD_EXAMPLES=OFF -Dlager_BUILD_DEBUGGER_EXAMPLES=OFF -Dlager_BUILD_DOCS=OFF"

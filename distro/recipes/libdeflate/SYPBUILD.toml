@@ -2,18 +2,18 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libdeflate"
-version = "1.24-1"
+version = "1.27-1"
 summary = "Schnelle DEFLATE-/zlib-/gzip-Kompression"
 license = "MIT"
-url = "https://github.com/ebiggers/libdeflate/archive/v1.24/"
+url = "https://github.com/ebiggers/libdeflate/archive/v1.27/"
 depends = ["glibc"]
 makedepends = ["cmake", "ninja"]
 
 [[source]]
-url = "https://github.com/ebiggers/libdeflate/archive/v1.24/libdeflate-1.24.tar.gz"
-sha256 = "ad8d3723d0065c4723ab738be9723f2ff1cb0f1571e8bfcf0301ff9661f475e8"
+url = "https://github.com/ebiggers/libdeflate/archive/v1.27/libdeflate-1.27.tar.gz"
+sha256 = "ba2050017be82bac2b18b0bb0e27f1991fc2365cbe5ad5582e05371c617ab1cb"
 
 [build]
-dir = "libdeflate-1.24"
+dir = "libdeflate-1.27"
 style = "cmake"
 configure_flags = "-DLIBDEFLATE_BUILD_STATIC_LIB=OFF -DLIBDEFLATE_BUILD_GZIP=OFF"

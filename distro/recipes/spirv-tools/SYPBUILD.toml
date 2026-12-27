@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "spirv-tools"
-version = "1.4.321.0-1"
+version = "1.4.370.0-1"
 summary = "SPIR-V-Werkzeuge"
 license = "Apache-2.0"
-url = "https://github.com/KhronosGroup/SPIRV-Tools/archive/vulkan-sdk-1.4.321.0/"
+url = "https://github.com/KhronosGroup/SPIRV-Tools/archive/vulkan-sdk-1.4.370.0/"
 depends = ["gcc"]
 makedepends = ["cmake", "spirv-headers", "python"]
 
 [[source]]
-url = "https://github.com/KhronosGroup/SPIRV-Tools/archive/vulkan-sdk-1.4.321.0/SPIRV-Tools-vulkan-sdk-1.4.321.0.tar.gz"
-sha256 = "8327fb8f3e9472346a004c91dbb83a6e5f3b36c3846c142cf8c0dc8fac8710f3"
+url = "https://github.com/KhronosGroup/SPIRV-Tools/archive/vulkan-sdk-1.4.370.0/SPIRV-Tools-vulkan-sdk-1.4.370.0.tar.gz"
+sha256 = "0be17a836252c1337b9a9a77a77d3d9fcc7bf6f6c9b13b8c5106639b96a838a7"
 
 [build]
 style = "cmake"

@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libass"
-version = "0.17.4-1"
+version = "0.17.5-1"
 summary = "Untertitel-Darstellung"
 license = "ISC"
-url = "https://github.com/libass/libass/releases/download/0.17.4/"
+url = "https://github.com/libass/libass/releases/download/0.17.5/"
 depends = ["freetype", "fribidi", "fontconfig", "harfbuzz"]
 makedepends = ["nasm"]
 
 [[source]]
-url = "https://github.com/libass/libass/releases/download/0.17.4/libass-0.17.4.tar.xz"
-sha256 = "78f1179b838d025e9c26e8fef33f8092f65611444ffa1bfc0cfac6a33511a05a"
+url = "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz"
+sha256 = "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc"
 
 [build]
 style = "autotools"

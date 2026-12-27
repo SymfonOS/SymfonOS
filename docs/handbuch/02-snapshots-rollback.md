@@ -31,7 +31,11 @@ Ein Snapshot hält ersetzte Dateien fest. syp prüft deshalb vor jeder Transakti
 - Alte `@.vor-rollback-*` löschen (siehe oben).
 
 ## Der neue Kernel startet nicht
-Nach einem Kernel-Update bleibt der vorige Kernel sieben Tage als Reserve im Startmenü. Startet das Gerät nicht mehr richtig oder fehlt danach WLAN, Ton oder Bild:
+Nach einem Kernel-Update bleibt der vorige Kernel sieben Tage als Reserve im Startmenü.
+
+Mit systemd-boot (UEFI, Standard) geht der Rückweg von selbst: Der neue Kernel hat drei Startversuche. Kommt das System dreimal nicht bis zur Anmeldung, startet beim vierten Mal der vorige Kernel. Nach einem Absturz startet das Gerät nach 30 Sekunden selbst neu. Bleibt das Bild länger stehen, ausschalten und wieder einschalten; jedes Mal zählt als Versuch. Der Desktop und `syp doctor` melden danach, dass der neue Kernel nicht startet. Ein späteres Kernel- oder Firmware-Update versucht es erneut.
+
+GRUB zählt nicht mit. Dort, oder wenn nach dem Update nur etwas fehlt (WLAN, Ton, Bild), den vorigen Kernel von Hand wählen:
 1. Gerät neu starten. Das Startmenü erscheint für drei Sekunden; eine Pfeiltaste hält es an.
 2. systemd-boot (UEFI): den Eintrag mit der älteren Kernelnummer wählen. GRUB: „Erweiterte Optionen“ öffnen und dort den älteren Kernel wählen.
 3. Läuft das System damit, holt `sudo syp rollback` das alte Kernel-Paket zurück, wenn das Kernel-Update die letzte Transaktion war (`syp history` zeigt die Nummer, `sudo syp rollback <Nummer>` nimmt eine bestimmte zurück).

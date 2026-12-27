@@ -2,15 +2,15 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "hwdata"
-version = "0.398-1"
+version = "0.414-1"
 arch = "any"
 summary = "Hardware-Kennungen (PCI, USB, Monitore)"
 license = "GPL-2.0-or-later"
-url = "https://github.com/vcrhonek/hwdata/archive/v0.398/"
+url = "https://github.com/vcrhonek/hwdata/archive/v0.414/"
 
 [[source]]
-url = "https://github.com/vcrhonek/hwdata/archive/v0.398/hwdata-0.398.tar.gz"
-sha256 = "cd52f7eb5c0f438a3605d1799d9f345a2894ad0f269ab6e8441f55e27e80dd78"
+url = "https://github.com/vcrhonek/hwdata/archive/v0.414/hwdata-0.414.tar.gz"
+sha256 = "553944a95d4ffedab13745a16a9fa552394f05b273b4a8318b11b0d456b23159"
 
 [build]
 build = '''

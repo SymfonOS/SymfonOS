@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "vulkan-headers"
-version = "1.4.321-1"
+version = "1.4.370-1"
 arch = "any"
 summary = "Vulkan-Header"
 license = "Apache-2.0"
-url = "https://github.com/KhronosGroup/Vulkan-Headers/archive/v1.4.321/"
+url = "https://github.com/KhronosGroup/Vulkan-Headers/archive/v1.4.370/"
 makedepends = ["cmake"]
 
 [[source]]
-url = "https://github.com/KhronosGroup/Vulkan-Headers/archive/v1.4.321/Vulkan-Headers-1.4.321.tar.gz"
-sha256 = "7c1874f9186d9e7d5245e279cdccaa77a66ed8f52871b428630aeb771dc7623c"
+url = "https://github.com/KhronosGroup/Vulkan-Headers/archive/v1.4.370/Vulkan-Headers-1.4.370.tar.gz"
+sha256 = "7d26bdd22ada1173c8c537d6bea68e31a2bad9a019419d4572f24a1614d98e87"
 
 [build]
 style = "cmake"

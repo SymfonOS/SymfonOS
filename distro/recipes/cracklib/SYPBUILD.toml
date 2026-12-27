@@ -1,23 +1,23 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "cracklib"
-version = "2.10.3-1"
+version = "2.10.4-1"
 summary = "Prüfung auf schwache Passwörter"
 license = "LGPL-2.1-or-later"
-url = "https://github.com/cracklib/cracklib/releases/download/v2.10.3/"
+url = "https://github.com/cracklib/cracklib/releases/download/v2.10.4/"
 depends = ["glibc", "zlib"]
 provides = ["so:libcrack.so.2"]
 
 [[source]]
-url = "https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-2.10.3.tar.xz"
-sha256 = "1d1b83676b5673051b9373e1ca0db81c1fa88faf9a195a3c1af984fd9c250d66"
+url = "https://github.com/cracklib/cracklib/releases/download/v2.10.4/cracklib-2.10.4.tar.xz"
+sha256 = "503573391cfea3e1fca0b7ea0011c887f87f49cf2a97db9a54f92094e604b82b"
 
 [[source]]
-url = "https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-words-2.10.3.xz"
+url = "https://github.com/cracklib/cracklib/releases/download/v2.10.4/cracklib-words-2.10.4.xz"
 sha256 = "b3d1e0e0ae9bc7ffed65c0042d7c68bdb903368aa6b918f94572453c6ea874dc"
 
 [build]
-dir = "cracklib-2.10.3"
+dir = "cracklib-2.10.4"
 build = '''
 cd "$S"
 ./configure --prefix=/usr --disable-static --with-default-dict=/usr/lib/cracklib/pw_dict --without-python
@@ -26,7 +26,7 @@ make
 package = '''
 cd "$S"
 make DESTDIR="$DESTDIR" install
-install -Dm644 ../cracklib-words-2.10.3.xz "$DESTDIR/usr/share/dict/cracklib-words.xz"
+install -Dm644 ../cracklib-words-2.10.4.xz "$DESTDIR/usr/share/dict/cracklib-words.xz"
 install -d "$DESTDIR/usr/lib/cracklib"
-xz -dc ../cracklib-words-2.10.3.xz | LD_LIBRARY_PATH="$DESTDIR/usr/lib" "$DESTDIR/usr/sbin/cracklib-packer" "$DESTDIR/usr/lib/cracklib/pw_dict"
+xz -dc ../cracklib-words-2.10.4.xz | LD_LIBRARY_PATH="$DESTDIR/usr/lib" "$DESTDIR/usr/sbin/cracklib-packer" "$DESTDIR/usr/lib/cracklib/pw_dict"
 '''

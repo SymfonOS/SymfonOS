@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libxmlb"
-version = "0.3.23-1"
+version = "0.3.30-1"
 summary = "Binäre XML-Zwischenspeicher (AppStream)"
 license = "LGPL-2.1-or-later"
-url = "https://github.com/hughsie/libxmlb/releases/download/0.3.23/"
+url = "https://github.com/hughsie/libxmlb/releases/download/0.3.30/"
 depends = ["glib2", "xz", "zstd"]
 makedepends = ["meson"]
 
 [[source]]
-url = "https://github.com/hughsie/libxmlb/releases/download/0.3.23/libxmlb-0.3.23.tar.xz"
-sha256 = "ab86eb2073592448a4e0263ab56e222de092c0a3964b66a8d696cac071c8ee3c"
+url = "https://github.com/hughsie/libxmlb/releases/download/0.3.30/libxmlb-0.3.30.tar.xz"
+sha256 = "2cb894b873aac5fc9e9b6228d4e795f7236d16e429ed2de8f95179a131be3a68"
 
 [build]
 style = "meson"

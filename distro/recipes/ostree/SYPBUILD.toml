@@ -2,16 +2,16 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "ostree"
-version = "2025.6-1"
+version = "2025.7-1"
 summary = "Versionierte Dateisystembäume (Speicher für Flatpak)"
 license = "LGPL-2.0-or-later"
-url = "https://github.com/ostreedev/ostree/releases/download/v2025.6/"
+url = "https://github.com/ostreedev/ostree/releases/download/v2025.7/"
 depends = ["glib2", "xz", "zlib", "e2fsprogs", "curl", "gpgme", "libarchive", "libselinux", "openssl", "util-linux", "systemd", "fuse3"]
 makedepends = ["bison", "libxslt"]
 
 [[source]]
-url = "https://github.com/ostreedev/ostree/releases/download/v2025.6/libostree-2025.6.tar.xz"
-sha256 = "6750627df600f28c8ef2c7f443a9d72aef7061a342cde234162ebdf850a7e575"
+url = "https://github.com/ostreedev/ostree/releases/download/v2025.7/libostree-2025.7.tar.xz"
+sha256 = "af8d080b9585e7fd1faba8f022967e1c268ae62e20ecf32ee7b364c1e307570b"
 
 [build]
 style = "autotools"

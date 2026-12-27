@@ -2,17 +2,17 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "vulkan-loader"
-version = "1.4.321-1"
+version = "1.4.370-1"
 summary = "Vulkan-Lader"
 license = "Apache-2.0"
-url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/v1.4.321/"
+url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/v1.4.370/"
 depends = ["libx11", "libxrandr", "wayland"]
 makedepends = ["cmake", "vulkan-headers", "python"]
 provides = ["so:libvulkan.so.1"]
 
 [[source]]
-url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/v1.4.321/Vulkan-Loader-1.4.321.tar.gz"
-sha256 = "00669f6bb2db35c8df07f0b118c09bfe0ebffecaad7d80647a429eece0e37ac3"
+url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/v1.4.370/Vulkan-Loader-1.4.370.tar.gz"
+sha256 = "10450ebbc1a06dca207be7db6dae0e5a8b1c499a21bb0e26407b48e01ce550c5"
 
 [build]
 style = "cmake"

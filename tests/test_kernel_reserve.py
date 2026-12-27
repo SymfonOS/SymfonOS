@@ -25,7 +25,7 @@ def system(tmp_path):
     (r / "etc/kernel/cmdline").write_text("root=UUID=x rw\n")
     for name, text in {
         "uname": f'cat "{tmp_path}/laufend"',
-        "dracut": f'for z; do :; done; echo "dracut $z" >> "{log}"; echo neu > "$z"',
+        "dracut": f'for z; do :; done; echo "dracut $z" >> "{log}"; echo "neu $*" > "$z"',
         "grub-mkconfig": f'echo grub-mkconfig >> "{log}"',
         "grub-editenv": f'echo "grub-editenv $2 $3" >> "{log}"',
         "bootctl": f'[ "$1" != set-default ] || echo "bootctl set-default [$2]" >> "{log}"',
@@ -89,7 +89,7 @@ def test_update_behaelt_laufenden_kernel_uefi(system):
     assert NEU in aufrufe and ALT not in aufrufe
     # die bewährten Startdateien der Reserve bleiben unverändert
     assert (uki / f"symfonos-{ALT}.efi").read_text() == "bewährt"
-    assert (uki / f"symfonos-{NEU}.efi").exists()
+    assert (uki / f"symfonos-{NEU}+3.efi").exists()      # drei Startversuche, sonst zurück zur Reserve
     # neue Kommandozeile (z. B. lockdown= mit Secure Boot): gilt auch für die Reserve
     t = time.time() + 10
     os.utime(s.root / "etc/kernel/cmdline", (t, t))
@@ -192,3 +192,73 @@ def test_syp_uebernimmt_reserve_beim_zurueckgehen(tmp_path):
 def test_aufraeumen_laeuft_taeglich():
     unit = (ROOT / "system/usr/lib/systemd/system/syp-sync.service").read_text()
     assert "ExecStartPost=-/usr/lib/syp/kernel-hook --aufraeumen" in unit
+
+
+def namen(uki):
+    return sorted(p.name.removeprefix("symfonos-").removesuffix(".efi") for p in uki.iterdir())
+
+
+def test_startversuche_nur_mit_reserve(system):
+    """systemd-boot zählt »+3« herunter und nimmt nach drei gescheiterten Starts die Reserve."""
+    s = system
+    uki = efi(s)
+    s.hook()
+    assert namen(uki) == [ALT]                           # einziger Kernel: nichts zum Zurückfallen, kein Zähler
+    s.update("6.16.1-7", "6.18.71-2", ALT, NEU)
+    s.hook()
+    assert namen(uki) == [ALT, f"{NEU}+3"]
+    # stürzt der unbewährte Kernel ab, startet er von selbst neu; der bewährte behält die Kommandozeile
+    assert " panic=30 " in (uki / f"symfonos-{NEU}+3.efi").read_text()
+    assert "panic=" not in (uki / f"symfonos-{ALT}.efi").read_text()
+    # zweimal gestartet, nie angekommen; ein Firmware-Update erzeugt das Abbild neu: wieder drei Versuche
+    (uki / f"symfonos-{NEU}+3.efi").rename(uki / f"symfonos-{NEU}+1-2.efi")
+    s.hook()
+    assert namen(uki) == [ALT, f"{NEU}+3"]
+    # bewährt (systemd-bless-boot nimmt den Zähler weg): bleibt so
+    (uki / f"symfonos-{NEU}+3.efi").rename(uki / f"symfonos-{NEU}.efi")
+    s.hook()
+    assert namen(uki) == [ALT, NEU]
+
+
+def test_rueckfall_auf_die_reserve(system):
+    s = system
+    uki, hinweis = efi(s), s.root / "run/syp/kernel-rueckfall"
+    s.hook()
+    s.update("6.16.1-7", "6.18.71-2", ALT, NEU)
+    s.hook()
+    s.hook("--gestartet")
+    assert not hinweis.exists()                          # der neue wurde noch nicht versucht
+    (uki / f"symfonos-{NEU}+3.efi").rename(uki / f"symfonos-{NEU}+0-3.efi")
+    s.hook("--gestartet")
+    assert hinweis.read_text() == NEU + "\n" and namen(uki) == [ALT, f"{NEU}+0-3"]
+    r = syp("-r", s.root, "doctor", check=False)
+    assert f"Kernel {NEU} startet auf diesem Gerät nicht" in r.stdout and r.returncode == 1
+    # neue Firmware: ein weiterer Versuch, nicht drei
+    s.hook()
+    assert namen(uki) == [ALT, f"{NEU}+1"]
+    s.laeuft(NEU)
+    s.hook("--gestartet")
+    assert not hinweis.exists()
+    # nächstes Kernel-Update, während die Reserve läuft: der gescheiterte verschwindet samt Startabbild
+    s.laeuft(ALT)
+    (uki / f"symfonos-{NEU}+1.efi").rename(uki / f"symfonos-{NEU}+0-1.efi")
+    s.update("6.18.71-2", "6.18.80-1", NEU, "6.18.80-1-symfonos")
+    s.hook()
+    assert namen(uki) == [ALT, "6.18.80-1-symfonos+3"]
+
+
+def test_reserve_mit_grub_ohne_zaehler(system):
+    s = system
+    (s.root / "boot/grub").mkdir(parents=True)
+    s.hook()
+    s.update("6.16.1-7", "6.18.71-2", ALT, NEU)
+    s.hook()
+    assert not list((s.root / "boot").glob("*+*"))
+
+
+def test_startmeldung_ist_eingebunden():
+    """Ohne diesen Dienst gälte ein Kernel schon nach sysinit als bewährt."""
+    unit = (ROOT / "system/usr/lib/systemd/system/syp-boot-ok.service").read_text()
+    assert "Before=boot-complete.target" in unit and "After=multi-user.target graphical.target" in unit
+    rezept = (ROOT / "distro/recipes/syp/SYPBUILD.toml").read_text()
+    assert "boot-complete.target.requires multi-user.target.wants" in rezept

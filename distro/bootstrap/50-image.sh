@@ -80,8 +80,10 @@ cp "$REPO_ROOT/system/etc/syp/syp.toml" "$IMG/etc/syp/syp.toml"
 for idx in "$IMG"/var/lib/syp/sync/*.index.json.zst; do [ -e "$idx" ] && touch "$idx.seed"; done
 # Fehlende Laufzeitabhängigkeiten (Bibliothek nicht installiert) zeigen sich sonst erst beim Programmstart
 if ! libs=$(python3 -I "$REPO_ROOT/tools/check-libs.py" "$IMG"); then
-  log "Warnung: Bibliotheken fehlen im Live-System"
-  while read -r l; do log "  $l"; echo "::warning title=Fehlende Bibliothek ($VARIANT)::$l"; done <<<"$libs"
+  log "Bibliotheken fehlen im Live-System: Programme würden nicht starten. Meist hat ein Update den Bibliotheksnamen"
+  log "geändert (quazip 1.7: Krita), dann die Nutzer neu bauen (rel erhöhen) oder das Update zurücknehmen."
+  while read -r l; do log "  $l"; echo "::error title=Fehlende Bibliothek ($VARIANT)::$l"; done <<<"$libs"
+  exit 1
 fi
 # Ohne setuid gehen sudo/su, das Entsperren des Bildschirms (unix_chkpwd) und KAuth-Helfer nicht
 log "setuid/setgid: $(cd "$IMG" && find usr -xdev -type f -perm /6000 | sort | tr '\n' ' ')"

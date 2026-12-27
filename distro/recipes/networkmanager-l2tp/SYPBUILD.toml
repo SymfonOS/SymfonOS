@@ -2,17 +2,26 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "networkmanager-l2tp"
-version = "1.20.20-1"
+version = "1.20.26-1"
 summary = "L2TP- und L2TP/IPsec-Verbindungen in NetworkManager"
 license = "GPL-2.0-or-later"
-url = "https://github.com/nm-l2tp/NetworkManager-l2tp/releases/download/1.20.20/"
+url = "https://github.com/nm-l2tp/NetworkManager-l2tp/releases/download/1.20.26/"
 depends = ["networkmanager", "ppp", "openssl", "nss", "glib2", "xl2tpd", "strongswan"]
 makedepends = ["gettext"]
+security = ["CVE-2026-75131", "CVE-2026-75883"]
 
 [[source]]
-url = "https://github.com/nm-l2tp/NetworkManager-l2tp/releases/download/1.20.20/NetworkManager-l2tp-1.20.20.tar.xz"
-sha256 = "0859a35148fb0e1a1b6eef7beafd7c7211e87748af67879f1ecc40a4d01c008c"
+url = "https://github.com/nm-l2tp/NetworkManager-l2tp/releases/download/1.20.26/NetworkManager-l2tp-1.20.26.tar.xz"
+sha256 = "7df462d80fa9ed5d584e59e446bf60549be966e8700bf9db6231bdca49e400fe"
 
 [build]
 style = "autotools"
 configure_flags = "--disable-static --without-gnome --sysconfdir=/etc"
+
+[scripts]
+post_upgrade = '''
+if [ -e /sys/fs/selinux/enforce ] && [ -S /run/dbus/system_bus_socket ]; then
+  restorecon -RF /usr/share/dbus-1/system.d || true
+  busctl --system call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig || true
+fi
+'''
