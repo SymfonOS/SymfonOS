@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.23)
+policy_module(symfonos, 1.24)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -311,3 +311,16 @@ gen_require(`
 allow devicekit_disk_t unconfined_t:fd use;
 allow { system_dbusd_t devicekit_disk_t } { user_home_content_type user_tmp_t dosfs_t fusefs_t }:file rw_inherited_file_perms;
 dev_rw_loop_control(devicekit_disk_t)
+
+########################################
+# Offene Pipes, Sockets und Terminals über den System-Bus weiterreichen: Durfte der Bus sie nicht annehmen, trennte er
+# die Verbindung (»Connection reset by peer«). Betroffen waren »systemd-run --pipe« und der Flatpak-Systemhelfer: Ohne
+# seinen Socket (revokefs) lud Flatpak systemweite Programme über einen Umweg in /var/tmp. Wieder ohne »open« und
+# »connectto«: Der Bus kann nur benutzen, was ihm ein Programm schon offen übergibt.
+gen_require(`
+	type system_dbusd_t, unconfined_t, flatpak_helper_t, user_devpts_t, user_tty_device_t;
+')
+allow system_dbusd_t flatpak_helper_t:fd use;
+allow system_dbusd_t unconfined_t:fifo_file { getattr read write };
+allow system_dbusd_t { unconfined_t flatpak_helper_t }:unix_stream_socket { getattr read write };
+allow system_dbusd_t { user_devpts_t user_tty_device_t }:chr_file { getattr read write };
