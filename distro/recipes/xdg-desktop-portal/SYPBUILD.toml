@@ -2,17 +2,17 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "xdg-desktop-portal"
-version = "1.20.4-1"
+version = "1.22.1-1"
 summary = "Portale für Desktop-Programme (Dateidialog, Bildschirmfreigabe)"
 license = "LGPL-2.1-or-later"
-url = "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.20.4/"
+url = "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/"
 depends = ["fuse3", "gdk-pixbuf", "json-glib", "pipewire", "dbus", "glib2", "bubblewrap", "systemd", "gst-plugins-base"]
 makedepends = ["meson", "python-docutils"]
-security = ["CVE-2026-40354"]
+security = ["CVE-2026-40354", "CVE-2026-55888", "CVE-2026-55889"]
 
 [[source]]
-url = "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.20.4/xdg-desktop-portal-1.20.4.tar.xz"
-sha256 = "9528eb3b060b88ac82f294fbdc6af5f4d3adfa42575f2cd816cab3d3e0a7a68c"
+url = "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/xdg-desktop-portal-1.22.1.tar.xz"
+sha256 = "d4879ddb3d65ff1a8f19187497e6f13dc5d267bcac404a5d501218be355753d3"
 
 [build]
 style = "meson"
