@@ -301,7 +301,10 @@ static int c_audit(ctx *c) {
         for (size_t i = 0; i < rep->n; i++) {
             jval *e = rep->items[i], *a = jgeta(e, "advisories");
             printf("  %s %s -> %s:", jgets(e, "name", ""), jgets(e, "installed", ""), jgets(e, "fixed_in", ""));
-            for (size_t k = 0; a && k < a->n; k++) printf(" %s", a->items[k]->s);
+            /* Browser-Engines schließen über tausend Lücken auf einmal: nur die ersten zeigen, alle mit --json */
+            size_t n = a ? a->n : 0, show = n > 12 ? 10 : n;
+            for (size_t k = 0; k < show; k++) printf(" %s", a->items[k]->s);
+            if (n > show) printf(" … und %zu weitere (alle: syp audit --json)", n - show);
             printf("\n");
         }
         printf("Einspielen: sudo syp upgrade --security\n");

@@ -2297,29 +2297,36 @@ pkg("python-webencodings", "0.5.1", "https://files.pythonhosted.org/packages/sou
 pkg("python-html5lib", "1.1", "https://files.pythonhosted.org/packages/source/h/html5lib/html5lib-1.1.tar.gz",
     "HTML5-Parser (Bauwerkzeug für Qt WebEngine)", "MIT", ["python", "python-six", "python-webencodings"],
     ["python-setuptools", "python-wheel"], style="python", arch="any")
+# Eigene Reihe seit 2026: hängt nicht mehr an der Qt-Version (verlangt Qt ab 6.8) und bekommt die Chromium-Korrekturen
+# ICU aus dem Quellpaket: 6.140 verlangt ICU 78, unser 77.1 zu wechseln hieße Qt, Boost und deren Nutzer neu zu bauen
+QTWEBENGINE = "6.140.1"
 QTWEBENGINE_FLAGS = ("-DQT_BUILD_TESTS=OFF -DQT_BUILD_EXAMPLES=OFF -DQT_GENERATE_SBOM=OFF "
                      "-DFEATURE_qtpdf_build=OFF -DFEATURE_webengine_proprietary_codecs=OFF "
-                     "-DFEATURE_webengine_kerberos=OFF -DFEATURE_webengine_spellchecker=OFF "
-                     "-DFEATURE_webengine_system_icu=ON -DFEATURE_webengine_system_libevent=OFF "
+                     "-DFEATURE_webengine_rust_build=OFF -DFEATURE_webengine_kerberos=OFF -DFEATURE_webengine_spellchecker=OFF "
+                     "-DFEATURE_webengine_system_icu=OFF -DFEATURE_webengine_system_libevent=OFF "
                      "-DFEATURE_webengine_system_ffmpeg=OFF -DFEATURE_webengine_system_libvpx=OFF "
                      "-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache")
-pkg("qt6-webengine", QT, f"{QT_URL}qtwebengine-everywhere-src-{QT}.tar.xz",
+pkg("qt6-webengine", QTWEBENGINE, "https://download.qt.io/official_releases/qtwebengine/"
+    f"{QTWEBENGINE.rsplit('.', 1)[0]}/{QTWEBENGINE}/src/qtwebengine-everywhere-src-{QTWEBENGINE}.tar.xz",
     "Qt WebEngine (Chromium) – Browser-Engine für den Safe Exam Browser", "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
     ["qt6-base", "qt6-declarative", "qt6-webchannel", "qt6-positioning", "nss", "nspr", "dbus", "fontconfig",
-     "freetype", "harfbuzz", "icu", "libjpeg-turbo", "libpng", "libwebp", "libxml2", "libxslt", "lcms2", "zlib",
+     "freetype", "harfbuzz", "libjpeg-turbo", "libpng", "libwebp", "libxml2", "libxslt", "lcms2", "zlib",
      "opus", "alsa-lib", "pulseaudio", "pipewire", "libdrm", "mesa", "libxkbcommon", "libxcomposite", "libxdamage",
      "libxrandr", "libxtst", "libxshmfence", "libxkbfile", "pciutils", "glib2", "systemd"],
     ["cmake", "ninja", "pkgconf", "perl", "python", "python-html5lib", "nodejs", "gperf", "bison", "flex", "ccache",
      "qt6-tools"],
     # DESTDIR ist beim Bauen gesetzt: ohne »unset« installiert der Teilbau das Hilfsprogramm gn ins Paket statt
     # nach _build/install/bin, und der Chromium-Teil findet es nicht (»Could not find suitable gn to run«)
-    build='unset DESTDIR\nexport NINJAFLAGS=-j3 CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" '
+    # egl_dmabuf.h benutzt dev_t ohne <sys/types.h> (https://issues.webrtc.org/issues/597038059)
+    build='f="$S/src/3rdparty/chromium/third_party/webrtc/modules/desktop_capture/linux/wayland/egl_dmabuf.h"\n'
+          'grep -q "sys/types.h" "$f" || sed -i "s|^#include <gbm.h>|&\\n#include <sys/types.h>|" "$f"\n'
+          'unset DESTDIR\nexport NINJAFLAGS=-j3 CCACHE_DIR=/var/cache/ccache-qtwebengine CCACHE_MAXSIZE=6G CCACHE_BASEDIR="$S" '
           'CCACHE_COMPILERCHECK=content CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime,time_macros\n'
           'mkdir -p "$CCACHE_DIR"\n'
           'cmake -S "$S" -B "$S/_build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release '
           '-DCMAKE_SYSTEM_VERSION=6.0 ' + QTWEBENGINE_FLAGS + '\n'
           + HEAVY_BUILD + '\nccache -s || true',
-    package='DESTDIR="$DESTDIR" cmake --install "$S/_build"\n' + QT_LINKS, rel=2)
+    package='DESTDIR="$DESTDIR" cmake --install "$S/_build"\n' + QT_LINKS)
 pkg("seb-linux", "0.6.0", {"url": "https://github.com/Jvr2022/seb-linux/archive/refs/tags/v0.6.0.tar.gz",
                            "filename": "seb-linux-0.6.0.tar.gz"},
     "Safe Exam Browser für Linux (Community-Client, Qt 6 mit Qt WebEngine)", "MPL-2.0",
@@ -2494,6 +2501,7 @@ SECURITY = {
         "CVE-2026-81738", "CVE-2026-81830", "CVE-2026-82312", "CVE-2026-84226", "CVE-2026-84256",
         "CVE-2026-84471", "CVE-2026-84732", "CVE-2026-84790", "CVE-2026-135412", "CVE-2026-142094"],
 }
+SECURITY["qt6-webengine"] = re.findall(r"CVE-\d+-\d+", (RECIPES.parent / "qt6-webengine-cve.txt").read_text())
 for _p in PKGS:
     if _p["name"] in SECURITY:
         _p["security"] = SECURITY[_p["name"]]

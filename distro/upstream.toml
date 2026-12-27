@@ -160,7 +160,8 @@ reihe = 2
 kritisch = true
 repo = "https://github.com/qt/qtwebengine"
 tag = "v{v}"
-reihe = 2
+# eigene Reihen (6.140, 6.141 …), je Chromium-Stand; Korrekturen kommen auch mit der nächsten Reihe
+reihe = 1
 
 [ffmpeg]
 kritisch = true
