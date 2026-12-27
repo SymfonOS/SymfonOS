@@ -100,7 +100,7 @@ tar_sig = true
 
 [bubblewrap]
 keys = ["DA98F25C0871C49A59EAFF2C4DE8FF2A63C7CC90"]
-sig = ".asc"
+sig = "git-tag"
 
 [bzip2]
 keys = ["EC3CFE88F6CA0788774F5C1D1AA44BE649DE760A"]

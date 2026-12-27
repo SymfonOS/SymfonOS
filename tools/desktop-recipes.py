@@ -209,9 +209,10 @@ pkg("fuse3", "3.17.4", "https://github.com/libfuse/libfuse/releases/download/fus
     post='chmod u+s "$DESTDIR/usr/bin/fusermount3"', options={"hardening_reason": "fusermount3 ist setuid (wie bei Fedora)"})
 pkg("libseccomp", "2.6.0", "https://github.com/seccomp/libseccomp/releases/download/v2.6.0/libseccomp-2.6.0.tar.gz",
     "Seccomp-Filterbibliothek", "LGPL-2.1-only", ["glibc"], ["gperf"], style="autotools")
-pkg("bubblewrap", "0.11.1", "https://github.com/containers/bubblewrap/releases/download/v0.11.1/bubblewrap-0.11.1.tar.xz",
-    "Sandbox-Werkzeug (Portale, Flatpak)", "LGPL-2.0-or-later", ["glibc", "libcap", "libselinux"], ["meson"],
-    style="meson", flags="-Dman=disabled -Dselinux=enabled")
+# 0.13.0 statt 0.13.1: nur dieser Tag trägt die Signatur des festgeschriebenen Schlüssels (source-keys.toml)
+pkg("bubblewrap", "0.13.0", {"url": "https://github.com/containers/bubblewrap/archive/v0.13.0/bubblewrap-0.13.0.tar.gz"},
+    "Sandbox-Werkzeug (Portale, Flatpak)", "LGPL-2.1-or-later", ["glibc", "libcap", "libselinux"], ["meson"],
+    style="meson", flags="-Dman=disabled -Dselinux=enabled", security=["CVE-2026-41163", "CVE-2026-87766"])
 pkg("hwdata", "0.414", {"url": "https://github.com/vcrhonek/hwdata/archive/v0.414/hwdata-0.414.tar.gz"},
     "Hardware-Kennungen (PCI, USB, Monitore)", "GPL-2.0-or-later", arch="any",
     build='cd "$S"\n./configure --prefix=/usr --disable-blacklist',

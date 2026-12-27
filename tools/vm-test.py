@@ -341,6 +341,8 @@ CHECKS = [
     ("DNS", "getent hosts github.com", 60, None, None),
     ("HTTPS (Zertifikate)", "curl -fsS -o /dev/null -w 'HTTP %{http_code}\\n' https://github.com", 90, r"HTTP 200", None),
     ("Firewall aktiv", "sudo nft list ruleset | grep -c 'policy drop'", 30, r"^[1-9]", None),
+    # offene Pipes reicht der System-Bus an systemd weiter (unter enforcing trennte er früher die Verbindung)
+    ("Pipe über den System-Bus", "echo pipe-ok | sudo systemd-run -q --wait --pipe cat | cat", 60, r"^pipe-ok", None),
     ("syp doctor", "sudo syp doctor", 180, None, None),
     ("syp sync", "sudo syp sync", 300, None, None),
     ("Paket installieren", "sudo syp -y install bc && echo '6*7' | bc", 300, r"^42$", None),
