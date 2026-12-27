@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libcupsfilters"
-version = "2.1.2-1"
+version = "2.1.2-2"
 summary = "Druckfilter-Bibliothek (OpenPrinting)"
 license = "Apache-2.0"
 url = "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.2/"
