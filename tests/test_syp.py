@@ -596,12 +596,15 @@ def test_security_audit_and_upgrade(env):
     publish_(pk("openssl", "3.5.1-1"), pk("curl", "8.14.0-1"), pk("libfoo", "1-1"))
     S("install", "openssl", "curl", "libfoo")
     publish_(pk("openssl", "3.5.2-1", security=["CVE-2025-9230", "CVE-2025-9231"]),
-             pk("curl", "8.15.0-1"), pk("libfoo", "2-1", security=["CVE-2025-0001"]))
+             pk("curl", "8.15.0-1"), pk("libfoo", "2-1", security=[f"CVE-2025-{k:04}" for k in range(1, 1601)]))
     S("sync")
     r = syp("-r", root, "audit", check=False)
     assert r.returncode == 1 and "openssl 3.5.1-1 -> 3.5.2-1: CVE-2025-9230 CVE-2025-9231" in r.stdout
     audit = json.loads(syp("-r", root, "audit", "--json", check=False).stdout)
     assert {a["name"] for a in audit} == {"openssl", "libfoo"}
+    # Browser-Engines: Text gekürzt, JSON vollständig
+    assert "CVE-2025-0010 … und 1590 weitere (alle: syp audit --json)" in r.stdout and "CVE-2025-0011" not in r.stdout
+    assert [len(a["advisories"]) for a in audit if a["name"] == "libfoo"] == [1600]
     assert names(plan("upgrade", "--security", "--no-sync")) == {"openssl": "3.5.2-1", "libfoo": "2-1"}
     S("upgrade", "--security", "--no-sync")
     assert "Keine bekannten Sicherheitslücken" in syp("-r", root, "audit").stdout
