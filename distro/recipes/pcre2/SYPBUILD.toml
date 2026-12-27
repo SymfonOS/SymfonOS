@@ -4,6 +4,7 @@ name = "pcre2"
 version = "10.50-1"
 summary = "Perl-kompatible reguläre Ausdrücke"
 license = "BSD-3-Clause"
+security = ["CVE-2025-58050"]
 url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/"
 depends = ["glibc", "zlib", "bzip2", "readline"]
 provides = ["so:libpcre2-8.so.0"]

@@ -7,6 +7,7 @@ summary = "YAML-Parser"
 license = "MIT"
 url = "https://github.com/yaml/libyaml/releases/download/0.2.7/"
 depends = ["glibc"]
+security = ["CVE-2026-44842"]
 
 [[source]]
 url = "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz"

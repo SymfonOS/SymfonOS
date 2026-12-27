@@ -133,7 +133,8 @@ pkg("python-mako", "1.3.10", "https://files.pythonhosted.org/packages/source/M/M
     "Mako-Templates (für Mesa)", "MIT", ["python", "python-markupsafe"], ["python-setuptools", "python-wheel"],
     style="python", arch="any")
 pkg("libyaml", "0.2.7", "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz",
-    "YAML-Parser", "MIT", ["glibc"], style="autotools")
+    "YAML-Parser", "MIT", ["glibc"], style="autotools",
+    security=["CVE-2026-44842"])
 pkg("python-pyyaml", "6.0.2", "https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.2.tar.gz",
     "YAML für Python", "MIT", ["python", "libyaml"], ["python-setuptools", "python-wheel", "python-cython"],
     style="python")
@@ -191,7 +192,8 @@ pkg("gnutls", "3.8.10", "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8
                              "--with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt "
                              "--with-included-unistring=no --without-p11-kit --disable-guile --disable-doc", rel=2)
 pkg("brotli", "1.1.1", {"url": "https://github.com/google/brotli/archive/v1.1.1/brotli-1.1.1.tar.gz"},
-    "Brotli-Kompression", "MIT", ["glibc"], ["cmake"], style="cmake")
+    "Brotli-Kompression", "MIT", ["glibc"], ["cmake"], style="cmake",
+    security=["CVE-2026-111497"])
 pkg("libnl", "3.11.0", "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz",
     "Netlink-Bibliotheken", "LGPL-2.1-only", ["glibc"], style="autotools")
 pkg("libpcap", "1.10.5", "https://www.tcpdump.org/release/libpcap-1.10.5.tar.gz", "Paketmitschnitt-Bibliothek",
@@ -345,7 +347,9 @@ pkg("libgudev", "238", "https://download.gnome.org/sources/libgudev/238/libgudev
 pkg("exiv2", "0.28.9", {"url": "https://github.com/Exiv2/exiv2/archive/v0.28.9/exiv2-0.28.9.tar.gz"},
     "Bild-Metadaten (Exif, IPTC, XMP)", "GPL-2.0-or-later", ["expat", "zlib", "brotli", "curl", "inih"], ["cmake"],
     style="cmake", flags="-DEXIV2_ENABLE_VIDEO=yes -DEXIV2_ENABLE_WEBREADY=yes -DEXIV2_ENABLE_CURL=yes "
-                         "-DEXIV2_BUILD_SAMPLES=no -DEXIV2_BUILD_UNIT_TESTS=no -DCMAKE_SKIP_INSTALL_RPATH=ON")
+                         "-DEXIV2_BUILD_SAMPLES=no -DEXIV2_BUILD_UNIT_TESTS=no -DCMAKE_SKIP_INSTALL_RPATH=ON",
+    security=["CVE-2026-25884", "CVE-2026-27596", "CVE-2026-27631", "CVE-2026-49275", "CVE-2026-68546",
+              "CVE-2026-68547"])
 pkg("inih", "61", {"url": "https://github.com/benhoyt/inih/archive/r61/inih-r61.tar.gz"}, "INI-Parser", "BSD-3-Clause",
     ["glibc"], ["meson"], style="meson")
 pkg("utfcpp", "4.0.9", {"url": "https://github.com/nemtrif/utfcpp/archive/v4.0.9/utfcpp-4.0.9.tar.gz"},
@@ -842,7 +846,8 @@ pkg("polkit", "128", {"url": "https://github.com/polkit-org/polkit/archive/128/p
          'u polkitd 27 "PolicyKit Daemon Owner" /etc/polkit-1 /usr/bin/nologin\nSYS',
     provides=["so:libpolkit-gobject-1.so.0"],
     scripts=busregeln("/usr/lib/polkit-1", "/usr/share/polkit-1", "/usr/lib/libpolkit-*.so.0*",
-                      "/usr/share/dbus-1/system.d", "/usr/share/dbus-1/system-services", "/usr/lib/systemd/system/polkit*"))
+                      "/usr/share/dbus-1/system.d", "/usr/share/dbus-1/system-services", "/usr/lib/systemd/system/polkit*"),
+    security=["CVE-2026-4897", "CVE-2026-85498"])
 pkg("upower", "1.90.9", {"url": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.90.9/upower-v1.90.9.tar.bz2"},
     "Energieverwaltung (Akku, Netzteil)", "GPL-2.0-or-later", ["libgudev", "libusb", "glib2", "systemd", "polkit"],
     ["meson", "gettext"], style="meson", flags="-Dgtk-doc=false -Dman=false -Dintrospection=disabled -Didevice=disabled")
@@ -943,7 +948,8 @@ pkg("networkmanager-l2tp", "1.20.26",
     "L2TP- und L2TP/IPsec-Verbindungen in NetworkManager", "GPL-2.0-or-later",
     ["networkmanager", "ppp", "openssl", "nss", "glib2", "xl2tpd", "strongswan"], ["gettext"], style="autotools",
     flags="--disable-static --without-gnome --sysconfdir=/etc",
-    scripts=busregeln("/usr/share/dbus-1/system.d"))
+    scripts=busregeln("/usr/share/dbus-1/system.d"),
+    security=["CVE-2026-75131", "CVE-2026-75883"])
 pkg("networkmanager", "1.54.0", "https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/1.54.0/downloads/NetworkManager-1.54.0.tar.xz",
     "Netzwerkverwaltung (NetworkManager)", "GPL-2.0-or-later AND LGPL-2.1-or-later",
     ["glib2", "dbus", "systemd", "util-linux", "libndp", "curl", "gnutls", "polkit", "libselinux", "readline", "iwd",
@@ -1037,7 +1043,8 @@ open(p, "w").write(s)
 PY''', rel=2)
 pkg("xdg-dbus-proxy", "0.1.9", "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz",
     "D-Bus-Filter für Sandboxen (Flatpak)", "LGPL-2.1-or-later", ["glib2"], ["meson"], style="meson",
-    flags="-Dman=disabled -Dtests=false")
+    flags="-Dman=disabled -Dtests=false",
+    security=["CVE-2026-34080", "CVE-2026-93676", "CVE-2026-94422"])
 pkg("flatpak", "1.16.6", ["https://github.com/flatpak/flatpak/releases/download/1.16.6/flatpak-1.16.6.tar.xz",
                           nox("https://dl.flathub.org/repo/flathub.flatpakrepo")],
     "Programme in Sandboxen (Flatpak), mit Flathub als Quelle", "LGPL-2.1-or-later",
@@ -1172,7 +1179,8 @@ pkg("xdg-desktop-portal", "1.20.4", "https://github.com/flatpak/xdg-desktop-port
     ["fuse3", "gdk-pixbuf", "json-glib", "pipewire", "dbus", "glib2", "bubblewrap", "systemd", "gst-plugins-base"],
     ["meson", "python-docutils"], style="meson",
     flags="-Dtests=disabled -Ddocumentation=disabled -Dman-pages=disabled -Dflatpak-interfaces=disabled "
-          "-Dgeoclue=disabled -Dsystemd=enabled -Dsandboxed-image-validation=enabled -Dsandboxed-sound-validation=disabled")
+          "-Dgeoclue=disabled -Dsystemd=enabled -Dsandboxed-image-validation=enabled -Dsandboxed-sound-validation=disabled",
+    security=["CVE-2026-40354"])
 
 # ---------------------------------------------------------------------------------------------------
 # Qt 6 (Module einzeln, in /usr mit der Verzeichnisaufteilung von Fedora/Arch)
@@ -1385,7 +1393,8 @@ pkg("hunspell", "1.7.6", "https://github.com/hunspell/hunspell/releases/download
     "Rechtschreibprüfung (Hunspell)", "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later", ["gcc", "readline", "ncurses"],
     style="autotools", flags="--with-ui --with-readline")
 pkg("editorconfig", "0.12.11", {"url": "https://github.com/editorconfig/editorconfig-core-c/archive/v0.12.11/editorconfig-core-c-0.12.11.tar.gz"},
-    "EditorConfig-Bibliothek", "BSD-2-Clause", ["pcre2"], ["cmake"], style="cmake", flags="-DBUILD_DOCUMENTATION=OFF")
+    "EditorConfig-Bibliothek", "BSD-2-Clause", ["pcre2"], ["cmake"], style="cmake", flags="-DBUILD_DOCUMENTATION=OFF",
+    security=["CVE-2026-40489"])
 pkg("libavif", "1.3.0", {"url": "https://github.com/AOMediaCodec/libavif/archive/v1.3.0/libavif-1.3.0.tar.gz"},
     "AVIF-Bilder", "BSD-2-Clause", ["libaom", "dav1d", "libpng", "libjpeg-turbo"], ["cmake", "ninja"], style="cmake",
     flags="-DAVIF_CODEC_AOM=SYSTEM -DAVIF_CODEC_DAV1D=SYSTEM -DAVIF_BUILD_APPS=OFF -DAVIF_LIBYUV=OFF")
@@ -1398,7 +1407,8 @@ pkg("libjxl", "0.11.2", {"url": "https://github.com/libjxl/libjxl/archive/v0.11.
     flags="-DJPEGXL_ENABLE_TOOLS=ON -DJPEGXL_ENABLE_PLUGINS=OFF -DJPEGXL_ENABLE_BENCHMARK=OFF -DJPEGXL_ENABLE_EXAMPLES=OFF "
           "-DJPEGXL_ENABLE_MANPAGES=OFF -DJPEGXL_ENABLE_SJPEG=OFF -DJPEGXL_ENABLE_SKCMS=OFF -DJPEGXL_FORCE_SYSTEM_BROTLI=ON "
           "-DJPEGXL_FORCE_SYSTEM_HWY=ON -DJPEGXL_FORCE_SYSTEM_LCMS2=ON -DJPEGXL_ENABLE_JPEGLI=OFF -DBUILD_TESTING=OFF "
-          "-DJPEGXL_ENABLE_OPENEXR=OFF -DJPEGXL_ENABLE_DOXYGEN=OFF")
+          "-DJPEGXL_ENABLE_OPENEXR=OFF -DJPEGXL_ENABLE_DOXYGEN=OFF",
+    security=["CVE-2025-12474", "CVE-2026-1837"])
 
 # ---------------------------------------------------------------------------------------------------
 # Plasma 6
@@ -1886,7 +1896,9 @@ pkg("openexr", "3.4.19", {"url": "https://github.com/AcademySoftwareFoundation/o
     "Bilder mit hohem Dynamikumfang (OpenEXR)", "BSD-3-Clause", ["imath", "libdeflate", "openjph"],
     ["cmake", "ninja"], style="cmake", dir="openexr-3.4.19",
     flags="-DOPENEXR_BUILD_EXAMPLES=OFF -DOPENEXR_TEST_LIBRARIES=OFF -DOPENEXR_TEST_TOOLS=OFF "
-          "-DOPENEXR_TEST_PYTHON=OFF -DOPENEXR_BUILD_PYTHON=OFF")
+          "-DOPENEXR_TEST_PYTHON=OFF -DOPENEXR_BUILD_PYTHON=OFF",
+    security=["CVE-2026-41142", "CVE-2026-42216", "CVE-2026-42217", "CVE-2026-44663", "CVE-2026-45696",
+              "CVE-2026-59184", "CVE-2026-65979", "CVE-2026-68515", "CVE-2026-68516"])
 pkg("onetbb", "2022.3.0", {"url": "https://github.com/uxlfoundation/oneTBB/archive/v2022.3.0/oneTBB-2022.3.0.tar.gz"},
     "Threading Building Blocks (oneTBB)", "Apache-2.0", ["gcc"], ["cmake", "ninja"], style="cmake",
     dir="oneTBB-2022.3.0", flags="-DTBB_TEST=OFF -DTBB_STRICT=OFF -DTBB_EXAMPLES=OFF")
@@ -2067,14 +2079,16 @@ pkg("qemu", "10.1.0", "https://download.qemu.org/qemu-10.1.0.tar.xz",
 pkg("libtpms", "0.10.3", {"url": "https://github.com/stefanberger/libtpms/archive/v0.10.3/libtpms-0.10.3.tar.gz"},
     "TPM-Bibliothek (TPM 1.2 und 2.0)", "BSD-3-Clause", ["openssl"], ["autoconf", "automake", "libtool"],
     build='cd "$S"\nautoreconf -fi\n./configure --prefix=/usr --disable-static --with-openssl --with-tpm2\nmake',
-    package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
+    package='cd "$S"\nmake DESTDIR="$DESTDIR" install',
+    security=["CVE-2026-21444", "CVE-2026-6726", "CVE-2026-6727", "CVE-2026-85769"])
 pkg("swtpm", "0.10.2", {"url": "https://github.com/stefanberger/swtpm/archive/v0.10.2/swtpm-0.10.2.tar.gz"},
     "TPM-Emulator für virtuelle Maschinen (QEMU)", "BSD-3-Clause",
     ["libtpms", "json-glib", "glib2", "openssl", "gnutls", "libtasn1", "libseccomp"],
     ["autoconf", "automake", "libtool", "python"],
     build='cd "$S"\nautoreconf -fi\n./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static '
           '--disable-tests --with-openssl --with-gnutls --with-seccomp --without-selinux --without-cuse\nmake',
-    package='cd "$S"\nmake DESTDIR="$DESTDIR" install')
+    package='cd "$S"\nmake DESTDIR="$DESTDIR" install',
+    security=["CVE-2026-75900"])
 
 # Große C++-Bauten (WebKit, Chromium) brauchen länger als eine CI-Etappe: ccache im Bau-chroot (Teil des
 # Zwischenstands) übernimmt die schon übersetzten Teile in die nächste Etappe. DESTDIR gilt erst beim Paketieren.

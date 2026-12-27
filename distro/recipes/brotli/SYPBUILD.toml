@@ -8,6 +8,7 @@ license = "MIT"
 url = "https://github.com/google/brotli/archive/v1.1.1/"
 depends = ["glibc"]
 makedepends = ["cmake"]
+security = ["CVE-2026-111497"]
 
 [[source]]
 url = "https://github.com/google/brotli/archive/v1.1.1/brotli-1.1.1.tar.gz"

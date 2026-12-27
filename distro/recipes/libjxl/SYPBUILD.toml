@@ -8,6 +8,7 @@ license = "BSD-3-Clause"
 url = "https://github.com/libjxl/libjxl/archive/v0.11.2/"
 depends = ["highway", "brotli", "lcms2", "libpng", "libjpeg-turbo", "giflib", "libwebp"]
 makedepends = ["cmake", "ninja", "python"]
+security = ["CVE-2025-12474", "CVE-2026-1837"]
 
 [[source]]
 url = "https://github.com/libjxl/libjxl/archive/v0.11.2/libjxl-0.11.2.tar.gz"

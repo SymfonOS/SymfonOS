@@ -8,6 +8,7 @@ license = "BSD-2-Clause"
 url = "https://github.com/editorconfig/editorconfig-core-c/archive/v0.12.11/"
 depends = ["pcre2"]
 makedepends = ["cmake"]
+security = ["CVE-2026-40489"]
 
 [[source]]
 url = "https://github.com/editorconfig/editorconfig-core-c/archive/v0.12.11/editorconfig-core-c-0.12.11.tar.gz"

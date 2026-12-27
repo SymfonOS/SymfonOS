@@ -8,6 +8,7 @@ license = "BSD-3-Clause"
 url = "https://github.com/stefanberger/swtpm/archive/v0.10.2/"
 depends = ["libtpms", "json-glib", "glib2", "openssl", "gnutls", "libtasn1", "libseccomp"]
 makedepends = ["autoconf", "automake", "libtool", "python"]
+security = ["CVE-2026-75900"]
 
 [[source]]
 url = "https://github.com/stefanberger/swtpm/archive/v0.10.2/swtpm-0.10.2.tar.gz"

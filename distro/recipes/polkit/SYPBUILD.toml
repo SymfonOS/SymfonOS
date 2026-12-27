@@ -9,6 +9,7 @@ url = "https://github.com/polkit-org/polkit/archive/128/"
 depends = ["duktape", "glib2", "systemd", "linux-pam", "expat"]
 makedepends = ["meson", "libxslt", "docbook-xsl-nons", "gettext"]
 provides = ["so:libpolkit-gobject-1.so.0"]
+security = ["CVE-2026-4897", "CVE-2026-85498"]
 
 [[source]]
 url = "https://github.com/polkit-org/polkit/archive/128/polkit-128.tar.gz"

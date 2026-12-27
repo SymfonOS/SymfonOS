@@ -8,6 +8,7 @@ license = "GPL-2.0-or-later"
 url = "https://github.com/Exiv2/exiv2/archive/v0.28.9/"
 depends = ["expat", "zlib", "brotli", "curl", "inih"]
 makedepends = ["cmake"]
+security = ["CVE-2026-25884", "CVE-2026-27596", "CVE-2026-27631", "CVE-2026-49275", "CVE-2026-68546", "CVE-2026-68547"]
 
 [[source]]
 url = "https://github.com/Exiv2/exiv2/archive/v0.28.9/exiv2-0.28.9.tar.gz"

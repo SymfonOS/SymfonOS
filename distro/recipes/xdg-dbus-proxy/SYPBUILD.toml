@@ -8,6 +8,7 @@ license = "LGPL-2.1-or-later"
 url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/"
 depends = ["glib2"]
 makedepends = ["meson"]
+security = ["CVE-2026-34080", "CVE-2026-93676", "CVE-2026-94422"]
 
 [[source]]
 url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz"

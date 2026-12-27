@@ -8,6 +8,7 @@ license = "BSD-3-Clause"
 url = "https://github.com/stefanberger/libtpms/archive/v0.10.3/"
 depends = ["openssl"]
 makedepends = ["autoconf", "automake", "libtool"]
+security = ["CVE-2026-21444", "CVE-2026-6726", "CVE-2026-6727", "CVE-2026-85769"]
 
 [[source]]
 url = "https://github.com/stefanberger/libtpms/archive/v0.10.3/libtpms-0.10.3.tar.gz"

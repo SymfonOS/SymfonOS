@@ -8,6 +8,7 @@ license = "LGPL-2.1-or-later"
 url = "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.20.4/"
 depends = ["fuse3", "gdk-pixbuf", "json-glib", "pipewire", "dbus", "glib2", "bubblewrap", "systemd", "gst-plugins-base"]
 makedepends = ["meson", "python-docutils"]
+security = ["CVE-2026-40354"]
 
 [[source]]
 url = "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.20.4/xdg-desktop-portal-1.20.4.tar.xz"

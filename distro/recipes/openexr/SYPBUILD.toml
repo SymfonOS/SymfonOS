@@ -8,6 +8,7 @@ license = "BSD-3-Clause"
 url = "https://github.com/AcademySoftwareFoundation/openexr/archive/v3.4.19/"
 depends = ["imath", "libdeflate", "openjph"]
 makedepends = ["cmake", "ninja"]
+security = ["CVE-2026-41142", "CVE-2026-42216", "CVE-2026-42217", "CVE-2026-44663", "CVE-2026-45696", "CVE-2026-59184", "CVE-2026-65979", "CVE-2026-68515", "CVE-2026-68516"]
 
 [[source]]
 url = "https://github.com/AcademySoftwareFoundation/openexr/archive/v3.4.19/openexr-3.4.19.tar.gz"
