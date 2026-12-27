@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "wpewebkit"
-version = "2.54.6-1"
+version = "2.54.6-2"
 summary = "WPE WebKit: Browser-Engine für Kiosk-Anwendungen"
 license = "LGPL-2.1-or-later AND BSD-2-Clause"
 url = "https://wpewebkit.org/releases/"

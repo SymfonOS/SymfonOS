@@ -1155,7 +1155,7 @@ ln -sfn ghostscript "$DESTDIR/usr/include/ps"''', rel=2)
 pkg("libcupsfilters", "2.1.2", "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.1.2/libcupsfilters-2.1.2.tar.xz",
     "Druckfilter-Bibliothek (OpenPrinting)", "Apache-2.0",
     ["cups", "qpdf", "fontconfig", "freetype", "lcms2", "libjpeg-turbo", "libpng", "libtiff", "dbus", "ghostscript"],
-    style="autotools",
+    style="autotools", rel=2,
     flags="--disable-static --disable-poppler --disable-mutool --disable-exif --enable-dbus --with-gs-path=/usr/bin/gs "
           "--with-ippfind-path=/usr/bin/ippfind --with-test-font-path=/usr/share/fonts/dejavu/DejaVuSans.ttf")
 pkg("libppd", "2.1.1", "https://github.com/OpenPrinting/libppd/releases/download/2.1.1/libppd-2.1.1.tar.xz",
@@ -1284,7 +1284,7 @@ kf("ki18n", [QD, "iso-codes"], "Übersetzungen (gettext)", mk=["python"])
 kf("kidletime", [QW, "wayland", "libxcb", "libxext", "libxscrnsaver"], "Leerlauferkennung",
    mk=["plasma-wayland-protocols", "wayland-protocols"], rel=2)
 kf("kimageformats", ["karchive", "libraw", "libavif", "libjxl"], "Zusätzliche Bildformate (PSD, XCF, RAW, EXR …)",
-   "-DKIMAGEFORMATS_HEIF=OFF")
+   "-DKIMAGEFORMATS_HEIF=OFF", rel=2)
 kf("kitemmodels", [QD], "Datenmodelle")
 kf("kitemviews", [], "Listen- und Baumansichten")
 kf("kplotting", [], "Diagramme")
@@ -1401,14 +1401,14 @@ pkg("libavif", "1.3.0", {"url": "https://github.com/AOMediaCodec/libavif/archive
 pkg("highway", "1.3.0", {"url": "https://github.com/google/highway/archive/1.3.0/highway-1.3.0.tar.gz"},
     "SIMD-Bibliothek (für JPEG XL)", "Apache-2.0 OR BSD-3-Clause", ["gcc"], ["cmake", "ninja"], style="cmake",
     flags="-DBUILD_SHARED_LIBS=ON -DHWY_ENABLE_TESTS=OFF -DHWY_ENABLE_EXAMPLES=OFF -DHWY_ENABLE_CONTRIB=ON")
-pkg("libjxl", "0.11.2", {"url": "https://github.com/libjxl/libjxl/archive/v0.11.2/libjxl-0.11.2.tar.gz"},
+pkg("libjxl", "0.13.0", {"url": "https://github.com/libjxl/libjxl/archive/v0.13.0/libjxl-0.13.0.tar.gz"},
     "JPEG-XL-Bilder", "BSD-3-Clause", ["highway", "brotli", "lcms2", "libpng", "libjpeg-turbo", "giflib", "libwebp"],
     ["cmake", "ninja", "python"], style="cmake",
     flags="-DJPEGXL_ENABLE_TOOLS=ON -DJPEGXL_ENABLE_PLUGINS=OFF -DJPEGXL_ENABLE_BENCHMARK=OFF -DJPEGXL_ENABLE_EXAMPLES=OFF "
           "-DJPEGXL_ENABLE_MANPAGES=OFF -DJPEGXL_ENABLE_SJPEG=OFF -DJPEGXL_ENABLE_SKCMS=OFF -DJPEGXL_FORCE_SYSTEM_BROTLI=ON "
           "-DJPEGXL_FORCE_SYSTEM_HWY=ON -DJPEGXL_FORCE_SYSTEM_LCMS2=ON -DJPEGXL_ENABLE_JPEGLI=OFF -DBUILD_TESTING=OFF "
           "-DJPEGXL_ENABLE_OPENEXR=OFF -DJPEGXL_ENABLE_DOXYGEN=OFF",
-    security=["CVE-2025-12474", "CVE-2026-1837"])
+    security=["CVE-2025-12474", "CVE-2026-1837", "CVE-2026-52584", "CVE-2026-82522"])
 
 # ---------------------------------------------------------------------------------------------------
 # Plasma 6
@@ -1703,7 +1703,7 @@ pkg("krita", "6.0.4.1", {"url": "https://github.com/KDE/krita/archive/v6.0.4.1/k
      "python", "python-pyqt6", "python-pyqt6-sip",
      "libjpeg-turbo", "giflib", "libwebp", "libjxl", "openjpeg", "imath", "poppler", "freetype", "harfbuzz",
      "fontconfig", "fribidi", "libx11", "libxi", "hicolor-icon-theme"],
-    KDE_MK + ["python-sip", "python-pyqt-builder"], style="cmake", dir="krita-6.0.4.1", rel=3,
+    KDE_MK + ["python-sip", "python-pyqt-builder"], style="cmake", dir="krita-6.0.4.1", rel=4,
     # ohne Farbmanagement-API wird der Protokoll-Header nicht erzeugt, die Datei bindet ihn aber unbedingt ein
     pre="sed -i '/qwayland-color-management-v1.h/d' plugins/platforms/wayland/KritaPlatformPluginWayland.cpp",
     flags=KDE_FLAGS + " -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6 -DBUILD_TESTING=OFF -DENABLE_UPDATERS=OFF "
@@ -1936,7 +1936,7 @@ pkg("openimageio", "3.1.13.1",
     "Bilder lesen und schreiben (OpenImageIO)", "Apache-2.0",
     ["openexr", "imath", "opencolorio>=2.5.2", "onetbb", "libtiff", "libpng", "libjpeg-turbo", "libwebp", "giflib",
      "openjpeg", "openjph", "libjxl", "ffmpeg", "freetype", "zlib"],
-    ["cmake", "ninja", "fmt", "robin-map"], style="cmake", dir="OpenImageIO-3.1.13.1", rel=2,
+    ["cmake", "ninja", "fmt", "robin-map"], style="cmake", dir="OpenImageIO-3.1.13.1", rel=3,
     flags="-DOIIO_BUILD_TESTS=OFF -DBUILD_DOCS=OFF -DINSTALL_DOCS=OFF -DINSTALL_FONTS=OFF -DUSE_PYTHON=OFF "
           "-DUSE_QT=OFF -DUSE_OPENCV=OFF -DUSE_OPENVDB=OFF -DUSE_PTEX=OFF -DUSE_DCMTK=OFF -DUSE_LIBRAW=OFF "
           "-DSTOP_ON_WARNING=OFF -DOIIO_INTERNALIZE_FMT=ON")
@@ -2264,7 +2264,7 @@ pkg("wpewebkit", "2.54.6", "https://wpewebkit.org/releases/wpewebkit-2.54.6.tar.
           "-DUSE_LIBHYPHEN=OFF -DENABLE_MINIBROWSER=OFF -DENABLE_API_TESTS=OFF "
           # keine Rechtschreibhilfe in Prüfungen (seit 2.52 sonst an, braucht enchant)
           "-DENABLE_SPELLCHECK=OFF -Wno-dev" + '\n' + HEAVY_BUILD + '\nccache -s || true',
-    package='DESTDIR="$DESTDIR" cmake --install "$S/_build"')
+    rel=2, package='DESTDIR="$DESTDIR" cmake --install "$S/_build"')
 pkg("cog", "0.18.5", "https://wpewebkit.org/releases/cog-0.18.5.tar.xz",
     "Kiosk-Browser auf WPE WebKit (ohne Adressleiste, mit Inhaltsfilter)", "MIT",
     ["wpewebkit", "libwpe", "wpebackend-fdo", "libsoup3", "glib2", "wayland", "libxkbcommon", "cairo", "mesa"],

@@ -2,17 +2,17 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libjxl"
-version = "0.11.2-1"
+version = "0.13.0-1"
 summary = "JPEG-XL-Bilder"
 license = "BSD-3-Clause"
-url = "https://github.com/libjxl/libjxl/archive/v0.11.2/"
+url = "https://github.com/libjxl/libjxl/archive/v0.13.0/"
 depends = ["highway", "brotli", "lcms2", "libpng", "libjpeg-turbo", "giflib", "libwebp"]
 makedepends = ["cmake", "ninja", "python"]
-security = ["CVE-2025-12474", "CVE-2026-1837"]
+security = ["CVE-2025-12474", "CVE-2026-1837", "CVE-2026-52584", "CVE-2026-82522"]
 
 [[source]]
-url = "https://github.com/libjxl/libjxl/archive/v0.11.2/libjxl-0.11.2.tar.gz"
-sha256 = "ab38928f7f6248e2a98cc184956021acb927b16a0dee71b4d260dc040a4320ea"
+url = "https://github.com/libjxl/libjxl/archive/v0.13.0/libjxl-0.13.0.tar.gz"
+sha256 = "24d18c9af2d1f5a17730b3f8d3f70a5c16e5ac303f5d9d5fe9dc00cf7ca82af2"
 
 [build]
 style = "cmake"
