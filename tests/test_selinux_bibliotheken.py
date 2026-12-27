@@ -29,3 +29,12 @@ def test_bibliothek_kennzeichnet_sich_selbst(paket):
     skript = rezept.get("scripts", {}).get("post_upgrade", "")
     assert f"system_u:object_r:lib_t:s0 {datei}" in skript, f"{paket}: post_upgrade muss {datei}* kennzeichnen"
     subprocess.run(["sh", "-n", "-c", skript], check=True)
+
+
+@pytest.mark.parametrize("paket, dateien", [("symfonos-selinux", "symfonos.pp"), ("selinux-refpolicy", "*.pp")])
+def test_regeln_sind_fuer_semodule_lesbar(paket, dateien):
+    """Aus demselben Grund durfte semodule die neuen Regeln nicht lesen, sie kamen nie im System an (27.12.2026)."""
+    skript = tomllib.loads((REZEPTE / paket / "SYPBUILD.toml").read_text())["scripts"]["post_upgrade"]
+    kennzeichnen = skript.find(f"system_u:object_r:usr_t:s0 /usr/share/selinux/refpolicy/{dateien}")
+    assert 0 <= kennzeichnen < skript.index("semodule -s"), f"{paket}: Regeln vor semodule kennzeichnen"
+    subprocess.run(["sh", "-n", "-c", skript], check=True)

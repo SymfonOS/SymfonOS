@@ -1,7 +1,7 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "selinux-refpolicy"
-version = "2.20250213-4"
+version = "2.20250213-5"
 summary = "SELinux Reference Policy (MCS, systemd)"
 license = "GPL-2.0-only"
 url = "https://github.com/SELinuxProject/refpolicy/releases/download/RELEASE_2_20250213/"
@@ -60,6 +60,11 @@ semodule -s refpolicy -n -B
 if selinuxenabled 2>/dev/null; then load_policy || true; fi
 '''
 post_upgrade = '''
+# syp vor 1.0.0-35 kennzeichnet neue Dateien erst am Ende der Transaktion. Bis dahin dürfte semodule sie unter
+# enforcing nicht lesen, und die neuen Regeln kämen nie im System an
+if [ -e /sys/fs/selinux/enforce ] && command -v setfattr >/dev/null; then
+  setfattr -n security.selinux -v system_u:object_r:usr_t:s0 /usr/share/selinux/refpolicy/*.pp || true
+fi
 mkdir -p /var/lib/selinux
 semodule -s refpolicy -n -i /usr/share/selinux/refpolicy/*.pp
 semodule -s refpolicy -n -B

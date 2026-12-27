@@ -299,3 +299,15 @@ gen_require(`
 ')
 manage_dirs_pattern(auditd_t, auditd_runtime_t, auditd_runtime_t)
 files_runtime_filetrans(auditd_t, auditd_runtime_t, dir, "audit")
+
+########################################
+# Abbilder (ISO, IMG) einhängen: Das Programm öffnet die Datei selbst und reicht sie über den System-Bus an udisks
+# weiter. Beide durften sie nicht annehmen, der Bus trennte die Verbindung (»The connection is closed«). Bewusst ohne
+# »open«: Weder Bus noch udisks können damit von sich aus eine Datei des Benutzers öffnen.
+gen_require(`
+	attribute user_home_content_type;
+	type system_dbusd_t, devicekit_disk_t, unconfined_t, user_tmp_t, dosfs_t, fusefs_t;
+')
+allow devicekit_disk_t unconfined_t:fd use;
+allow { system_dbusd_t devicekit_disk_t } { user_home_content_type user_tmp_t dosfs_t fusefs_t }:file rw_inherited_file_perms;
+dev_rw_loop_control(devicekit_disk_t)
