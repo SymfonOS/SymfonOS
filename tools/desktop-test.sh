@@ -5,6 +5,8 @@
 #   APPEND="enforcing=1" …     zusätzliche Kernel-Parameter (z. B. SELinux erzwingen)
 #   INPUTTEST=1                Eingabetest: KRunner per Tastatur, Konsole starten, Befehl tippen (QEMU sendkey);
 #                              Fehlschlag lässt den Test scheitern (INPUTTEST_STRICT=0: nur Warnung)
+#   APPTEST=1                  Programmstart-Test: Endet ein Programm von selbst (Absturz) oder fehlt es, scheitert
+#                              der Test (APPTEST_STRICT=0: nur Warnung)
 #   NEEDLE_STRICT=1            Bildvergleich mit distro/needles als Gate (sonst nur Warnung)
 # Erfolg: graphical.target erreicht, kwin_wayland und plasmashell laufen, kein Absturz (Coredump/Segfault).
 set -euo pipefail
@@ -123,6 +125,7 @@ log=$(cat "$OUT/serial.log")
 # SELinux-Verweigerungen je Regel (vollständig, wenn APPEND auditd maskiert und das printk-Ratenlimit abschaltet)
 python3 "$(dirname "$0")/avc-summary.py" "$OUT/serial.log" > "$OUT/avc.txt" 2>&1 || true
 echo ":: SELinux: $(tail -1 "$OUT/avc.txt")"
+appfail=0
 if [[ ${APPTEST:-0} == 1 ]]; then
   grep -aE "symfonos-apptest\[[0-9]+\]: " <<<"$log" | sed -E 's/.*symfonos-apptest\[[0-9]+\]: //' > "$OUT/apptest.txt" || true
   # vollständig: »ende« gelesen, oder der Dienst ist beendet und alle zehn Programme sind abgehandelt
@@ -133,9 +136,12 @@ if [[ ${APPTEST:-0} == 1 ]]; then
     echo "::warning title=Programmstart-Test::nicht vollständig durchgelaufen"
   ok=$(grep -c '^läuft ' "$OUT/apptest.txt" || true)
   echo ":: Programmstart-Test: $ok gestartet"
-  # Vorschau-Programme sollen das ISO nicht blockieren: Fehlschläge als Warnung mit der Programmausgabe
+  # Gate seit dem 27.12.2026: Blender stürzte nach einem Bibliotheksupdate beim Start ab, und die CI meldete das nur
+  # als Warnung. Veröffentlicht hätte sie es trotzdem.
+  lvl=error; [[ ${APPTEST_STRICT:-1} == 1 ]] || lvl=warning
   for app in $(grep -oE '^(beendet|fehlt) [a-z0-9-]+' "$OUT/apptest.txt" | awk '{print $2}' | sort -u); do
-    echo "::warning title=Programmstart $app::$(grep -E "^(beendet|fehlt) $app|^  $app: " "$OUT/apptest.txt" | tail -c 3000 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"
+    [[ $lvl == warning ]] || appfail=1
+    echo "::$lvl title=Programmstart $app::$(grep -E "^(beendet|fehlt) $app|^  $app: " "$OUT/apptest.txt" | tail -c 3000 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"
   done
 fi
 crashes=$(grep -aE "segfault at|general protection fault|Oops|BUG:|dumped core|Process [0-9]+ \(.*\) of user [0-9]+ dumped core" <<<"$log" | awk '!s[$0]++' | head -15 || true)
@@ -152,7 +158,7 @@ if [[ $inputtest == 0 ]]; then
   fi
 fi
 ((layout)) || inputfail=1
-if ((graphical && session && !inputfail && !needlefail)) && [[ -z $crashes && ( -z $fails || ${STRICT:-1} == 0 ) ]]; then
+if ((graphical && session && !inputfail && !needlefail && !appfail)) && [[ -z $crashes && ( -z $fails || ${STRICT:-1} == 0 ) ]]; then
   echo ":: Desktop startet: SDDM → KWin (Wayland) → Plasma"
   exit 0
 fi

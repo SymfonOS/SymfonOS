@@ -1,4 +1,4 @@
-policy_module(symfonos, 1.22)
+policy_module(symfonos, 1.23)
 
 # Ergänzungen zur Reference Policy 2025.02 für symfonOS (systemd 257, Plasma 6, SDDM, CUPS, Live-Medium).
 # Entstanden aus den Verweigerungen des Desktop-Tests (tools/avc-summary.py, Branch ci-diag: avc.txt).
@@ -290,3 +290,12 @@ mount_manage_runtime_files(devicekit_disk_t)
 mount_watch_runtime_files(devicekit_disk_t)
 # sucht im Schlüsselbund von init, harmlos
 dontaudit devicekit_disk_t init_t:key search;
+
+########################################
+# audit ab 4.1.2 legt PID-Datei, Zustand und Socket im eigenen Verzeichnis /run/audit ab und erzeugt es selbst. Die
+# Reference Policy kennt nur die alten Dateien direkt unter /run: auditd startete unter enforcing nicht mehr.
+gen_require(`
+	type auditd_t, auditd_runtime_t;
+')
+manage_dirs_pattern(auditd_t, auditd_runtime_t, auditd_runtime_t)
+files_runtime_filetrans(auditd_t, auditd_runtime_t, dir, "audit")

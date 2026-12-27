@@ -2,11 +2,11 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "blender"
-version = "5.2.3-1"
+version = "5.2.3-2"
 summary = "3D-Modellierung, Animation und Rendern (Blender)"
 license = "GPL-3.0-or-later"
 url = "https://download.blender.org/source/"
-depends = ["python", "python-numpy", "openimageio", "opencolorio", "openexr", "imath", "onetbb", "fmt", "libepoxy", "freetype", "harfbuzz", "fribidi", "libpng", "libjpeg-turbo", "zlib", "zstd", "fftw", "ffmpeg", "libsndfile", "openjpeg", "libwebp", "gmp", "pulseaudio", "pipewire", "libx11", "libxi", "libxfixes", "libxrender", "libxkbcommon", "wayland", "mesa", "hicolor-icon-theme", "shared-mime-info"]
+depends = ["python", "python-numpy", "openimageio", "opencolorio>=2.5.2", "openexr", "imath", "onetbb", "fmt", "libepoxy", "freetype", "harfbuzz", "fribidi", "libpng", "libjpeg-turbo", "zlib", "zstd", "fftw", "ffmpeg", "libsndfile", "openjpeg", "libwebp", "gmp", "pulseaudio", "pipewire", "libx11", "libxi", "libxfixes", "libxrender", "libxkbcommon", "wayland", "mesa", "hicolor-icon-theme", "shared-mime-info"]
 makedepends = ["cmake", "ninja", "eigen5", "wayland-protocols", "pkgconf"]
 
 [[source]]
