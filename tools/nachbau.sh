@@ -136,8 +136,10 @@ if [ "$BROOT" != - ]; then
   mountpoint -q "$BROOT/sys" || mount --bind /sys "$BROOT/sys"
   trap 'for m in sys proc dev; do mountpoint -q "$BROOT/$m" && umount -l "$BROOT/$m"; done' EXIT
   write_conf() {   # Paketquelle der Bauumgebung (syp bringt eine eigene syp.toml mit: nach der Installation erneut)
-    printf 'arch = "x86_64"\n[[repo]]\nname = "symfonos"\nurl = "%s"\nflat = %s\n[snapshots]\nenabled = false\n' \
-      "$url" "$flat" > "$BROOT/etc/syp/syp.toml"
+    local name=symfonos      # steht signiert im Index (tools/publish-repo.sh), syp prüft ihn
+    case $url in *-testing) name=testing ;; esac
+    printf 'arch = "x86_64"\n[[repo]]\nname = "%s"\nurl = "%s"\nflat = %s\n[snapshots]\nenabled = false\n' \
+      "$name" "$url" "$flat" > "$BROOT/etc/syp/syp.toml"
     cp "$PUB" "$BROOT/etc/syp/keys/symfonos-release.pub"
   }
   write_conf

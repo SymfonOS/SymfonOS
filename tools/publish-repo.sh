@@ -1,7 +1,10 @@
 #!/bin/bash
 # Veröffentlicht das aus Quellcode gebaute Paket-Repo als GitHub-Release, damit installierte Systeme Updates bekommen.
 #
-#   tools/publish-repo.sh REPO-ORDNER SCHLÜSSEL [TAG]
+#   tools/publish-repo.sh REPO-ORDNER SCHLÜSSEL [TAG] [NAME]
+#
+# NAME steht signiert im Index und muss dem Namen im [[repo]]-Abschnitt der Clients gleichen: Ein testing-Index, der
+# unter der Adresse von stable ausgeliefert wird, fällt so auf (syp: »Index gehört zu Repo …«).
 #
 # GitHub Pages taugt dafür nicht (1 GB je Seite, 100 MB je Datei). Ein Release nimmt Dateien bis 2 GB, kennt aber
 # keine Unterordner: die Pakete liegen flach neben index.json.zst, Clients setzen dafür »flat = true« (syp.toml).
@@ -9,7 +12,7 @@
 # Ablaufzeit), zuletzt werden Pakete entfernt, die der Index nicht mehr nennt.
 set -euo pipefail
 export LC_ALL=C   # sort/comm mit gleicher Ordnung
-SRC=${1:?Repo-Ordner fehlt} KEY=${2:?Signaturschlüssel fehlt} TAG=${3:-repo-x86_64}
+SRC=${1:?Repo-Ordner fehlt} KEY=${2:?Signaturschlüssel fehlt} TAG=${3:-repo-x86_64} NAME=${4:-symfonos}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SYP="$ROOT/csrc/bin/syp"
 REPO_SLUG=${GITHUB_REPOSITORY:?GITHUB_REPOSITORY fehlt}
@@ -41,7 +44,7 @@ while read -r f; do
   mkdir -p "$d"
   ln "$f" "$d/" 2>/dev/null || cp "$f" "$d/"
 done < "$(dirname "$pub")/files.txt"
-"$SYP" repo-add "$pub" --name symfonos --arch x86_64 -k "$KEY" >/dev/null
+"$SYP" repo-add "$pub" --name "$NAME" --arch x86_64 -k "$KEY" >/dev/null
 n=$(wc -l < "$(dirname "$pub")/files.txt")
 echo ":: $n Pakete für $TAG"
 

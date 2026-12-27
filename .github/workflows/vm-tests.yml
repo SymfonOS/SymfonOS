@@ -36,6 +36,8 @@ jobs:
           - { name: uefi-systemd-boot-tpm, iso: base, firmware: uefi, boot: systemd-boot, encrypt: "--encrypt --tpm" }
           # Desktop wie auf einem Laptop: UEFI, systemd-boot, verschlüsselt
           - { name: desktop-uefi-systemd-boot-luks, iso: desktop, firmware: uefi, boot: systemd-boot, encrypt: "--encrypt" }
+          # Installation von einem Wochen alten ISO (Release »altstand«, siehe bootstrap.yml), dann syp upgrade auf testing
+          - { name: update-altstand, iso: altstand, firmware: uefi, boot: systemd-boot, encrypt: "--encrypt --update https://github.com/SymfonOS/SymfonOS/releases/download/repo-x86_64-testing" }
     name: ${{ matrix.name }}
     steps:
       # Tests im Stand des Bootstraps, der das Abbild gebaut hat (nicht des inzwischen neueren main):
@@ -53,7 +55,12 @@ jobs:
         env:
           VARIANTE: ${{ matrix.iso }}
         run: |
-          tag=source-nightly; [ "$VARIANTE" = desktop ] && tag=desktop-nightly
+          case "$VARIANTE" in desktop) tag=desktop-nightly ;; altstand) tag=altstand ;; *) tag=source-nightly ;; esac
+          if [ "$tag" = altstand ] && [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${{ github.token }}" \
+               "https://api.github.com/repos/${{ github.repository }}/releases/tags/altstand")" = 404 ]; then
+            echo "::warning title=Update vom alten Stand::Release »altstand« gibt es noch nicht; der nächste Bootstrap legt es an"
+            exit 0
+          fi
           iso=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/$tag" \
                   -H "Authorization: Bearer ${{ github.token }}" |
                 python3 -c 'import json,sys; print(next(a["name"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".iso")))')
@@ -63,10 +70,11 @@ jobs:
           echo "ISO=$PWD/$iso" >> "$GITHUB_ENV"
           echo "::notice title=ISO::$iso"
       - name: VM-Test ${{ matrix.name }}
+        if: env.ISO != ''   # leer nur, solange es noch keinen alten Stand gibt
         run: |
           # shellcheck disable=SC2086
           tools/vm-test.py "$ISO" --firmware ${{ matrix.firmware }} --boot ${{ matrix.boot }} ${{ matrix.encrypt }} \
-            --strict --variant ${{ matrix.iso }} --out "$RUNNER_TEMP/vm" \
+            --strict --variant ${{ matrix.iso == 'desktop' && 'desktop' || 'base' }} --out "$RUNNER_TEMP/vm" \
             --memory ${{ matrix.iso == 'desktop' && '6144' || '4096' }}
       - name: Protokolle und Bildschirmfotos
         if: always()
