@@ -29,3 +29,28 @@ def test_bibliothek_kennzeichnet_sich_selbst(paket):
     skript = rezept.get("scripts", {}).get("post_upgrade", "")
     assert f"system_u:object_r:lib_t:s0 {datei}" in skript, f"{paket}: post_upgrade muss {datei}* kennzeichnen"
     subprocess.run(["sh", "-n", "-c", skript], check=True)
+
+
+def skript(paket):
+    rezept = tomllib.loads((REZEPTE / paket / "SYPBUILD.toml").read_text())
+    text = rezept["scripts"]["post_upgrade"]
+    subprocess.run(["sh", "-n", "-c", text], check=True)
+    return rezept["package"]["version"], text
+
+
+def test_regeln_sind_fuer_semodule_lesbar():
+    """Aus demselben Grund durfte semodule die neuen Regeln nicht lesen, sie kamen nie im System an (27.12.2026)."""
+    _, text = skript("symfonos-selinux")
+    kennzeichnen = text.find("system_u:object_r:usr_t:s0 /usr/share/selinux/refpolicy/symfonos.pp")
+    assert 0 <= kennzeichnen < text.index("semodule -s"), "symfonos.pp vor semodule kennzeichnen"
+
+
+def test_refpolicy_update_kennzeichnet_ihre_kontexte():
+    """selinux-refpolicy bringt auch file_contexts mit: Ohne Kennzeichnung liest restorecon sie am Ende nicht, und das
+    ganze System bleibt falsch gekennzeichnet (in der VM am 27.12.2026: polkit und D-Bus verweigert)."""
+    version, text = skript("selinux-refpolicy")
+    if version == "2.20250213-4":   # Fassung, mit der syp 1.0.0-33 ausgeliefert wurde
+        return
+    for ziel in ("/usr/share/selinux/refpolicy", "/etc/selinux/refpolicy"):
+        treffer = text.find(f"{ziel}")
+        assert "setfattr" in text and 0 <= treffer < text.index("semodule -s"), f"{ziel} vor semodule kennzeichnen"

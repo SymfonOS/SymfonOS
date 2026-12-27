@@ -1,7 +1,8 @@
 # symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
 [package]
 name = "audit"
-version = "4.1.4-1"
+# Revision 2 ohne Änderung am Bau: soll zusammen mit symfonos-selinux 1.0-24 nach stable kommen, nicht früher
+version = "4.1.4-2"
 summary = "Linux-Audit-Daemon und -Bibliothek"
 license = "GPL-2.0-or-later AND LGPL-2.1-or-later"
 url = "https://github.com/linux-audit/audit-userspace/archive/v4.1.4/"
