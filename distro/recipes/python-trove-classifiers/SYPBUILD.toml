@@ -1,0 +1,22 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-trove-classifiers"
+version = "2026.9.21.13-1"
+arch = "any"
+summary = "Liste der PyPI-Kategorien"
+license = "Apache-2.0"
+url = "https://files.pythonhosted.org/packages/source/t/trove_classifiers/"
+depends = ["python"]
+makedepends = ["python-setuptools"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/t/trove_classifiers/trove_classifiers-2026.9.21.13.tar.gz"
+sha256 = "0a9ebc8d4e2f3e8a22848c5258033035bec17a3012ac3fea16dbaa764489eb71"
+
+[build]
+dir = "trove_classifiers-2026.9.21.13"
+style = "python"
+pre_configure = '''
+sed -i -e 's/use_calver=.*/version="2026.9.21.13",/' -e '/setup_requires=/d' setup.py
+'''

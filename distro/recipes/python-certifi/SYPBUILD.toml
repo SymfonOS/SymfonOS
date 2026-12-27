@@ -1,0 +1,35 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-certifi"
+version = "2026.11.20-1"
+arch = "any"
+summary = "Zertifikate des Systems für Python-Programme"
+license = "MPL-2.0"
+url = "https://files.pythonhosted.org/packages/source/c/certifi/"
+depends = ["python", "ca-certificates"]
+makedepends = ["python-setuptools"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/c/certifi/certifi-2026.11.20.tar.gz"
+sha256 = "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
+
+[build]
+dir = "certifi-2026.11.20"
+style = "python"
+pre_configure = '''
+rm certifi/cacert.pem
+sed -i 's|certifi/cacert.pem ||' MANIFEST.in
+cat > certifi/core.py <<'PY'
+"""symfonOS: die Zertifikate des Systems statt eines eigenen Speichers."""
+
+
+def where() -> str:
+    return "/etc/ssl/certs/ca-certificates.crt"
+
+
+def contents() -> str:
+    with open(where(), encoding="utf-8") as f:
+        return f.read()
+PY
+'''

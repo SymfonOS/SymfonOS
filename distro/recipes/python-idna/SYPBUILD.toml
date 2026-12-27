@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-idna"
+version = "3.22-1"
+arch = "any"
+summary = "Internationale Domainnamen"
+license = "BSD-3-Clause"
+url = "https://files.pythonhosted.org/packages/source/i/idna/"
+depends = ["python"]
+makedepends = ["python-flit-core"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/i/idna/idna-3.22.tar.gz"
+sha256 = "136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed"
+
+[build]
+dir = "idna-3.22"
+style = "python"

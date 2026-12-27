@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-requests"
+version = "2.34.2-1"
+arch = "any"
+summary = "HTTP für Menschen"
+license = "Apache-2.0"
+url = "https://files.pythonhosted.org/packages/source/r/requests/"
+depends = ["python", "python-charset-normalizer", "python-idna", "python-urllib3", "python-certifi"]
+makedepends = ["python-setuptools"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/r/requests/requests-2.34.2.tar.gz"
+sha256 = "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"
+
+[build]
+dir = "requests-2.34.2"
+style = "python"

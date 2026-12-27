@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-hatchling"
+version = "1.33.0-1"
+arch = "any"
+summary = "Bau-Backend von Hatch"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/h/hatchling/"
+depends = ["python", "python-packaging", "python-pathspec", "python-pluggy", "python-tomlkit", "python-trove-classifiers"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/h/hatchling/hatchling-1.33.0.tar.gz"
+sha256 = "4c422bd4d554fcff5de5b73e9596f85e41e9f97f7e553d8f7595ecb31a627bef"
+
+[build]
+dir = "hatchling-1.33.0"
+style = "python"

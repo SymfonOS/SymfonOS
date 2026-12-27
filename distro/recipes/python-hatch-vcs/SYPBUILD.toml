@@ -1,0 +1,18 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-hatch-vcs"
+version = "0.5.0-1"
+arch = "any"
+summary = "Hatch: Version aus Git"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/h/hatch_vcs/"
+depends = ["python", "python-hatchling", "python-setuptools-scm"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/h/hatch_vcs/hatch_vcs-0.5.0.tar.gz"
+sha256 = "0395fa126940340215090c344a2bf4e2a77bcbe7daab16f41b37b98c95809ff9"
+
+[build]
+dir = "hatch_vcs-0.5.0"
+style = "python"

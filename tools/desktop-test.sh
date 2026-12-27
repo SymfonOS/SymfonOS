@@ -5,8 +5,8 @@
 #   APPEND="enforcing=1" …     zusätzliche Kernel-Parameter (z. B. SELinux erzwingen)
 #   INPUTTEST=1                Eingabetest: KRunner per Tastatur, Konsole starten, Befehl tippen (QEMU sendkey);
 #                              Fehlschlag lässt den Test scheitern (INPUTTEST_STRICT=0: nur Warnung)
-#   APPTEST=1                  Programmstart-Test: Endet ein Programm von selbst (Absturz) oder fehlt es, scheitert
-#                              der Test (APPTEST_STRICT=0: nur Warnung)
+#   APPTEST=1                  Programmstart-Test: Endet ein Programm von selbst (Absturz), fehlt es oder fehlt ihm
+#                              ein Python-Modul, scheitert der Test (APPTEST_STRICT=0: nur Warnung)
 #   NEEDLE_STRICT=1            Bildvergleich mit distro/needles als Gate (sonst nur Warnung)
 # Erfolg: graphical.target erreicht, kwin_wayland und plasmashell laufen, kein Absturz (Coredump/Segfault).
 set -euo pipefail
@@ -139,9 +139,9 @@ if [[ ${APPTEST:-0} == 1 ]]; then
   # Gate seit dem 27.12.2026: Blender stürzte nach einem Bibliotheksupdate beim Start ab, und die CI meldete das nur
   # als Warnung. Veröffentlicht hätte sie es trotzdem.
   lvl=error; [[ ${APPTEST_STRICT:-1} == 1 ]] || lvl=warning
-  for app in $(grep -oE '^(beendet|fehlt) [a-z0-9-]+' "$OUT/apptest.txt" | awk '{print $2}' | sort -u); do
+  for app in $(grep -oE '^(beendet|fehlt|modulfehlt) [a-z0-9-]+' "$OUT/apptest.txt" | awk '{print $2}' | sort -u); do
     [[ $lvl == warning ]] || appfail=1
-    echo "::$lvl title=Programmstart $app::$(grep -E "^(beendet|fehlt) $app|^  $app: " "$OUT/apptest.txt" | tail -c 3000 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"
+    echo "::$lvl title=Programmstart $app::$(grep -E "^(beendet|fehlt|modulfehlt) $app|^  $app: " "$OUT/apptest.txt" | tail -c 3000 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"
   done
 fi
 crashes=$(grep -aE "segfault at|general protection fault|Oops|BUG:|dumped core|Process [0-9]+ \(.*\) of user [0-9]+ dumped core" <<<"$log" | awk '!s[$0]++' | head -15 || true)

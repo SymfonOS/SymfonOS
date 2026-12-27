@@ -148,6 +148,8 @@ for app in krita blender kdenlive ardour9 symfonos-store symfonos-design syp-con
     log "läuft $app"
     sleep 10   # Zeit für das Bildschirmfoto
     kill "$pid" 2>/dev/null; sleep 5; kill -9 "$pid" 2>/dev/null
+    # läuft, aber ein Teil fehlt (Blender ohne python-cattrs: keine Erweiterungen)
+    grep -aq ModuleNotFoundError "$out" && log "modulfehlt $app: $(grep -am1 ModuleNotFoundError "$out")"
   else
     wait "$pid"; log "beendet $app (Exit $?)"
     tail -n 20 "$out" | while IFS= read -r l; do log "  $app: $l"; done
