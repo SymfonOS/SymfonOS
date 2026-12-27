@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-urllib3"
+version = "2.8.1-1"
+arch = "any"
+summary = "HTTP-Client"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/u/urllib3/"
+depends = ["python"]
+makedepends = ["python-hatchling", "python-hatch-vcs", "python-setuptools-scm"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/u/urllib3/urllib3-2.8.1.tar.gz"
+sha256 = "e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95"
+
+[build]
+dir = "urllib3-2.8.1"
+style = "python"

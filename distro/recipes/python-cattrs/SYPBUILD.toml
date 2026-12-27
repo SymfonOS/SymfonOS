@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-cattrs"
+version = "26.2.1-1"
+arch = "any"
+summary = "Daten in Klassen umwandeln und zurück"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/c/cattrs/"
+depends = ["python", "python-attrs", "python-typing-extensions"]
+makedepends = ["python-hatchling", "python-hatch-vcs", "python-setuptools-scm"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/c/cattrs/cattrs-26.2.1.tar.gz"
+sha256 = "679132bfdc225c5ee40c024fc42519954767c387f950dc6751946c586bccdc6d"
+
+[build]
+dir = "cattrs-26.2.1"
+style = "python"

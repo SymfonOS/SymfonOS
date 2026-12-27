@@ -167,3 +167,78 @@ kritisch = true
 repo = "https://github.com/FFmpeg/FFmpeg"
 tag = "n{v}"
 reihe = 2
+
+# Python-Module für Blender-Erweiterungen; die ersten fünf verarbeiten Antworten aus dem Netz
+[python-requests]
+kritisch = true
+repo = "https://github.com/psf/requests"
+tag = "v{v}"
+reihe = 1
+
+[python-urllib3]
+kritisch = true
+repo = "https://github.com/urllib3/urllib3"
+tag = "{v}"
+reihe = 1
+
+[python-idna]
+kritisch = true
+repo = "https://github.com/kjd/idna"
+tag = "v{v}"
+reihe = 1
+
+[python-certifi]
+kritisch = true
+repo = "https://github.com/certifi/python-certifi"
+tag = "{v}"
+reihe = 0
+
+[python-charset-normalizer]
+kritisch = true
+repo = "https://github.com/jawah/charset_normalizer"
+tag = "{v}"
+reihe = 1
+
+[python-cattrs]
+repo = "https://github.com/python-attrs/cattrs"
+tag = "v{v}"
+
+[python-attrs]
+repo = "https://github.com/python-attrs/attrs"
+tag = "{v}"
+
+[python-typing-extensions]
+repo = "https://github.com/python/typing_extensions"
+tag = "{v}"
+
+[python-hatchling]
+repo = "https://github.com/pypa/hatch"
+tag = "hatchling-v{v}"
+
+[python-pathspec]
+repo = "https://github.com/cpburnz/python-pathspec"
+tag = "v{v}"
+
+[python-pluggy]
+repo = "https://github.com/pytest-dev/pluggy"
+tag = "{v}"
+
+[python-trove-classifiers]
+repo = "https://github.com/pypa/trove-classifiers"
+tag = "{v}"
+
+[python-poetry-core]
+repo = "https://github.com/python-poetry/poetry-core"
+tag = "{v}"
+
+[python-tomlkit]
+repo = "https://github.com/python-poetry/tomlkit"
+tag = "{v}"
+
+[python-hatch-vcs]
+repo = "https://github.com/ofek/hatch-vcs"
+tag = "v{v}"
+
+[python-hatch-fancy-pypi-readme]
+repo = "https://github.com/hynek/hatch-fancy-pypi-readme"
+tag = "{v}"

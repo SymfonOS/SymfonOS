@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-tomlkit"
+version = "0.15.3-1"
+arch = "any"
+summary = "TOML lesen und schreiben, Formatierung bleibt erhalten"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/t/tomlkit/"
+depends = ["python"]
+makedepends = ["python-poetry-core"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/t/tomlkit/tomlkit-0.15.3.tar.gz"
+sha256 = "b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81"
+
+[build]
+dir = "tomlkit-0.15.3"
+style = "python"

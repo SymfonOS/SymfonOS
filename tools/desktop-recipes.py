@@ -1975,15 +1975,62 @@ pkg("python-pyqt6", "6.9.1", "https://files.pythonhosted.org/packages/source/p/p
     style="python", dir="pyqt6-6.9.1", rel=2,
     flags="--config-settings=--qmake=/usr/lib/qt6/bin/qmake --config-settings=--confirm-license= "
           "--config-settings=--jobs=$(nproc)")
+# Blender-Erweiterungen (Bearbeiten → Einstellungen → Erweiterungen): das Modul bl_pkg lädt cattrs und requests
+def _pypi(name, version, datei, text, lizenz, depends=(), makedepends=(), **kw):
+    pkg("python-" + name, version, f"https://files.pythonhosted.org/packages/source/{datei[0]}/{datei}/{datei}-{version}.tar.gz",
+        text, lizenz, ["python", *depends], list(makedepends), style="python", dir=f"{datei}-{version}",
+        arch="any", **kw)
+
+
+HATCH = ["python-hatchling", "python-hatch-vcs", "python-setuptools-scm"]
+_pypi("pathspec", "1.1.1", "pathspec", "Dateimuster wie in .gitignore", "MPL-2.0", (), ["python-flit-core"])
+_pypi("pluggy", "1.7.0", "pluggy", "Plugin-Verwaltung", "MIT", (), ["python-setuptools", "python-setuptools-scm"])
+_pypi("trove-classifiers", "2026.9.21.13", "trove_classifiers", "Liste der PyPI-Kategorien", "Apache-2.0", (),
+      ["python-setuptools"],   # calver nur zum Bestimmen der Version, die hier schon feststeht
+      pre="sed -i -e 's/use_calver=.*/version=\"2026.9.21.13\",/' -e '/setup_requires=/d' setup.py")
+_pypi("poetry-core", "2.5.0", "poetry_core", "Bau-Backend von Poetry", "MIT")
+_pypi("tomlkit", "0.15.3", "tomlkit", "TOML lesen und schreiben, Formatierung bleibt erhalten", "MIT", (),
+      ["python-poetry-core"])
+_pypi("hatchling", "1.33.0", "hatchling", "Bau-Backend von Hatch", "MIT",
+      ["python-packaging", "python-pathspec", "python-pluggy", "python-tomlkit", "python-trove-classifiers"])
+_pypi("hatch-vcs", "0.5.0", "hatch_vcs", "Hatch: Version aus Git", "MIT", ["python-hatchling", "python-setuptools-scm"])
+_pypi("hatch-fancy-pypi-readme", "25.1.0", "hatch_fancy_pypi_readme", "Hatch: Beschreibung zusammensetzen", "MIT",
+      ["python-hatchling"])
+_pypi("typing-extensions", "4.16.0", "typing_extensions", "Neuere Typangaben für ältere Python-Fassungen", "PSF-2.0", (),
+      ["python-flit-core"])
+_pypi("attrs", "26.1.0", "attrs", "Klassen ohne Schreibarbeit", "MIT", (), [*HATCH, "python-hatch-fancy-pypi-readme"])
+_pypi("cattrs", "26.2.1", "cattrs", "Daten in Klassen umwandeln und zurück", "MIT", ["python-attrs", "python-typing-extensions"],
+      HATCH)
+_pypi("idna", "3.22", "idna", "Internationale Domainnamen", "BSD-3-Clause", (), ["python-flit-core"])
+_pypi("charset-normalizer", "3.5.3", "charset_normalizer", "Zeichensatz erkennen", "MIT", (), ["python-setuptools"])
+_pypi("urllib3", "2.8.1", "urllib3", "HTTP-Client", "MIT", (), HATCH)
+# Kein eigener Zertifikatspeicher: Es gelten die Zertifikate des Systems (ca-certificates), wie bei allen anderen Programmen
+_pypi("certifi", "2026.11.20", "certifi", "Zertifikate des Systems für Python-Programme", "MPL-2.0", ["ca-certificates"],
+      ["python-setuptools"], pre='''rm certifi/cacert.pem
+sed -i 's|certifi/cacert.pem ||' MANIFEST.in
+cat > certifi/core.py <<'PY'
+"""symfonOS: die Zertifikate des Systems statt eines eigenen Speichers."""
+
+
+def where() -> str:
+    return "/etc/ssl/certs/ca-certificates.crt"
+
+
+def contents() -> str:
+    with open(where(), encoding="utf-8") as f:
+        return f.read()
+PY''')
+_pypi("requests", "2.34.2", "requests", "HTTP für Menschen", "Apache-2.0",
+      ["python-charset-normalizer", "python-idna", "python-urllib3", "python-certifi"], ["python-setuptools"])
 # Blender: ohne Kamera-Tracking (libmv braucht Ceres), ohne OSL/Embree/OpenVDB/USD/OpenXR und ohne GPU-Rendern
 # über CUDA/HIP; Cycles rendert auf der CPU, die Oberfläche läuft über OpenGL (X11 und Wayland)
 pkg("blender", "5.2.3", "https://download.blender.org/source/blender-5.2.3.tar.xz",
     "3D-Modellierung, Animation und Rendern (Blender)", "GPL-3.0-or-later",
-    ["python", "python-numpy", "openimageio", "opencolorio>=2.5.2", "openexr", "imath", "onetbb", "fmt", "libepoxy",
+    ["python", "python-numpy", "python-cattrs", "python-requests", "openimageio", "opencolorio>=2.5.2", "openexr", "imath", "onetbb", "fmt", "libepoxy",
      "freetype", "harfbuzz", "fribidi", "libpng", "libjpeg-turbo", "zlib", "zstd", "fftw", "ffmpeg", "libsndfile",
      "openjpeg", "libwebp", "gmp", "pulseaudio", "pipewire", "libx11", "libxi", "libxfixes", "libxrender",
      "libxkbcommon", "wayland", "mesa", "hicolor-icon-theme", "shared-mime-info"],
-    ["cmake", "ninja", "eigen5", "wayland-protocols", "pkgconf"], style="cmake", dir="blender-5.2.3", rel=2,
+    ["cmake", "ninja", "eigen5", "wayland-protocols", "pkgconf"], style="cmake", dir="blender-5.2.3", rel=3,
     flags="-DEigen3_ROOT=/usr/lib/eigen5 -DWITH_INSTALL_PORTABLE=OFF -DWITH_LIBS_PRECOMPILED=OFF -DWITH_BUILDINFO=OFF -DPYTHON_VERSION=3.13 "
           "-DWITH_PYTHON_INSTALL=OFF -DWITH_PYTHON_INSTALL_NUMPY=OFF -DWITH_PYTHON_INSTALL_ZSTANDARD=OFF "
           "-DWITH_PYTHON_INSTALL_REQUESTS=OFF -DWITH_LIBMV=OFF -DWITH_CYCLES_OSL=OFF -DWITH_CYCLES_EMBREE=OFF "

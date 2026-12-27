@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-pluggy"
+version = "1.7.0-1"
+arch = "any"
+summary = "Plugin-Verwaltung"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/p/pluggy/"
+depends = ["python"]
+makedepends = ["python-setuptools", "python-setuptools-scm"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/p/pluggy/pluggy-1.7.0.tar.gz"
+sha256 = "d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8"
+
+[build]
+dir = "pluggy-1.7.0"
+style = "python"

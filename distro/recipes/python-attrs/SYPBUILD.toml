@@ -1,0 +1,19 @@
+# symfonOS-Rezept – Format: siehe docs/PAKETFORMAT.md
+# GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
+[package]
+name = "python-attrs"
+version = "26.1.0-1"
+arch = "any"
+summary = "Klassen ohne Schreibarbeit"
+license = "MIT"
+url = "https://files.pythonhosted.org/packages/source/a/attrs/"
+depends = ["python"]
+makedepends = ["python-hatchling", "python-hatch-vcs", "python-setuptools-scm", "python-hatch-fancy-pypi-readme"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/source/a/attrs/attrs-26.1.0.tar.gz"
+sha256 = "d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32"
+
+[build]
+dir = "attrs-26.1.0"
+style = "python"
