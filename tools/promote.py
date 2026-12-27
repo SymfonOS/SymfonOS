@@ -9,8 +9,13 @@ Ein Paket wird übernommen, wenn
     (Standard 3) genügt schon --karma-days (Standard 1) statt der vollen Wartezeit,
   * alle Abhängigkeiten in stable plus den ebenfalls übernommenen Paketen erfüllbar sind
     (sonst würde stable brechen; das Paket wartet dann auf seine Abhängigkeiten),
-  * es keine Abhängigkeit eines Pakets bricht, das schon in stable liegt, und
+  * es keine Abhängigkeit eines Pakets bricht, das schon in stable liegt,
+  * keinem Programm in stable eine Bibliothek fehlt (SONAME aus den ELF-Dateien, tools/soname.py): Der Paketname
+    passt bei einer neuen Bibliotheksversion weiter, das alte Programm startet aber nicht mehr, und
   * stable keine gleiche oder neuere Version hat.
+
+Nimmt ein Sicherheitsupdate Paketen in stable eine Bibliothek oder Abhängigkeit weg, kommen deren neu gebaute Fassungen
+aus testing ohne Wartezeit mit (sonst wartete die Sicherheitslücke auf sie). Gesperrte und abgelehnte kommen nicht mit.
 
 Seit wann ein Paket in testing liegt, steht in testing/promotion.json (vom Werkzeug gepflegt).
 Der Index von testing wird nur mit gültiger Signatur (--pub) gelesen; stable wird mit -k neu signiert.
@@ -26,7 +31,10 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import soname
 
 SYP = os.environ.get("SYP_BIN", "syp")
 DEP = re.compile(r"^\s*([^<>=\s]+)\s*(>=|<=|=|<|>)?\s*(\S+)?\s*$")
@@ -93,6 +101,35 @@ class Universe:
         return False
 
 
+class Libraries:
+    """SONAMEs je Paketdatei; gleiche Dateien (sha256) werden nur einmal gelesen."""
+
+    def __init__(self) -> None:
+        self.seen: dict[str, dict] = {}
+
+    def read(self, repo: Path, entries: list[dict]) -> None:
+        todo = {e["sha256"]: repo / e["file"] for e in entries if e["sha256"] not in self.seen}
+        with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+            self.seen.update(zip(todo, ex.map(soname.scan, todo.values())))
+
+    def has(self, e: dict) -> set[str]:
+        return set(self.seen[e["sha256"]]["hat"])
+
+    def missing(self, pkgs: dict[str, dict]) -> set[tuple[str, str]]:
+        """(Paket, Bibliothek), die in dieser Zusammenstellung niemand mitbringt"""
+        there = set().union(*(self.has(e) for e in pkgs.values())) if pkgs else set()
+        return {(n, b) for n, e in pkgs.items() for b in self.seen[e["sha256"]]["braucht"] if b not in there}
+
+
+def newest_of(entries: list[dict]) -> dict[str, dict]:
+    best: dict[str, dict] = {}
+    for e in entries:
+        n = e["info"]["name"]
+        if n not in best or vercmp(e["info"]["version"], best[n]["info"]["version"]) > 0:
+            best[n] = e
+    return best
+
+
 def read_hold(path: Path) -> set[tuple[str, str | None]]:
     held = set()
     if path.exists():
@@ -134,6 +171,7 @@ def main() -> int:
     for e in testing:
         seen.setdefault(e["file"], now)
     seen = {f: t for f, t in seen.items() if any(e["file"] == f for e in testing)}
+    testing = [e for e in testing if (a.testing / e["file"]).exists()]     # wie publish-repo.sh
     if not a.dry_run:
         state_file.write_text(json.dumps(seen, indent=1, sort_keys=True) + "\n")
 
@@ -163,13 +201,34 @@ def main() -> int:
             reasons[tag] = f"erst {days:.1f} von {need:g} Tagen in testing"
         else:
             cands.append(e)
-    # Je Name nur die neueste Version
-    best: dict[str, dict] = {}
-    for e in cands:
-        n = e["info"]["name"]
-        if n not in best or vercmp(e["info"]["version"], best[n]["info"]["version"]) > 0:
-            best[n] = e
-    cands = list(best.values())
+    cands = list(newest_of(cands).values())      # je Name nur die neueste Version
+    # Bibliotheken: was in stable schon vorher fehlte, zählt nicht; bei neuen Paketen auch nicht, was weder stable noch
+    # testing mitbringt (private oder nachgeladene Bibliotheken – das fertige System prüft tools/check-libs.py)
+    libs = Libraries()
+    libs.read(a.stable, stable)
+    libs.read(a.testing, testing)
+    in_stable = newest_of(stable)
+    in_testing = newest_of(testing)
+    pre_missing = libs.missing(in_stable)
+    nowhere = {b for _, b in libs.missing(in_testing)} - {b for e in in_stable.values() for b in libs.has(e)}
+    pulled: dict[str, str] = {}                  # mitgenommen: Name → Sicherheitsupdate, das es braucht
+    dropped: set[int] = set()
+
+    def pull(name: str, culprit: dict) -> bool:
+        """Neue Fassung von name mitnehmen, wenn ein Sicherheitsupdate die alte in stable brechen würde"""
+        c = culprit["info"]
+        e = in_testing.get(name)
+        if not (c.get("security") or c["name"] in pulled) or e is None or id(e) in dropped:
+            return False
+        i = e["info"]
+        tag = f"{i['name']} {i['version']}"
+        if (vercmp(i["version"], have[name]) <= 0 or any(x["info"]["name"] == name for x in cands) or
+                reasons.get(tag, "").startswith(("gesperrt", "von Testern"))):
+            return False
+        cands.append(e)
+        pulled[name] = pulled.get(c["name"], c["name"])
+        reasons.pop(tag, None)
+        return True
     # Fixpunkt: Kandidaten zurückstellen, deren Abhängigkeiten unerfüllbar wären – oder die Abhängigkeiten
     # von Paketen brechen würden, die schon in stable liegen (z. B. »lib<2« bei lib 2 in testing).
     # Was in stable schon vorher unerfüllbar war, zählt nicht (sonst blockierte es jede Übernahme).
@@ -181,6 +240,7 @@ def main() -> int:
             uni.add(e["info"])
         broken = [(e, d) for e in cands for d in e["info"].get("depends", []) if not uni.satisfies(d)]
         cand_names = {e["info"]["name"] for e in cands}
+        new_pull = False
         for n, i in uni.pkgs.items():
             if n in cand_names:
                 continue
@@ -191,14 +251,43 @@ def main() -> int:
                 for e in cands:  # Schuld sind die Kandidaten, die den Namen ersetzen oder bereitstellen
                     prov = {m.group(1) for p in e["info"].get("provides", []) if (m := DEP.match(p))}
                     if e["info"]["name"] in names or prov & names:
+                        if pull(n, e):
+                            new_pull = True
+                            break
                         broken.append((e, f"bricht {n} {i['version']}: {d}"))
+        if new_pull:
+            continue
+        for n, b in sorted(libs.missing({**in_stable, **{e["info"]["name"]: e for e in cands}}) - pre_missing):
+            if n in cand_names:
+                if b in nowhere:
+                    continue
+                broken += [(e, f"Bibliothek »{b}« fehlt in stable") for e in cands if e["info"]["name"] == n]
+                continue
+            for e in list(cands):        # Schuld ist, wessen bisherige Fassung die Bibliothek mitbrachte
+                if e["info"]["name"] in in_stable and b in libs.has(in_stable[e["info"]["name"]]) - libs.has(e):
+                    if pull(n, e):
+                        new_pull = True
+                        break
+                    broken.append((e, f"bricht {n} {have[n]}: {b}"))
+        if new_pull:
+            continue
         if not broken:
             break
         drop = {id(e) for e, _ in broken}
+        first: dict[str, str] = {}
         for e, d in broken:
-            why = d if d.startswith("bricht ") else f"Abhängigkeit »{d}« in stable nicht erfüllbar"
-            reasons[f"{e['info']['name']} {e['info']['version']}"] = why
+            why = d if d.startswith(("bricht ", "Bibliothek ")) else f"Abhängigkeit »{d}« in stable nicht erfüllbar"
+            first.setdefault(f"{e['info']['name']} {e['info']['version']}", why)
+        reasons.update(first)
+        dropped |= drop
         cands = [e for e in cands if id(e) not in drop]
+        # Fällt das Sicherheitsupdate weg, warten auch die nur seinetwegen mitgenommenen Pakete wieder
+        left = {e["info"]["name"] for e in cands}
+        for n, why in [(n, w) for n, w in pulled.items() if w not in left or n not in left]:
+            del pulled[n]
+            for e in [e for e in cands if e["info"]["name"] == n]:
+                cands.remove(e)
+                reasons[f"{n} {e['info']['version']}"] = f"kommt mit {why}, das selbst noch wartet"
 
     order = sorted(cands, key=lambda e: e["info"]["name"])
     # Wartende ältere Versionen, zu denen testing schon eine neuere hat, sind überholt: kein eigenes Issue,
@@ -209,7 +298,9 @@ def main() -> int:
             newest[r["name"]] = r["version"]
     superseded = {t for t in reasons if t in report and report[t]["version"] != newest[report[t]["name"]]}
     for e in order:
-        print(f"  → stable: {e['info']['name']} {e['info']['version']}{'  [Sicherheit]' if e['info'].get('security') else ''}")
+        n = e["info"]["name"]
+        why = "  [Sicherheit]" if e["info"].get("security") else f"  [mit {pulled[n]}]" if n in pulled else ""
+        print(f"  → stable: {n} {e['info']['version']}{why}")
     for tag, why in sorted(reasons.items()):
         if tag in superseded:
             continue

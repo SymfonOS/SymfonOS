@@ -336,3 +336,62 @@ def test_testing_karma_issues(tmp_path):
     rep = {}
     report.write_text(json.dumps(rep))
     assert "1 geschlossen" in tool("sync", report).stdout
+
+
+def elf(tmp, name, soname=None, needs=()):
+    """kleine echte Bibliothek bzw. Programm mit SONAME und NEEDED"""
+    d = tmp / "elf"
+    d.mkdir(exist_ok=True)
+    (d / "leer.c").write_text("int f(void) { return 0; }\n")
+    for n in needs:
+        elf(tmp, n, n)
+    out = d / name
+    subprocess.run(["cc", "-shared", "-nostdlib", "-Wl,--no-as-needed", "-o", out, d / "leer.c",
+                    *([f"-Wl,-soname,{soname}"] if soname else []), *(d / n for n in needs)], check=True)
+    return out.read_bytes()
+
+
+def test_bibliotheken(tmp_path):
+    """Eine neue Bibliothek mit anderem SONAME darf in stable kein Programm zurücklassen, das die alte braucht."""
+    key, pub = keygen(tmp_path)
+    p = lambda n, v, files, **kw: make_pkg(tmp_path, n, v, files, key=key, **kw)
+    lib = lambda v, so, **kw: p("libfoo", v, {f"usr/lib/{so}": elf(tmp_path, so, so)}, **kw)
+    app = lambda n, v, so, **kw: p(n, v, {f"usr/bin/{n}": elf(tmp_path, n, None, [so, "libprivat.so"])},
+                                   depends=["libfoo"], **kw)
+    # der Index behält ältere Versionen; zählt die neueste je Name
+    neueste = lambda repo: [f"{n} {v}" for n, v in dict(x.split() for x in names(repo, pub)).items()]
+    old = [lib("1-1", "libfoo.so.1"), app("app", "1-1", "libfoo.so.1"), app("spiel", "1-1", "libfoo.so.1")]
+    t0 = 1_800_000_000.0
+
+    def lauf(name, new, hold=""):
+        testing, stable = tmp_path / f"{name}-testing", tmp_path / f"{name}-stable"
+        syp("repo-add", stable, *old, "--name", "stable", "-k", key)
+        syp("repo-add", testing, *new, "--name", "testing", "-k", key)
+        (testing / "hold").write_text(hold)
+        return testing, stable, promote(testing, stable, pub, key, t0)
+
+    fix = lib("2-1", "libfoo.so.2", security=["CVE-2026-1"])
+    app2, spiel2 = app("app", "1-2", "libfoo.so.2"), app("spiel", "1-2", "libfoo.so.2")
+    # Sicherheitsupdate: Die neu gebauten Programme kommen ohne Wartezeit mit, Unbeteiligtes wartet weiter
+    _, stable, out = lauf("mit", [fix, app2, spiel2, p("andere", "1-1", None)])
+    assert "→ stable: app 1-2  [mit libfoo]" in out and "andere 1-1: erst 0.0 von 7" in out, out
+    assert neueste(stable) == ["app 1-2", "libfoo 2-1", "spiel 1-2"]
+    # Ein Programm ist noch nicht neu gebaut oder gesperrt: alle warten
+    _, stable, out = lauf("ohne", [fix, app2])
+    assert "libfoo 2-1: bricht spiel 1-1: libfoo.so.1" in out and "app 1-2: kommt mit libfoo" in out, out
+    assert neueste(stable) == ["app 1-1", "libfoo 1-1", "spiel 1-1"]
+    _, stable, out = lauf("hold", [fix, app2, spiel2], hold="spiel\n")
+    assert "spiel 1-2: gesperrt" in out and neueste(stable) == ["app 1-1", "libfoo 1-1", "spiel 1-1"], out
+    # Ohne Sicherheitsbezug: Reifes wartet auf den Rest, dann kommt alles zusammen
+    testing, stable, out = lauf("normal", [lib("3-1", "libfoo.so.3")])
+    syp("repo-add", testing, app("app", "1-3", "libfoo.so.3"), app("spiel", "1-3", "libfoo.so.3"),
+        "--name", "testing", "-k", key)
+    out = promote(testing, stable, pub, key, t0 + 7.5 * DAY)
+    assert "libfoo 3-1: bricht app 1-1: libfoo.so.1" in out, out
+    out = promote(testing, stable, pub, key, t0 + 15 * DAY)
+    assert neueste(stable) == ["app 1-3", "libfoo 3-1", "spiel 1-3"], out
+    # Neues Programm braucht eine Bibliothek, die in stable noch fehlt
+    testing, stable, out = lauf("neu", [app("app", "1-4", "libfoo.so.4", security=["CVE-2026-2"]),
+                                        lib("4-1", "libfoo.so.4")])
+    assert "app 1-4: Bibliothek »libfoo.so.4« fehlt in stable" in out, out
+    assert neueste(stable) == ["app 1-1", "libfoo 1-1", "spiel 1-1"]

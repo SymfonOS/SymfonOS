@@ -27,14 +27,18 @@ def keygen(tmp: Path, name: str = "test") -> tuple[Path, Path]:
     return tmp / f"{name}.key", tmp / f"{name}.pub"
 
 
-def make_pkg(tmp: Path, name: str, version: str, files: dict[str, str] | None = None,
+def make_pkg(tmp: Path, name: str, version: str, files: dict[str, str | bytes] | None = None,
              key: Path | None = None, out: Path | None = None, **info) -> Path:
     tree = tmp / f"tree-{name}-{version}"
     tree.mkdir(parents=True, exist_ok=True)
     for rel, content in (files or {f"usr/share/{name}/VERSION": version}).items():
         p = tree / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content)
+        if isinstance(content, bytes):      # Programm oder Bibliothek
+            p.write_bytes(content)
+            p.chmod(0o755)
+        else:
+            p.write_text(content)
     info = {"name": name, "version": version, "arch": "x86_64", "summary": f"{name} test", **info}
     ij = tmp / f"info-{name}-{version}.json"
     ij.write_text(json.dumps(info))
