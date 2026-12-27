@@ -28,7 +28,7 @@ KDE Plasma 6, SELinux, Secure Boot, Prüfungsmodus mit cog und Safe Exam Browser
 QT_QPA_PLATFORM=offscreen SYP_SKIP_BUILD=1 python3 -m pytest -q -p no:cacheprovider tests
 make lint
 ```
-Letzter Stand (26.12.2026): 258 bestanden, 2 übersprungen.
+Letzter Stand (27.12.2026): 265 bestanden, 2 übersprungen.
 
 Regeln für Änderungen an Paketen:
 - Jede Änderung an einem Rezept oder einer lokalen Quelle braucht eine **Versions- bzw. Revisionserhöhung** (`rel`),
