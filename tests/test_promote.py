@@ -395,3 +395,46 @@ def test_bibliotheken(tmp_path):
                                         lib("4-1", "libfoo.so.4")])
     assert "app 1-4: Bibliothek »libfoo.so.4« fehlt in stable" in out, out
     assert neueste(stable) == ["app 1-1", "libfoo 1-1", "spiel 1-1"]
+
+
+def test_mindestversion_und_voraussetzungen(tmp_path):
+    """Eine Bibliothek ändert ihre ABI ohne neuen SONAME (opencolorio 2.5.2): Nur die Mindestversion der neu gebauten
+    Programme verrät es. Und ein Sicherheitsupdate nimmt mit, was seine neu gebauten Programme voraussetzen."""
+    key, pub = keygen(tmp_path)
+    p = lambda n, v, files=None, **kw: make_pkg(tmp_path, n, v, files, key=key, **kw)
+    farbe = lambda v, **kw: p("farbe", v, {"usr/lib/libfarbe.so.2": elf(tmp_path, "f", "libfarbe.so.2")}, **kw)
+    bild = lambda v, n, **kw: p("bild", v, {f"usr/lib/libbild.so.{n}": elf(tmp_path, "b", f"libbild.so.{n}")}, **kw)
+    malen = lambda v, n, dep: p("malen", v, {"usr/bin/malen": elf(tmp_path, "m", None, ["libfarbe.so.2", f"libbild.so.{n}"])},
+                                depends=[dep, "bild"])
+    drei = lambda v, dep, **kw: p("drei", v, {"usr/bin/drei": elf(tmp_path, "d", None, ["libfarbe.so.2"])}, depends=[dep], **kw)
+    old = [farbe("2.0-1"), bild("1-1", 1), malen("1-1", 1, "farbe"), drei("5-1", "farbe")]
+    neueste = lambda repo: [f"{n} {v}" for n, v in dict(x.split() for x in names(repo, pub)).items()]
+    t0 = 1_800_000_000.0
+
+    def lauf(name, new, hold=""):
+        testing, stable = tmp_path / f"{name}-testing", tmp_path / f"{name}-stable"
+        syp("repo-add", stable, *old, "--name", "stable", "-k", key)
+        syp("repo-add", testing, *new, "--name", "testing", "-k", key)
+        (testing / "hold").write_text(hold)
+        return testing, stable, promote(testing, stable, pub, key, t0)
+
+    alt = neueste(lauf("alt", [p("andere", "1-1")])[1])
+    farbe2, drei2, malen2 = farbe("2.1-1"), drei("5-2", "farbe>=2.1"), malen("1-2", 2, "farbe>=2.1")
+    # ohne Sicherheitsbezug: farbe ist reif, der Neubau von drei kam später → beide warten, dann zusammen
+    testing, stable, _ = lauf("abi", [farbe2])
+    syp("repo-add", testing, drei2, "--name", "testing", "-k", key)
+    promote(testing, stable, pub, key, t0 + 1 * DAY)
+    out = promote(testing, stable, pub, key, t0 + 7.5 * DAY)
+    assert "farbe 2.1-1: bricht drei 5-1: Neubau verlangt farbe>=2.1" in out and neueste(stable) == alt, out
+    out = promote(testing, stable, pub, key, t0 + 8.5 * DAY)
+    assert neueste(stable) == ["bild 1-1", "drei 5-2", "farbe 2.1-1", "malen 1-1"], out
+    # Sicherheitsupdate bild: malen kommt mit, das braucht farbe 2.1, und die wiederum den Neubau von drei
+    fix = bild("2-1", 2, security=["CVE-2026-1"])
+    _, stable, out = lauf("kette", [fix, malen2, farbe2, drei2, p("andere", "1-1")])
+    assert neueste(stable) == ["bild 2-1", "drei 5-2", "farbe 2.1-1", "malen 1-2"] and "[mit bild]" in out, out
+    # ein Glied gesperrt: nichts davon kommt
+    _, stable, out = lauf("gesperrt", [fix, malen2, farbe2, drei2], hold="drei\n")
+    assert neueste(stable) == alt and "drei 5-2: gesperrt" in out, out
+    # eine neue Version (nicht nur ein Neubau) überspringt die Wartezeit nicht
+    _, stable, out = lauf("version", [fix, malen2, farbe2, drei("6-1", "farbe>=2.1")])
+    assert neueste(stable) == alt and "farbe 2.1-1: bricht drei 5-1" in out, out
