@@ -12,10 +12,14 @@ Ein Paket wird übernommen, wenn
   * es keine Abhängigkeit eines Pakets bricht, das schon in stable liegt,
   * keinem Programm in stable eine Bibliothek fehlt (SONAME aus den ELF-Dateien, tools/soname.py): Der Paketname
     passt bei einer neuen Bibliotheksversion weiter, das alte Programm startet aber nicht mehr, und
+  * kein Programm in stable für die neue Fassung erst neu gebaut werden musste: Verlangt die neue Fassung eines Programms
+    eine höhere Mindestversion (»opencolorio>=2.5.2«), hat sich die Bibliothek womöglich ohne neuen Namen geändert;
+    beide kommen dann nur zusammen, und
   * stable keine gleiche oder neuere Version hat.
 
 Nimmt ein Sicherheitsupdate Paketen in stable eine Bibliothek oder Abhängigkeit weg, kommen deren neu gebaute Fassungen
-aus testing ohne Wartezeit mit (sonst wartete die Sicherheitslücke auf sie). Gesperrte und abgelehnte kommen nicht mit.
+aus testing ohne Wartezeit mit (sonst wartete die Sicherheitslücke auf sie), ebenso was diese oder das Sicherheitsupdate
+selbst in neuerer Fassung voraussetzen. Gesperrte und abgelehnte kommen nicht mit.
 
 Seit wann ein Paket in testing liegt, steht in testing/promotion.json (vom Werkzeug gepflegt).
 Der Index von testing wird nur mit gültiger Signatur (--pub) gelesen; stable wird mit -k neu signiert.
@@ -215,20 +219,37 @@ def main() -> int:
     dropped: set[int] = set()
 
     def pull(name: str, culprit: dict) -> bool:
-        """Neue Fassung von name mitnehmen, wenn ein Sicherheitsupdate die alte in stable brechen würde"""
+        """Neue Fassung von name mitnehmen: Ein Sicherheitsupdate bräche die alte in stable oder setzt die neue voraus"""
         c = culprit["info"]
         e = in_testing.get(name)
         if not (c.get("security") or c["name"] in pulled) or e is None or id(e) in dropped:
             return False
         i = e["info"]
         tag = f"{i['name']} {i['version']}"
-        if (vercmp(i["version"], have[name]) <= 0 or any(x["info"]["name"] == name for x in cands) or
+        if ((name in have and vercmp(i["version"], have[name]) <= 0) or any(x["info"]["name"] == name for x in cands) or
                 reasons.get(tag, "").startswith(("gesperrt", "von Testern"))):
             return False
         cands.append(e)
         pulled[name] = pulled.get(c["name"], c["name"])
         reasons.pop(tag, None)
         return True
+
+    def bound_to(e: dict, uni: Universe) -> list[tuple[str, str]]:
+        """Pakete in stable, deren neue Fassung in testing diese Version von e als Mindestversion nennt: (Name, Abhängigkeit)"""
+        name, ver = e["info"]["name"], e["info"]["version"]
+        if name not in have:
+            return []
+        out = []
+        for n, new in in_testing.items():
+            cur = uni.pkgs.get(n)
+            if n == name or n not in have or cur is None or vercmp(cur["version"], new["info"]["version"]) >= 0:
+                continue
+            for d in new["info"].get("depends", []):
+                m = DEP.match(d)
+                if (m and m.group(1) == name and m.group(2) in (">=", ">", "=") and d not in cur.get("depends", []) and
+                        vercmp(have[name], m.group(3)) < 0 <= vercmp(ver, m.group(3))):
+                    out.append((n, d))
+        return out
     # Fixpunkt: Kandidaten zurückstellen, deren Abhängigkeiten unerfüllbar wären – oder die Abhängigkeiten
     # von Paketen brechen würden, die schon in stable liegen (z. B. »lib<2« bei lib 2 in testing).
     # Was in stable schon vorher unerfüllbar war, zählt nicht (sonst blockierte es jede Übernahme).
@@ -241,6 +262,18 @@ def main() -> int:
         broken = [(e, d) for e in cands for d in e["info"].get("depends", []) if not uni.satisfies(d)]
         cand_names = {e["info"]["name"] for e in cands}
         new_pull = False
+        for e, d in broken:              # was ein Sicherheitsupdate in neuerer Fassung voraussetzt, kommt mit
+            names = [m.group(1) for alt in d.split("|") if (m := DEP.match(alt))]
+            if any(n in in_testing and Universe([in_testing[n]]).satisfies(d) and pull(n, e) for n in names):
+                new_pull = True
+        for e in list(cands):            # Neubau nötig, obwohl die Bibliothek ihren Namen behielt
+            for n, d in bound_to(e, uni):
+                # ohne Wartezeit nur ein reiner Neubau (gleiche Version, höhere Revision)
+                same = in_testing[n]["info"]["version"].rpartition("-")[0] == have[n].rpartition("-")[0]
+                if same and pull(n, e):
+                    new_pull = True
+                elif n not in {x["info"]["name"] for x in cands}:
+                    broken.append((e, f"bricht {n} {have[n]}: Neubau verlangt {d}"))
         for n, i in uni.pkgs.items():
             if n in cand_names:
                 continue
@@ -260,6 +293,10 @@ def main() -> int:
         for n, b in sorted(libs.missing({**in_stable, **{e["info"]["name"]: e for e in cands}}) - pre_missing):
             if n in cand_names:
                 if b in nowhere:
+                    continue
+                e = next(e for e in cands if e["info"]["name"] == n)
+                if any(pull(x, e) for x, t in in_testing.items() if b in libs.has(t)):
+                    new_pull = True
                     continue
                 broken += [(e, f"Bibliothek »{b}« fehlt in stable") for e in cands if e["info"]["name"] == n]
                 continue
