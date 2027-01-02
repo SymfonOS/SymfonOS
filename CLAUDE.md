@@ -28,7 +28,7 @@ KDE Plasma 6, SELinux, Secure Boot, Prüfungsmodus mit cog und Safe Exam Browser
 QT_QPA_PLATFORM=offscreen SYP_SKIP_BUILD=1 python3 -m pytest -q -p no:cacheprovider tests
 make lint
 ```
-Letzter Stand (28.12.2026): 270 bestanden, 2 übersprungen.
+Letzter Stand (02.01.2027): 277 bestanden, 2 übersprungen.
 
 Regeln für Änderungen an Paketen:
 - Jede Änderung an einem Rezept oder einer lokalen Quelle braucht eine **Versions- bzw. Revisionserhöhung** (`rel`),
@@ -59,7 +59,7 @@ Auto-Modus ab, also nicht versuchen.
 | Workflow | Datei | Zeitplan (UTC) | Zweck |
 |---|---|---|---|
 | Bootstrap (aus Quellcode) | `bootstrap.yml` | `41 */6` | Toolchain + alle Pakete bauen, ISOs, Repro-Gate, Eingabe- und Upgrade-Tests, veröffentlicht nach testing |
-| VM-Tests | `vm-tests.yml` | nach Bootstrap | Boot, Desktop (Needles), Installation, Update + Rollback, Audio, **Prüfungsmodus mit cog und SEB** |
+| VM-Tests | `vm-tests.yml` | nach Bootstrap | Boot, Desktop (Needles), Installation, Update + Rollback, Update vom alten Stand (Basis und Desktop), Plasma-Anmeldung, Audio, **Prüfungsmodus mit cog und SEB** |
 | CI | `ci.yml` | `17 3` + PRs | pytest, lint (Check-Run `test`) |
 | Karma-Seite | `karma-page.yml` | `23 */3` | GitHub-Pages-Seite für Karma/Freigaben testing → stable |
 | Quellsignaturen | `quellsignaturen.yml` | `23 4 * * 1` | Upstream-GPG-Prüfung aller Pakete |
@@ -123,8 +123,7 @@ Routine pro Durchgang:
   dessen Schlüssel nicht eingetragen ist. Es enthält keine Sicherheitskorrektur.
 
 ### Offen und selbst machbar
-- Punkte unter `docs/QUALITAET.md` → »Offene Punkte« und `docs/SEB.md`, z. B. der Update-Test mit dem Desktop-ISO
-  und ein allgemeiner ABI-Vergleich (libabigail).
+- Punkte unter `docs/QUALITAET.md` → »Offene Punkte« und `docs/SEB.md`, z. B. ein allgemeiner ABI-Vergleich (libabigail).
 - Quellsignaturen per `tools/source-sigs.py discover` für Pakete ohne Eintrag in `distro/source-keys.toml`
   (Stand 394 von 649).
 - Pakete, deren Quellen auf gitlab.freedesktop.org liegen (libinput, pipewire, wireplumber, wayland, wlroots):

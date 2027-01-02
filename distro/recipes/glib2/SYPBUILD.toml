@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "glib2"
-version = "2.84.4-1"
+version = "2.84.4-2"
 summary = "GLib-Kernbibliothek"
 license = "LGPL-2.1-or-later"
 url = "https://download.gnome.org/sources/glib/2.84/"

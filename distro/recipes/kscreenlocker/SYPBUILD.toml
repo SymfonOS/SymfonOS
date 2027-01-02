@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "kscreenlocker"
-version = "6.4.4-1"
+version = "6.4.4-2"
 summary = "Bildschirmsperre"
 license = "GPL-2.0-or-later"
 url = "https://download.kde.org/stable/plasma/6.4.4/"

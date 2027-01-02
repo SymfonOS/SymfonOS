@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "libdisplay-info"
-version = "0.3.0-1"
+version = "0.3.0-2"
 summary = "EDID/DisplayID-Auswertung"
 license = "MIT"
 url = "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.3.0/downloads/"
