@@ -204,6 +204,28 @@ class VM:
             return None
         return ppm if os.path.exists(ppm) else None
 
+    def expect_needle(self, name, timeout):
+        """Wartet, bis die Referenzausschnitte distro/needles/NAME zu sehen sind; gibt den Fehler zurück, sonst ""."""
+        import needle
+        ppm = os.path.join(self.out, f"{self.name}-needle.ppm")
+        end, meldung = time.time() + timeout * self.scale, "kein Bildschirmfoto"
+        while time.time() < end:
+            self.pump()
+            try:
+                self.monitor(f"screendump {ppm}")
+                time.sleep(1)
+                ok, meldungen = needle.match(ppm, name)
+                if ok:
+                    return ""
+                meldung = "\n".join(meldungen)
+            except (OSError, ValueError, IndexError) as e:      # Bild noch nicht (ganz) geschrieben
+                meldung = str(e)
+            finally:
+                if os.path.exists(ppm):
+                    os.unlink(ppm)
+            time.sleep(3)
+        return meldung
+
     def screen_text(self, label):
         """Text auf dem Bildschirm (Texterkennung mit tesseract), für Ausgaben vor der seriellen Konsole."""
         path = self.shot(label)
@@ -511,17 +533,21 @@ echo "== Abstürze"; coredumpctl list --no-pager --no-legend -b 2>/dev/null | gr
 
 def plasma_login(vm) -> str:
     """Am grafischen Anmeldebildschirm mit dem Passwort anmelden, wie ein Mensch: Startet Plasma? Gibt den Fehler
-    zurück, sonst "". Fällt auf, wenn nach einem Update Anmeldung, Grafik oder Plasma nicht mehr zusammenpassen."""
+    zurück, sonst "". Fällt auf, wenn nach einem Update Anmeldung, Grafik oder Plasma nicht mehr zusammenpassen.
+    Laufende Prozesse genügen nicht (der Bildschirm kann schwarz sein): Dock und Symbolleiste müssen zu sehen sein."""
     vm.run("sudo systemctl restart display-manager", 60, SUDO)
     time.sleep(20 * vm.scale)
     vm.shot("anmeldebildschirm")
     vm.type(USER_PW, de=True)
     vm.key("ret")
+    bild = vm.expect_needle("desktop", 180)
     vm.run(f"echo {base64.b64encode(PLASMA.encode()).decode()} | base64 -d > /tmp/plasma.sh", 30)
     _, text = vm.run("sudo bash /tmp/plasma.sh", 300, SUDO)
     vm.shot("plasma")
     vm.run("sudo systemctl restart display-manager", 60, SUDO)      # Sitzung wieder beenden
     text = re.sub(r"__RC=\d+__", "", text).replace("VMT> ", "").strip()
+    if bild:
+        return f"Dock und Symbolleiste nicht zu sehen:\n{bild}\n{text}"
     return "" if re.search(r"^plasma-ok$", text, re.M) else text
 
 
