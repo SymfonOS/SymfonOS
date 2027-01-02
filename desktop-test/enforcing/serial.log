@@ -1,0 +1,1641 @@
+[    0.000000] Linux version 6.18.71-2-symfonos (root@runnervmee2he) (gcc (GCC) 15.2.0, GNU ld (GNU Binutils) 2.45) #1 SMP PREEMPT_DYNAMIC Sat Dec 26 16:42:43 CET 2026
+[    0.000000] Command line: root=live:CDLABEL=SYMFONOS rd.live.image console=ttyS0,115200 systemd.journald.forward_to_console=1 enforcing=1 systemd.mask=auditd.service systemd.mask=audit-rules.service sysctl.kernel.printk_ratelimit=0 audit_backlog_limit=8192
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdefff] usable
+[    0.000000] BIOS-e820: [mem 0x000000007ffdf000-0x000000007fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000100000000-0x00000001ffffffff] usable
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] last_pfn = 0x7ffdf max_arch_pfn = 0x400000000
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000000] kvm-clock: using sched offset of 203998003 cycles
+[    0.000002] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.000005] tsc: Detected 2596.122 MHz processor
+[    0.000451] last_pfn = 0x200000 max_arch_pfn = 0x400000000
+[    0.000595] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.000600] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000799] last_pfn = 0x7ffdf max_arch_pfn = 0x400000000
+[    0.002258] found SMP MP-table at [mem 0x000f5440-0x000f544f]
+[    0.002462] RAMDISK: [mem 0x7d5a4000-0x7ffcffff]
+[    0.002485] ACPI: Early table checksum verification disabled
+[    0.002487] ACPI: RSDP 0x00000000000F5250 000014 (v00 BOCHS )
+[    0.002496] ACPI: RSDT 0x000000007FFE2480 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.002499] ACPI: FACP 0x000000007FFE2260 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.002502] ACPI: DSDT 0x000000007FFE0040 002220 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.002503] ACPI: FACS 0x000000007FFE0000 000040
+[    0.002504] ACPI: APIC 0x000000007FFE2354 000090 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.002505] ACPI: HPET 0x000000007FFE23E4 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.002506] ACPI: MCFG 0x000000007FFE241C 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.002507] ACPI: WAET 0x000000007FFE2458 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.002508] ACPI: Reserving FACP table memory at [mem 0x7ffe2260-0x7ffe2353]
+[    0.002509] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe225f]
+[    0.002509] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.002509] ACPI: Reserving APIC table memory at [mem 0x7ffe2354-0x7ffe23e3]
+[    0.002509] ACPI: Reserving HPET table memory at [mem 0x7ffe23e4-0x7ffe241b]
+[    0.002510] ACPI: Reserving MCFG table memory at [mem 0x7ffe241c-0x7ffe2457]
+[    0.002510] ACPI: Reserving WAET table memory at [mem 0x7ffe2458-0x7ffe247f]
+[    0.003080] No NUMA configuration found
+[    0.003080] Faking a node at [mem 0x0000000000000000-0x00000001ffffffff]
+[    0.003082] NODE_DATA(0) allocated [mem 0x1ffff9800-0x1ffffcfff]
+[    0.003091] Zone ranges:
+[    0.003091]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.003092]   DMA32    [mem 0x0000000001000000-0x00000000ffffffff]
+[    0.003093]   Normal   [mem 0x0000000100000000-0x00000001ffffffff]
+[    0.003093] Movable zone start for each node
+[    0.003094] Early memory node ranges
+[    0.003094]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.003095]   node   0: [mem 0x0000000000100000-0x000000007ffdefff]
+[    0.003095]   node   0: [mem 0x0000000100000000-0x00000001ffffffff]
+[    0.003096] Initmem setup node 0 [mem 0x0000000000001000-0x00000001ffffffff]
+[    0.003209] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.003219] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.011171] On node 0, zone Normal: 33 pages in unavailable ranges
+[    0.012024] ACPI: PM-Timer IO Port: 0x608
+[    0.012049] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.012130] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+[    0.012132] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.012134] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.012135] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.012135] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.012136] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.012138] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.012140] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.012149] CPU topo: Max. logical packages:   1
+[    0.012150] CPU topo: Max. logical dies:       1
+[    0.012150] CPU topo: Max. dies per package:   1
+[    0.012152] CPU topo: Max. threads per core:   1
+[    0.012153] CPU topo: Num. cores per package:     4
+[    0.012153] CPU topo: Num. threads per package:   4
+[    0.012154] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+[    0.012181] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.012207] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.012207] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.012208] PM: hibernation: Registered nosave memory: [mem 0x7ffdf000-0xffffffff]
+[    0.012209] [mem 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.012210] Booting paravirtualized kernel on KVM
+[    0.012212] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.016345] setup_percpu: NR_CPUS:64 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.016490] percpu: Embedded 75 pages/cpu s183384 r8192 d115624 u524288
+[    0.016537] Kernel command line: root=live:CDLABEL=SYMFONOS rd.live.image console=ttyS0,115200 systemd.journald.forward_to_console=1 enforcing=1 systemd.mask=auditd.service systemd.mask=audit-rules.service sysctl.kernel.printk_ratelimit=0 audit_backlog_limit=8192
+[    0.016608] audit: audit_backlog_limit: 8192
+[    0.016613] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.017136] Dentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+[    0.017390] Inode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.017456] software IO TLB: area num 4.
+[    0.023561] Fallback order for Node 0: 0 
+[    0.023566] Built 1 zonelists, mobility grouping on.  Total pages: 1572733
+[    0.023568] Policy zone: Normal
+[    0.023721] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.040707] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.041587] allocated 12582912 bytes of page_ext
+[    0.041722] Dynamic Preempt: full
+[    0.041885] rcu: Preemptible hierarchical RCU implementation.
+[    0.041886] rcu: 	RCU event tracing is enabled.
+[    0.041887] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=4.
+[    0.041889] 	Trampoline variant of Tasks RCU enabled.
+[    0.041890] 	Tracing variant of Tasks RCU enabled.
+[    0.041890] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.041891] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.041900] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.041901] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.043724] NR_IRQS: 4352, nr_irqs: 456, preallocated irqs: 16
+[    0.043992] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.044004] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.044232] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+[    0.055440] Console: colour VGA+ 80x25
+[    0.055513] printk: legacy console [ttyS0] enabled
+[    0.227442] ACPI: Core revision 20250807
+[    0.228959] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.231185] APIC: Switch to symmetric I/O mode setup
+[    0.232918] x2apic enabled
+[    0.234242] APIC: Switched APIC routing to: physical x2apic
+[    0.238319] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.239724] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x256becde448, max_idle_ns: 440795276694 ns
+[    0.242183] Calibrating delay loop (skipped) preset value.. 5192.24 BogoMIPS (lpj=2596122)
+[    0.244818] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.245180] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.246184] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+[    0.247181] Spectre V2 : Mitigation: Retpolines
+[    0.248179] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.249180] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.250188] x86/fpu: x87 FPU will use FXSAVE
+[    0.270219] Freeing SMP alternatives memory: 56K
+[    0.271182] pid_max: default: 32768 minimum: 301
+[    0.272389] LSM: initializing lsm=lockdown,capability,yama,selinux,bpf,landlock,ima,evm
+[    0.273421] Yama: becoming mindful.
+[    0.274186] SELinux:  Initializing.
+[    0.275638] LSM support for eBPF active
+[    0.276195] landlock: Up and running.
+[    0.277291] VFS: Disk quotas dquot_6.6.0
+[    0.278190] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.279206] Mount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.280184] Mountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.384178] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.384380] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.385261] signal: max sigframe size: 1440
+[    0.386222] rcu: Hierarchical SRCU implementation.
+[    0.387179] rcu: 	Max phase no-delay instances is 400.
+[    0.388213] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.389390] smp: Bringing up secondary CPUs ...
+[    0.391267] smpboot: x86: Booting SMP configuration:
+[    0.392183] .... node  #0, CPUs:      #1 #2 #3
+[    0.400244] smp: Brought up 1 node, 4 CPUs
+[    0.402182] smpboot: Total of 4 processors activated (20768.97 BogoMIPS)
+[    0.404357] Memory: 6007764K/6290932K available (19649K kernel code, 2873K rwdata, 7736K rodata, 2884K init, 980K bss, 265348K reserved, 0K cma-reserved)
+[    0.405418] devtmpfs: initialized
+[    0.406408] posixtimers hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    0.407187] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    0.408299] pinctrl core: initialized pinctrl subsystem
+[    0.409374] PM: RTC time: 07:52:31, date: 2027-01-02
+[    0.410672] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.412197] audit: initializing netlink subsys (disabled)
+[    0.413207] audit: type=2000 audit(1798876351.556:1): state=initialized audit_enabled=0 res=1
+[    0.413269] thermal_sys: Registered thermal governor 'step_wise'
+[    0.414191] cpuidle: using governor menu
+[    0.417199] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    0.418181] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    0.419187] PCI: Using configuration type 1 for base access
+[    0.420242] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.422860] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.423179] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.442179] raid6: sse2x4   gen() 32811 MB/s
+[    0.459179] raid6: sse2x2   gen() 36820 MB/s
+[    0.476179] raid6: sse2x1   gen() 32276 MB/s
+[    0.477141] raid6: using algorithm sse2x2 gen() 36820 MB/s
+[    0.494179] raid6: .... xor() 20937 MB/s, rmw enabled
+[    0.495180] raid6: using intx1 recovery algorithm
+[    0.496270] ACPI: Added _OSI(Module Device)
+[    0.497179] ACPI: Added _OSI(Processor Device)
+[    0.498179] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.500368] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.503224] ACPI: Interpreter enabled
+[    0.504115] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.504198] ACPI: Using IOAPIC for interrupt routing
+[    0.505203] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.506180] PCI: Using E820 reservations for host bridge windows
+[    0.507263] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    0.510468] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.511183] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    0.512206] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR]
+[    0.513221] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    0.514228] PCI host bridge to bus 0000:00
+[    0.515181] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.516179] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.517179] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.518179] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    0.519179] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    0.520179] pci_bus 0000:00: root bus resource [mem 0xc000000000-0xc7ffffffff window]
+[    0.521180] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.522273] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    0.524477] pci 0000:00:01.0: [8086:10d3] type 00 class 0x020000 PCIe Root Complex Integrated Endpoint
+[    0.527199] pci 0000:00:01.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    0.528195] pci 0000:00:01.0: BAR 1 [mem 0xfeba0000-0xfebbffff]
+[    0.529195] pci 0000:00:01.0: BAR 2 [io  0xc040-0xc05f]
+[    0.530195] pci 0000:00:01.0: BAR 3 [mem 0xfebd0000-0xfebd3fff]
+[    0.531225] pci 0000:00:01.0: ROM [mem 0xfeb00000-0xfeb7ffff pref]
+[    0.532271] pci 0000:00:01.0: enabling Extended Tags
+[    0.535240] pci 0000:00:02.0: [1af4:1050] type 00 class 0x030000 conventional PCI endpoint
+[    0.539207] pci 0000:00:02.0: BAR 0 [mem 0xfe000000-0xfe7fffff pref]
+[    0.540236] pci 0000:00:02.0: BAR 2 [mem 0xc000000000-0xc000003fff 64bit pref]
+[    0.541195] pci 0000:00:02.0: BAR 4 [mem 0xfebd8000-0xfebd8fff]
+[    0.542210] pci 0000:00:02.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+[    0.543283] pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.545666] pci 0000:00:03.0: [1af4:1052] type 00 class 0x098000 conventional PCI endpoint
+[    0.547842] pci 0000:00:03.0: BAR 1 [mem 0xfebd9000-0xfebd9fff]
+[    0.548240] pci 0000:00:03.0: BAR 4 [mem 0xc000004000-0xc000007fff 64bit pref]
+[    0.551240] pci 0000:00:04.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint
+[    0.554213] pci 0000:00:04.0: BAR 1 [mem 0xfebda000-0xfebdafff]
+[    0.555240] pci 0000:00:04.0: BAR 4 [mem 0xc000008000-0xc00000bfff 64bit pref]
+[    0.557838] pci 0000:00:05.0: [8086:293e] type 00 class 0x040300 conventional PCI endpoint
+[    0.559743] pci 0000:00:05.0: BAR 0 [mem 0xfebd4000-0xfebd7fff]
+[    0.562147] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    0.563719] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    0.564608] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    0.567210] pci 0000:00:1f.2: BAR 4 [io  0xc060-0xc07f]
+[    0.568195] pci 0000:00:1f.2: BAR 5 [mem 0xfebdb000-0xfebdbfff]
+[    0.570418] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    0.572257] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    0.577187] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.578266] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.579262] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.580260] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.581259] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    0.582263] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    0.583262] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    0.584260] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    0.585217] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    0.586183] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    0.587184] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    0.588185] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    0.589184] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    0.590238] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    0.591183] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    0.592184] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    0.593500] iommu: Default domain type: Translated
+[    0.594180] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.595243] SCSI subsystem initialized
+[    0.596214] ACPI: bus type USB registered
+[    0.597190] usbcore: registered new interface driver usbfs
+[    0.598184] usbcore: registered new interface driver hub
+[    0.599182] usbcore: registered new device driver usb
+[    0.600193] pps_core: LinuxPPS API ver. 1 registered
+[    0.601179] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.602180] PTP clock support registered
+[    0.603319] NetLabel: Initializing
+[    0.604179] NetLabel:  domain hash size = 128
+[    0.605179] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.606191] NetLabel:  unlabeled traffic allowed by default
+[    0.607218] PCI: Using ACPI for IRQ routing
+[    0.736333] pci 0000:00:02.0: vgaarb: setting as boot VGA device
+[    0.737178] pci 0000:00:02.0: vgaarb: bridge control possible
+[    0.737178] pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    0.737181] vgaarb: loaded
+[    0.738246] hpet: 3 channels of 0 reserved for per-cpu timers
+[    0.739202] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    0.740179] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    0.744528] clocksource: Switched to clocksource kvm-clock
+[    0.746361] pnp: PnP ACPI init
+[    0.747217] system 00:04: [mem 0xb0000000-0xbfffffff window] has been reserved
+[    0.749080] pnp: PnP ACPI: found 5 devices
+[    0.756796] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.758851] NET: Registered PF_INET protocol family
+[    0.760093] IP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.762585] tcp_listen_portaddr_hash hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.764609] TCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.766502] TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+[    0.768198] TCP: Hash tables configured (established 65536 bind 65536)
+[    0.769676] UDP hash table entries: 4096 (order: 6, 262144 bytes, linear)
+[    0.771205] UDP-Lite hash table entries: 4096 (order: 6, 262144 bytes, linear)
+[    0.772847] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.774346] RPC: Registered named UNIX socket transport module.
+[    0.775651] RPC: Registered udp transport module.
+[    0.776712] RPC: Registered tcp transport module.
+[    0.777752] RPC: Registered tcp-with-tls transport module.
+[    0.778959] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.780418] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.781764] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.783108] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.784605] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    0.786099] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    0.787608] pci_bus 0000:00: resource 9 [mem 0xc000000000-0xc7ffffffff window]
+[    0.789354] PCI: CLS 0 bytes, default 64
+[    0.790332] PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+[    0.790390] Unpacking initramfs...
+[    0.791745] software IO TLB: mapped [mem 0x00000000795a4000-0x000000007d5a4000] (64MB)
+[    0.791795] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x256becde448, max_idle_ns: 440795276694 ns
+[    0.798999] Initialise system trusted keyrings
+[    0.800154] Key type blacklist registered
+[    0.801167] workingset: timestamp_bits=40 max_order=21 bucket_order=0
+[    0.803362] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.804942] NFS: Registering the id_resolver key type
+[    0.806088] Key type id_resolver registered
+[    0.807036] Key type id_legacy registered
+[    0.808047] 9p: Installing v9fs 9p2000 file system support
+[    0.809679] integrity: Platform Keyring initialized
+[    0.810821] integrity: Machine keyring initialized
+[    0.817471] NET: Registered PF_ALG protocol family
+[    0.818573] xor: measuring software checksum speed
+[    0.819778]    prefetch64-sse  : 32326 MB/sec
+[    0.820906]    generic_sse     : 29065 MB/sec
+[    0.821890] xor: using function: prefetch64-sse (32326 MB/sec)
+[    0.823207] Key type asymmetric registered
+[    0.824127] Asymmetric key parser 'x509' registered
+[    0.825235] Asymmetric key parser 'pkcs8' registered
+[    0.826397] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)
+[    0.828050] io scheduler mq-deadline registered
+[    0.829080] io scheduler kyber registered
+[    0.830339] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    0.831987] ACPI: button: Power Button [PWRF]
+[    0.833768] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    0.836979] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    0.839872] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    0.844995] input: QEMU Virtio Tablet as /devices/pci0000:00/0000:00:03.0/virtio1/input/input1
+[    0.848966] input: QEMU Virtio Keyboard as /devices/pci0000:00/0000:00:04.0/virtio2/input/input2
+[    0.851037] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.852677] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.854896] Non-volatile memory driver v1.3
+[    0.855854] Linux agpgart interface v0.103
+[    0.856867] ACPI: bus type drm_connector registered
+[    0.859341] loop: module loaded
+[    0.860629] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    0.862950] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    0.864790] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    0.866240] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    0.868784] scsi host0: ahci
+[    0.869640] scsi host1: ahci
+[    0.870524] scsi host2: ahci
+[    0.871335] scsi host3: ahci
+[    0.872107] scsi host4: ahci
+[    0.873070] scsi host5: ahci
+[    0.873804] ata1: SATA max UDMA/133 abar m4096@0xfebdb000 port 0xfebdb100 irq 28 lpm-pol 1
+[    0.875641] ata2: SATA max UDMA/133 abar m4096@0xfebdb000 port 0xfebdb180 irq 28 lpm-pol 1
+[    0.877488] ata3: SATA max UDMA/133 abar m4096@0xfebdb000 port 0xfebdb200 irq 28 lpm-pol 1
+[    0.879340] ata4: SATA max UDMA/133 abar m4096@0xfebdb000 port 0xfebdb280 irq 28 lpm-pol 1
+[    0.881158] ata5: SATA max UDMA/133 abar m4096@0xfebdb000 port 0xfebdb300 irq 28 lpm-pol 1
+[    0.883059] ata6: SATA max UDMA/133 abar m4096@0xfebdb000 port 0xfebdb380 irq 28 lpm-pol 1
+[    0.885077] e100: Intel(R) PRO/100 Network Driver
+[    0.885798] Freeing initrd memory: 43184K
+[    0.886171] e100: Copyright(c) 1999-2006 Intel Corporation
+[    0.888432] e1000: Intel(R) PRO/1000 Network Driver
+[    0.889589] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.891121] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.892270] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.893791] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    0.895688] e1000e 0000:00:01.0: Interrupt Throttling Rate (ints/sec) set to dynamic conservative mode
+[    0.937129] e1000e 0000:00:01.0 0000:00:01.0 (uninitialized): registered PHC clock
+[    0.987895] e1000e 0000:00:01.0 eth0: (PCI Express:2.5GT/s:Width x1) 52:54:00:12:34:56
+[    0.989703] e1000e 0000:00:01.0 eth0: Intel(R) PRO/1000 Network Connection
+[    0.991287] e1000e 0000:00:01.0 eth0: MAC: 3, PHY: 8, PBA No: 000000-000
+[    0.992811] sky2: driver version 1.30
+[    0.993820] usbcore: registered new interface driver usblp
+[    0.995097] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    0.998043] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    0.999225] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.000988] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input3
+[    1.003120] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    1.005318] rtc_cmos PNP0B00:00: registered as rtc0
+[    1.006539] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    1.008377] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    1.009360] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[    1.010964] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.012318] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[    1.013904] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    1.016996] hid: raw HID events driver (C) Jiri Kosina
+[    1.018088] usbcore: registered new interface driver usbhid
+[    1.019159] usbhid: USB HID core driver
+[    1.020112] Initializing XFRM netlink socket
+[    1.021087] NET: Registered PF_INET6 protocol family
+[    1.022407] Segment Routing with IPv6
+[    1.023099] In-situ OAM (IOAM) with IPv6
+[    1.023887] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    1.025098] NET: Registered PF_PACKET protocol family
+[    1.026199] 9pnet: Installing 9P2000 support
+[    1.027028] Key type dns_resolver registered
+[    1.028347] IPI shorthand broadcast: enabled
+[    1.030135] sched_clock: Marking stable (836010441, 193174946)->(1091978427, -62793040)
+[    1.031833] registered taskstats version 1
+[    1.032688] Loading compiled-in X.509 certificates
+[    1.033738] cryptomgr_probe (94) used greatest stack depth: 14488 bytes left
+[    1.034101] Loaded X.509 cert 'Build time autogenerated kernel key: 9d3e17b0bf0811710e70d91c759d1159edd48595'
+[    1.039720] Demotion targets for Node 0: null
+[    1.040886] Btrfs loaded, zoned=no, fsverity=no
+[    1.043119] modprobe (95) used greatest stack depth: 12416 bytes left
+[    1.044796] modprobe (96) used greatest stack depth: 12224 bytes left
+[    1.046532] modprobe (99) used greatest stack depth: 11936 bytes left
+[    1.050575] Key type encrypted registered
+[    1.051406] ima: No TPM chip found, activating TPM-bypass!
+[    1.052478] ima: Allocated hash algorithm: sha256
+[    1.053410] ima: No architecture policies found
+[    1.054278] evm: Initialising EVM extended attributes:
+[    1.055267] evm: security.selinux
+[    1.055910] evm: security.SMACK64 (disabled)
+[    1.056749] evm: security.SMACK64EXEC (disabled)
+[    1.057643] evm: security.SMACK64TRANSMUTE (disabled)
+[    1.058624] evm: security.SMACK64MMAP (disabled)
+[    1.059531] evm: security.apparmor (disabled)
+[    1.060407] evm: security.ima
+[    1.060964] evm: security.capability
+[    1.061694] evm: HMAC attrs: 0x1
+[    1.062414] PM:   Magic number: 11:198:874
+[    1.063255] netconsole: network logging started
+[    1.064285] clk: Disabling unused clocks
+[    1.195265] ata1: SATA link down (SStatus 0 SControl 300)
+[    1.196495] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    1.197683] ata2: SATA link down (SStatus 0 SControl 300)
+[    1.198905] ata5: SATA link down (SStatus 0 SControl 300)
+[    1.200141] ata4: SATA link down (SStatus 0 SControl 300)
+[    1.201279] ata6: SATA link down (SStatus 0 SControl 300)
+[    1.202200] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    1.202919] ata3.00: applying bridge limits
+[    1.203633] ata3.00: configured for UDMA/100
+[    1.204608] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    1.215808] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    1.228396] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    1.235786] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[    1.237111] Freeing unused kernel image (initmem) memory: 2884K
+[    1.238031] Write protecting the kernel read-only data: 28672k
+[    1.239164] Freeing unused kernel image (text/rodata gap) memory: 828K
+[    1.240279] Freeing unused kernel image (rodata/data gap) memory: 456K
+[    1.271738] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    1.276262] Run /init as init process
+[    1.290767] systemd[1]: Successfully made /usr/ read-only.
+[!p]104[?7h[    1.292063] systemd[1]: systemd 257.13 running in system mode (+PAM +AUDIT +SELINUX -APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT +GNUTLS +OPENSSL +ACL +BLKID +CURL -ELFUTILS -FIDO2 -IDN2 -IDN -IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY -P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -BTF +XKBCOMMON +UTMP +SYSVINIT +LIBARCHIVE)
+[    1.296707] systemd[1]: Detected virtualization kvm.
+[    1.297494] systemd[1]: Detected architecture x86-64.
+[    1.298242] systemd[1]: Running in initrd.
+Booting initrd of symfonOS (Rolling) dracut-107 (Initramfs).
+[    1.300615] systemd[1]: No hostname configured, using default hostname.
+[    1.301624] systemd[1]: Hostname set to <localhost>.
+[    1.302463] systemd[1]: Initializing machine ID from random generator.
+[    1.320886] mkdir (123) used greatest stack depth: 11728 bytes left
+[    1.322105] systemd-debug-g (112) used greatest stack depth: 11648 bytes left
+[    1.343057] systemd[1]: Queued start job for default target Initrd Default Target.
+[    1.352595] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Started Dispatch Password Requests to Console Directory Watch.
+[    1.355337] systemd[1]: Expecting device /dev/mapper/live-rw...
+         Expecting device /dev/mapper/live-rw...
+[    1.357222] systemd[1]: Reached target Initrd /usr File System.
+[  OK  ] Reached target Initrd /usr File System.
+[    1.359256] systemd[1]: Reached target Path Units.
+[  OK  ] Reached target Path Units.
+[    1.360965] systemd[1]: Reached target Slice Units.
+[  OK  ] Reached target Slice Units.
+[    1.362717] systemd[1]: Reached target Swaps.
+[  OK  ] Reached target Swaps.
+[    1.364310] systemd[1]: Reached target Timer Units.
+[  OK  ] Reached target Timer Units.
+[    1.366074] systemd[1]: Listening on Journal Socket (/dev/log).
+[  OK  ] Listening on Journal Socket (/dev/log).
+[    1.368156] systemd[1]: Listening on Journal Sockets.
+[  OK  ] Listening on Journal Sockets.
+[    1.369977] systemd[1]: Listening on udev Control Socket.
+[  OK  ] Listening on udev Control Socket.
+[    1.371974] systemd[1]: Listening on udev Kernel Socket.
+[  OK  ] Listening on udev Kernel Socket.
+[    1.373840] systemd[1]: Reached target Socket Units.
+[  OK  ] Reached target Socket Units.
+[    1.376281] systemd[1]: Starting Create List of Static Device Nodes...
+         Starting Create List of Static Device Nodes...
+[    1.378436] systemd[1]: Check battery level during early boot skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/class/power_supply
+[    1.380277] systemd[1]: Reached target Initrd Root Device.
+[  OK  ] Reached target Initrd Root Device.
+[    1.387249] systemd[1]: Starting Journal Service...
+         Starting Journal Service...
+[    1.389372] systemd[1]: Starting Load Kernel Modules...
+         Starting Load Kernel Modules...
+[    1.391598] systemd[1]: TPM PCR Barrier (initrd) skipped, unmet condition check ConditionSecurity=measured-uki
+[    1.393123] systemd[1]: Reached target Local Encrypted Volumes.
+[  OK  ] Reached target Local Encrypted Volumes.
+[    1.395857] systemd[1]: Starting Virtual Console Setup...
+         Starting Virtual Console Setup...
+[    1.398618] systemd[1]: Finished Create List of Static Device Nodes.
+[    1.399271] systemd-journald[162]: Collecting audit messages is disabled.
+[  OK  ] Finished Create List of Static Device Nodes.
+[    1.402603] systemd[1]: Finished Load Kernel Modules.
+[  OK  ] Finished Load Kernel Modules.
+[    1.405436] systemd[1]: Starting Apply Kernel Variables...
+         Starting Apply Kernel Variables...
+[    1.215574] systemd-modules-l[    1.409284] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+oad[163]: Module 'pkcs8_key_pars[    1.410933] systemd[1]: Started Journal Service.
+er' is built in
+         Starting Create Static Device Nodes in /dev gracefully...
+[  OK  ] Started Journal Service.
+[    1.424566] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input5
+[  OK  ] Finished Create Static Device Nodes in /dev gracefully.
+[    1.226339] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+[  OK  ] Finished Virtual Console Setup.
+[    1.286657] systemd[1]: Finished Virtual Console Setup.
+         Starting dracut ask for additional cmdline parameters...
+[    1.288831] systemd[1]: Starting dracut ask for additional cmdline parameters...
+[    1.291698] systemd[1]: Starting Create Static Device Nodes in /dev...
+         Starting Create Static Device Nodes in /dev...
+[    1.304368] systemd[1]: Finished Create Static Device Nodes in /dev.
+[    1.304526] systemd-sysctl[170]: [0;1;38:5:185mCouldn't write '0' to 'vm/unprivileged_userfaultfd', ignoring: No such file or directory
+[  OK  ] Finished Create Static Device Nodes in /dev.
+[    1.305082] systemd[1]: Reached target Preparation for Local File Systems.
+[  OK  ] Reached target Preparation for Local File Systems.
+[    1.305450] systemd[1]: Reached target Local File Systems.
+[  OK  ] Reached target Local File Systems.
+         Starting Create System Files and Directories...
+[    1.307038] systemd[1]: Starting Create System Files and Directories...
+[  OK  ] Finished Apply Kernel Variables.
+[    1.316225] systemd[1]: Finished Apply Kernel Variables.
+[  OK  ] Finished dracut ask for additional cmdline parameters.
+[    1.318730] systemd[1]: Finished dracut ask for additional cmdline parameters.
+[    1.321670] systemd[1]: Starting dracut cmdline hook...
+         Starting dracut cmdline hook...
+[    1.324991] systemd-tmpfiles[189]: /usr/lib/tmpfiles.d/var.conf:14: Duplicate line for path "/var/log", ignoring.
+[  OK  ] Finished Create System Files and Directories.
+[    1.329224] systemd[1]: Finished Create System Files and Directories.
+[    1.334527] dracut-cmdline[198]: dracut-107
+[    1.336741] dracut-cmdline[198]: Using kernel command line parameters:  rd.driver.pre=btrfs   root=live:CDLABEL=SYMFONOS rd.live.image console=ttyS0,115200 systemd.journald.forward_to_console=1 enforcing=1 systemd.mask=auditd.service systemd.mask=audit-rules.service sysctl.kernel.printk_ratelimit=0 audit_backlog_limit=8192
+[    1.364926] dracut-cmdline[198]: root was live:CDLABEL=SYMFONOS, is now live:/dev/disk/by-label/SYMFONOS
+[  OK  ] Finished dracut cmdline hook.
+[    1.376785] systemd[1]: Finished dracut cmdline hook.
+         Starting dracut pre-udev hook...
+[    1.379716] systemd[1]: Starting dracut pre-udev hook...
+[    1.409765] systemd[1]: Finished dracut pre-udev hook.
+[  OK  ] Finished dracut pre-udev hook.
+         Starting Rule-based Manager for Device Events and Files...
+[    1.412954] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+[    1.429902] systemd-udevd[324]: Using default interface naming scheme 'v257'.
+[  OK  ] Started Rule-based Manager for Device Events and Files.
+[    1.431860] systemd[1]: Started Rule-based Manager for Device Events and Files.
+         Starting dracut pre-trigger hook...
+[    1.435350] systemd[1]: Starting dracut pre-trigger hook...
+[  OK  ] Finished dracut pre-trigger hook.
+[    1.452242] systemd[1]: Finished dracut pre-trigger hook.
+         Starting Coldplug All udev Devices...
+[    1.455108] systemd[1]: Starting Coldplug All udev Devices...
+[    1.493169] systemd[1]: Finished Coldplug All udev Devices.
+[  OK  ] Finished Coldplug All udev Devices.
+[  OK  ] Reached target System Initialization.
+[    1.496519] systemd[1]: Reached target System Initialization.
+[    1.498729] systemd[1]: Reached target Basic System.
+[  OK  ] Reached target Basic System.
+[    1.501783] systemd[1]: System is tainted: unmerged-bin
+         Starting dracut initqueue hook...
+[    1.505498] systemd[1]: Starting dracut initqueue hook...
+[    1.550813] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+[  OK  ] Stopped Virtual Console Setup.
+         Stopping Virtual Console Setup...
+[    1.554596] systemd[1]: Stopped Virtual Console Setup.
+         Starting Virtual Console Setup...
+[    1.559169] systemd[1]: Stopping Virtual Console Setup...
+[    1.560536] systemd[1]: Starting Virtual Console Setup...
+[    1.805692] loop0: detected capacity change from 0 to 3431056
+[    1.651729] systemd[1]: Reload requested from client PID 453 ('systemctl') (unit dracut-initqueue.service)...
+[    1.668604] systemd[1]: Reloading...
+[    1.699741] systemd[1]: Reloading finished in 47 ms.
+[    1.700785] systemd[1]: Unnecessary job was removed for /dev/mapper/live-rw.
+[  OK  ] Finished Virtual Console Setup.
+[    1.716294] systemd[1]: Finished Virtual Console Setup.
+[  OK  ] Finished dracut initqueue hook.
+[    1.723171] systemd[1]: Finished dracut initqueue hook.
+[  OK  ] Reached target Preparation for Remote File Systems.
+[    1.724879] systemd[1]: Reached target Preparation for Remote File Systems.
+[  OK  ] Reached target Remote Encrypted Volumes.
+[  OK  ] Reached target Remote File Systems.
+[    1.729143] systemd[1]: Reached target Remote Encrypted Volumes.
+         Starting dracut pre-mount hook...
+[    1.731472] systemd[1]: Reached target Remote File Systems.
+[    1.732648] systemd[1]: Starting dracut pre-mount hook...
+[  OK  ] Finished dracut pre-mount hook.
+[    1.748509] systemd[1]: Finished dracut pre-mount hook.
+[    2.206052] systemd[1]: run-initramfs-squashfs.mount: Deactivated successfully.
+         Mounting /sysroot...
+[    2.207915] systemd[1]: Mounting /sysroot...
+[  OK  ] Mounted /sysroot.
+[    2.219538] systemd[1]: Mounted /sysroot.
+[    2.221262] systemd[1]: Reached target Initrd Root File System.
+[  OK  ] Reached target Initrd Root File System.
+         Starting Mountpoints Configured in the Real Root...
+[    2.223733] systemd[1]: Starting Mountpoints Configured in the Real Root...
+[    2.263270] systemd[1]: initrd-parse-etc.service: Deactivated successfully.
+[    2.263385] systemd[1]: Finished Mountpoints Configured in the Real Root.
+[  OK  ] Finished Mountpoints Configured in the Real Root.
+[  OK  ] Reached target Initrd File Systems.
+[    2.267325] systemd[1]: Reached target Initrd File Systems.
+[  OK  ] Reached target Initrd Default Target.
+[    2.269520] systemd[1]: Reached target Initrd Default Target.
+         Starting dracut mount hook...
+[    2.272322] systemd[1]: Starting dracut mount hook...
+[    2.489748] dracut-mount (536) used greatest stack depth: 11368 bytes left
+[  OK  ] Finished dracut mount hook.
+[    2.297924] systemd[1]: Finished dracut mount hook.
+         Starting dracut pre-pivot and cleanup hook...
+[    2.301406] systemd[1]: Starting dracut pre-pivot and cleanup hook...
+[  OK  ] Finished dracut pre-pivot and cleanup hook.
+[    2.316553] systemd[1]: Finished dracut pre-pivot and cleanup hook.
+         Starting Cleaning Up and Shutting Down Daemons...
+[    2.320649] systemd[1]: Starting Cleaning Up and Shutting Down Daemons...
+[  OK  ] Stopped target Remote Encrypted Volumes.
+[    2.334400] systemd[1]: Stopped target Remote Encrypted Volumes.
+[  OK  ] Stopped target Timer Units.
+[    2.337694] systemd[1]: Stopped target Timer Units.
+[  OK  ] Stopped dracut pre-pivot and cleanup hook.
+[    2.339822] systemd[1]: dracut-pre-pivot.service: Deactivated successfully.
+[  OK  ] Stopped target Initrd Default Target.
+[    2.342249] systemd[1]: Stopped dracut pre-pivot and cleanup hook.
+[  OK  ] Stopped target Basic System.
+[  OK  ] Stopped target Initrd Root Device.
+[    2.344364] systemd[1]: Stopped target Initrd Default Target.
+[  OK  ] Stopped target Initrd /usr File System.
+[  OK  ] Stopped target Path Units.
+[    2.347676] systemd[1]: Stopped target Basic System.
+[  OK  ] Stopped target Remote File Systems.
+[  OK  ] Stopped target Preparation for Remote File Systems.
+[    2.352130] systemd[1]: Stopped target Initrd Root Device.
+[  OK  ] Stopped target Slice Units.
+[  OK  ] Stopped target Socket Units.
+[  OK  ] Stopped target System Initialization.
+[  OK  ] Stopped target Swaps.
+[  OK  ] Stopped dracut mount hook.
+[  OK  ] Stopped dracut pre-mount hook.
+[  OK  ] Stopped target Local Encrypted Volumes.
+[  OK  ] Stopped Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Stopped dracut initqueue hook.
+[  OK  ] Stopped Apply Kernel Variables.
+[  OK  ] Stopped Load Kernel Modules.
+[  OK  ] Stopped Create System Files and Directories.
+[  OK  ] Stopped target Local File Systems.
+[  OK  ] Stopped target Preparation for Local File Systems.
+[  OK  ] Stopped Coldplug All udev Devices.
+[  OK  ] Stopped dracut pre-trigger hook.
+         Stopping Rule-based Manager for Device Events and Files...
+[    2.354189] systemd[1]: Stopped target Initrd /usr File System.
+[  OK  ] Finished Cleaning Up and Shutting Down Daemons.
+[    2.376245] systemd[1]: Stopped target Path Units.
+[    2.377293] systemd[1]: Stopped target Remote File Systems.
+[    2.378386] systemd[1]: Stopped target Preparation for Remote File Systems.
+[    2.379700] systemd[1]: Stopped target Slice Units.
+[    2.380809] systemd[1]: Stopped target Socket Units.
+[    2.381859] systemd[1]: Stopped target System Initialization.
+[  OK  ] Stopped Rule-based Manager for Device Events and Files.
+[    2.384335] systemd[1]: Stopped target Swaps.
+[  OK  ] Closed udev Control Socket.
+[  OK  ] Closed udev Kernel Socket.
+[  OK  ] Stopped dracut pre-udev hook.
+[  OK  ] Stopped dracut cmdline hook.
+[  OK  ] Stopped dracut ask for additional cmdline parameters.
+         Starting Cleanup udev Database...
+[  OK  ] Stopped Create Static Device Nodes in /dev.
+[  OK  ] Stopped Create Static Device Nodes in /dev gracefully.
+[  OK  ] Stopped Create List of Static Device Nodes.
+[  OK  ] Stopped Virtual Console Setup.
+[    2.386172] systemd[1]: dracut-mount.service: Deactivated successfully.
+[    2.396604] systemd[1]: Stopped dracut mount hook.
+[    2.397584] systemd[1]: dracut-pre-mount.service: Deactivated successfully.
+[    2.398846] systemd[1]: Stopped dracut pre-mount hook.
+[    2.399843] systemd[1]: Stopped target Local Encrypted Volumes.
+[    2.400978] systemd[1]: systemd-ask-password-console.path: Deactivated successfully.
+[    2.402417] systemd[1]: Stopped Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Finished Cleanup udev Database.
+[  OK  ] Reached target Switch Root.
+[    2.404925] systemd[1]: dracut-initqueue.service: Deactivated successfully.
+         Starting Switch Root...
+[    2.407942] systemd[1]: Stopped dracut initqueue hook.
+[    2.409031] systemd[1]: systemd-sysctl.service: Deactivated successfully.
+[    2.410304] systemd[1]: Stopped Apply Kernel Variables.
+[    2.411296] systemd[1]: systemd-modules-load.service: Deactivated successfully.
+[    2.412621] systemd[1]: Stopped Load Kernel Modules.
+[    2.413596] systemd[1]: systemd-tmpfiles-setup.service: Deactivated successfully.
+[    2.414955] systemd[1]: Stopped Create System Files and Directories.
+[    2.416226] systemd[1]: Stopped target Local File Systems.
+[    2.417589] systemd[1]: Stopped target Preparation for Local File Systems.
+[    2.419000] systemd[1]: systemd-udev-trigger.service: Deactivated successfully.
+[    2.420509] systemd[1]: Stopped Coldplug All udev Devices.
+[    2.421551] systemd[1]: dracut-pre-trigger.service: Deactivated successfully.
+[    2.422818] systemd[1]: Stopped dracut pre-trigger hook.
+[    2.423844] systemd[1]: Stopping Rule-based Manager for Device Events and Files...
+[    2.425368] systemd[1]: initrd-cleanup.service: Deactivated successfully.
+[    2.426612] systemd[1]: Finished Cleaning Up and Shutting Down Daemons.
+[    2.427839] systemd[1]: systemd-udevd.service: Deactivated successfully.
+[    2.429114] systemd[1]: Stopped Rule-based Manager for Device Events and Files.
+[    2.430461] systemd[1]: systemd-udevd-control.socket: Deactivated successfully.
+[    2.431787] systemd[1]: Closed udev Control Socket.
+[    2.432729] systemd[1]: systemd-udevd-kernel.socket: Deactivated successfully.
+[    2.434071] systemd[1]: Closed udev Kernel Socket.
+[    2.434969] systemd[1]: dracut-pre-udev.service: Deactivated successfully.
+[    2.436250] systemd[1]: Stopped dracut pre-udev hook.
+[    2.437247] systemd[1]: dracut-cmdline.service: Deactivated successfully.
+[    2.438522] systemd[1]: Stopped dracut cmdline hook.
+[    2.439492] systemd[1]: dracut-cmdline-ask.service: Deactivated successfully.
+[    2.440777] systemd[1]: Stopped dracut ask for additional cmdline parameters.
+[    2.442088] systemd[1]: Starting Cleanup udev Database...
+[    2.443483] systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+[    2.638571] systemd-journald[162]: Received SIGTERM from PID 1 (systemd).
+[    2.446572] systemd[1]: Stopped Create Static Device Nodes in /dev.
+[    2.447938] systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+[    2.449523] systemd[1]: Stopped Create Static Device Nodes in /dev gracefully.
+[    2.450791] systemd[1]: kmod-static-nodes.service: Deactivated successfully.
+[    2.452041] systemd[1]: Stopped Create List of Static Device Nodes.
+[    2.453196] systemd[1]: systemd-vconsole-setup.service: Deactivated successfully.
+[    3.242082] SELinux:  Permission firmware_load in class system not defined in policy.
+[    3.243607] SELinux:  Permission kexec_image_load in class system not defined in policy.
+[    3.244751] SELinux:  Permission kexec_initramfs_load in class system not defined in policy.
+[    3.245971] SELinux:  Permission policy_load in class system not defined in policy.
+[    3.247056] SELinux:  Permission x509_certificate_load in class system not defined in policy.
+[    3.248295] SELinux:  Permission watch_mountns in class file not defined in policy.
+[    3.249380] SELinux:  Permission watch_mountns in class dir not defined in policy.
+[    3.250477] SELinux:  Permission watch_mountns in class lnk_file not defined in policy.
+[    3.251611] SELinux:  Permission watch_mountns in class chr_file not defined in policy.
+[    3.252741] SELinux:  Permission watch_mountns in class blk_file not defined in policy.
+[    3.253872] SELinux:  Permission watch_mountns in class sock_file not defined in policy.
+[    3.255022] SELinux:  Permission watch_mountns in class fifo_file not defined in policy.
+[    3.256202] SELinux:  Permission watch_mountns in class anon_inode not defined in policy.
+[    3.257359] SELinux:  Permission allowed in class io_uring not defined in policy.
+[    3.258434] SELinux: the above unknown classes and permissions will be allowed
+[    3.260975] SELinux:  policy capability network_peer_controls=1
+[    3.261859] SELinux:  policy capability open_perms=1
+[    3.262598] SELinux:  policy capability extended_socket_class=1
+[    3.263454] SELinux:  policy capability always_check_network=0
+[    3.264295] SELinux:  policy capability cgroup_seclabel=1
+[    3.265049] SELinux:  policy capability nnp_nosuid_transition=1
+[    3.265908] SELinux:  policy capability genfs_seclabel_symlinks=0
+[    3.266788] SELinux:  policy capability ioctl_skip_cloexec=0
+[    3.267604] SELinux:  policy capability userspace_initial_context=0
+[    3.268498] SELinux:  policy capability netlink_xperm=0
+[    3.269251] SELinux:  policy capability netif_wildcard=0
+[    3.270033] SELinux:  policy capability genfs_seclabel_wildcard=0
+[    3.270911] SELinux:  policy capability functionfs_seclabel=0
+[    3.287066] audit: type=1403 audit(1798876354.429:2): auid=4294967295 ses=4294967295 lsm=selinux res=1
+[    3.287701] systemd[1]: Successfully loaded SELinux policy in 108.447ms.
+[    3.434528] systemd[1]: Relabeled /dev/, /dev/shm/, /run/ in 3.931ms.
+[!p]104[?7h[    3.449021] systemd[1]: systemd 257.13 running in system mode (+PAM +AUDIT +SELINUX -APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT +GNUTLS +OPENSSL +ACL +BLKID +CURL -ELFUTILS -FIDO2 -IDN2 -IDN -IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY -P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -BTF +XKBCOMMON +UTMP +SYSVINIT +LIBARCHIVE)
+[    3.453661] systemd[1]: Detected virtualization kvm.
+[    3.454409] systemd[1]: Detected architecture x86-64.
+
+Welcome to symfonOS (Rolling)!
+
+[    3.485962] systemd[1]: Hostname set to <symfonos>.
+[    3.487478] systemd[1]: Initializing machine ID from random generator.
+[    3.488457] evm: overlay not supported
+[    6.498460] flatpak (570) used greatest stack depth: 11008 bytes left
+[    6.823082] systemd[1]: initrd-switch-root.service: Deactivated successfully.
+[    6.824324] systemd[1]: Stopped Switch Root.
+[  OK  ] Stopped Switch Root.
+[    6.826368] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+[    6.827873] systemd[1]: Created slice Slice /system/getty.
+[  OK  ] Created slice Slice /system/getty.
+[    6.829872] systemd[1]: Created slice Slice /system/modprobe.
+[  OK  ] Created slice Slice /system/modprobe.
+[    6.831927] systemd[1]: Created slice Slice /system/serial-getty.
+[  OK  ] Created slice Slice /system/serial-getty.
+[    6.834017] systemd[1]: Created slice User and Session Slice.
+[  OK  ] Created slice User and Session Slice.
+[    6.836079] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Started Dispatch Password Requests to Console Directory Watch.
+[    6.838590] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+[  OK  ] Started Forward Password Requests to Wall Directory Watch.
+[    6.841234] systemd[1]: Set up automount Arbitrary Executable File Formats File System Automount Point.
+[  OK  ] Set up automount Arbitrary Executa…ormats File System Automount Point.
+[    6.843989] systemd[1]: Expecting device /dev/ttyS0...
+         Expecting device /dev/ttyS0...
+[    6.845508] systemd[1]: Reached target Local Encrypted Volumes.
+[  OK  ] Reached target Local Encrypted Volumes.
+[    6.847385] systemd[1]: Stopped target Switch Root.
+[  OK  ] Stopped target Switch Root.
+[    6.848914] systemd[1]: Stopped target Initrd File Systems.
+[  OK  ] Stopped target Initrd File Systems.
+[    6.850677] systemd[1]: Stopped target Initrd Root File System.
+[  OK  ] Stopped target Initrd Root File System.
+[    6.852526] systemd[1]: Reached target Local Integrity Protected Volumes.
+[  OK  ] Reached target Local Integrity Protected Volumes.
+[    6.854635] systemd[1]: Reached target User and Group Name Lookups.
+[  OK  ] Reached target User and Group Name Lookups.
+[    6.856613] systemd[1]: Reached target Remote Encrypted Volumes.
+[  OK  ] Reached target Remote Encrypted Volumes.
+[    6.858492] systemd[1]: Reached target Remote File Systems.
+[  OK  ] Reached target Remote File Systems.
+[    6.860255] systemd[1]: Reached target Remote Verity Protected Volumes.
+[  OK  ] Reached target Remote Verity Protected Volumes.
+[    6.862299] systemd[1]: Reached target Slice Units.
+[  OK  ] Reached target Slice Units.
+[    6.863825] systemd[1]: Reached target Swaps.
+[  OK  ] Reached target Swaps.
+[    6.865260] systemd[1]: Reached target Local Verity Protected Volumes.
+[  OK  ] Reached target Local Verity Protected Volumes.
+[    6.869629] systemd[1]: Listening on Process Core Dump Socket.
+[  OK  ] Listening on Process Core Dump Socket.
+[    6.871954] systemd[1]: Listening on Credential Encryption/Decryption.
+[  OK  ] Listening on Credential Encryption/Decryption.
+[    6.874112] systemd[1]: Listening on initctl Compatibility Named Pipe.
+[  OK  ] Listening on initctl Compatibility Named Pipe.
+[    6.877486] systemd[1]: Listening on Journal Audit Socket.
+[  OK  ] Listening on Journal Audit Socket.
+[    6.879464] systemd[1]: Listening on DDI File System Mounter Socket.
+[  OK  ] Listening on DDI File System Mounter Socket.
+[    6.881684] systemd[1]: Listening on Namespace Resource Manager Socket.
+[  OK  ] Listening on Namespace Resource Manager Socket.
+[    6.883929] systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+[  OK  ] Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+[    6.886254] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-uki
+[    6.887569] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+[    6.889912] systemd[1]: Listening on udev Control Socket.
+[  OK  ] Listening on udev Control Socket.
+[    6.891847] systemd[1]: Listening on udev Kernel Socket.
+[  OK  ] Listening on udev Kernel Socket.
+[    6.909725] systemd[1]: Mounting Huge Pages File System...
+         Mounting Huge Pages File System...
+[    6.912147] systemd[1]: Mounting POSIX Message Queue File System...
+         Mounting POSIX Message Queue File System...
+[    6.922437] systemd[1]: Mounting Kernel Debug File System...
+         Mounting Kernel Debug File System...
+[    6.925055] systemd[1]: Mounting Kernel Trace File System...
+         Mounting Kernel Trace File System...
+[    6.930402] systemd[1]: Mounting Temporary Directory /tmp...
+         Mounting Temporary Directory /tmp...
+[    6.944166] systemd[1]: Starting Create List of Static Device Nodes...
+         Starting Create List of Static Device Nodes...
+[    6.946734] systemd[1]: Starting Load Kernel Module configfs...
+         Starting Load Kernel Module configfs...
+[    6.948860] systemd[1]: Starting Load Kernel Module dm_mod...
+         Starting Load Kernel Module dm_mod...
+[    6.951406] systemd[1]: Starting Load Kernel Module drm...
+         Starting Load Kernel Module drm...
+[    6.953664] systemd[1]: Starting Load Kernel Module efi_pstore...
+         Starting Load Kernel Module efi_pstore...
+[    6.956067] systemd[1]: Starting Load Kernel Module fuse...
+         Starting Load Kernel Module fuse...
+[    6.958634] systemd[1]: Starting Load Kernel Module loop...
+         Starting Load Kernel Module loop...
+[    6.960744] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[    6.964963] systemd[1]: Starting Journal Service...
+         Starting Journal Service...
+[    6.985200] fuse: init (API version 7.45)
+[    6.992754] systemd[1]: Starting Load Kernel Modules...
+         Starting Load Kernel Modules...
+[    6.994577] systemd[1]: TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[    6.996876] systemd[1]: Starting Remount Root and Kernel File Systems...
+         Starting Remount Root and Kernel File Systems...
+[    6.999119] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[    7.005689] systemd[1]: Starting Load udev Rules from Credentials...
+         Starting Load udev Rules from Credentials...
+[    7.008266] systemd[1]: Starting Coldplug All udev Devices...
+         Starting Coldplug All udev Devices...
+[    7.012406] systemd[1]: Mounted Huge Pages File System.
+[  OK  ] Mounted Huge Pages File System.
+[    7.014571] systemd[1]: Mounted POSIX Message Queue File System.
+[  OK  ] Mounted POSIX Message Queue File System.
+[    7.016513] systemd[1]: Mounted Kernel Debug File System.
+[  OK  ] Mounted Kernel Debug File System.
+[    7.018285] systemd[1]: Mounted Kernel Trace File System.
+[  OK  ] Mounted Kernel Trace File System.
+[    7.020019] systemd[1]: Mounted Temporary Directory /tmp.
+[  OK  ] Mounted Temporary Directory /tmp.
+[    7.021917] systemd[1]: Finished Create List of Static Device Nodes.
+[  OK  ] Finished Create List of Static Device Nodes.
+[    7.024064] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[    7.025700] systemd[1]: Finished Load Kernel Module configfs.
+[  OK  ] Finished Load Kernel Module configfs.
+[    7.027769] systemd[1]: modprobe@dm_mod.service: Deactivated successfully.
+[    7.028923] systemd[1]: Finished Load Kernel Module dm_mod.
+[  OK  ] Finished Load Kernel Module dm_mod.
+[    7.030987] systemd[1]: modprobe@drm.service: Deactivated successfully.
+[    7.032116] systemd[1]: Finished Load Kernel Module drm.
+[  OK  ] Finished Load Kernel Module drm.
+[    7.033987] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[    7.035118] systemd[1]: Finished Load Kernel Module efi_pstore.
+[  OK  ] Finished Load Kernel Module efi_pstore.
+[    7.037115] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[    7.038168] systemd[1]: Finished Load Kernel Module fuse.
+[  OK  ] Finished Load Kernel Module fuse.
+[    7.040064] systemd[1]: modprobe@loop.service: Deactivated successfully.
+[    7.041163] systemd[1]: Finished Load Kernel Module loop.
+[  OK  ] Finished Load Kernel Module loop.
+[    7.043747] systemd[1]: Mounting FUSE Control File System...
+         Mounting FUSE Control File System...
+[    7.047030] systemd[1]: Mounting Kernel Configuration File System...
+         Mounting Kernel Configuration File System...
+[    7.071693] systemd[1]: Repartition Root Disk skipped, no trigger condition checks were met.
+[    7.073725] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+         Starting Create Static Device Nodes in /dev gracefully...
+[    7.101441] systemd-journald[606]: Collecting audit messages is enabled.
+[    7.105357] systemd[1]: Finished Remount Root and Kernel File Systems.
+[    6.912133] systemd[1]: Queued start job for default target Graphical Interface.
+[  OK  ] Finished Remount Root and Kernel File Systems.
+[    6.915695] s[    7.108947] systemd[1]: Started Journal Service.
+ystemd[1]: systemd-journald.service: Deactivated successfully.
+[  OK  [[    7.110837] audit: type=1130 audit(1798876358.251:3): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-remount-fs comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+0m] Started Journal Service.
+[    7.115013] audit: type=1130 audit(1798876358.257:4): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-journald comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    6.922194] systemd-modules-load[609]: Module 'pkcs8_key_parser' is built in
+[  OK  ] Finished Load Kernel Modules.
+[    7.120027] audit: type=1130 audit(1798876358.262:5): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-modules-load comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    6.926960] systemd[1]: Finished Load Kernel Modules.
+[  OK  ] Mounted FUSE Control File System.
+[  OK  ] Mounted Kernel Configuration File System.
+[    6.931675] systemd[1]: Mounted FUSE Control File System.
+[    6.933758] systemd[1]: Mounted Kernel Configuration File System.
+[  OK  [[    7.129550] audit: type=1130 audit(1798876358.272:6): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-udev-load-credentials comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+0m] Finished Load udev Rules from Credentials.
+[    6.936327] systemd[1]: Finished Load udev Rules from Credentials.
+         Starting Rebuild Hardware Database...
+[    6.956949] systemd[1]: Starting Rebuild Hardware Database...
+         Starting Flush Journal to Persistent Storage...
+[    6.959965] systemd[1]: Starting Flush Journal to Persistent Storage...
+         Starting Load/Save OS Random Seed...
+[    6.964966] systemd[1]: Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[    6.967311] systemd[1]: Starting Load/Save OS Random Seed...
+[    6.969870] systemd[1]: Starting Apply Kernel Variables...
+         Starting Apply Kernel Variables...
+[  OK  ] Finished Coldplug All udev Devices.
+[    6.972249] s[    7.167932] audit: type=1130 audit(1798876358.310:7): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-udev-trigger comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[    6.979491] systemd[1]: Finished Coldplug All udev Devices.
+[    7.222826] systemd-journald[606]: Received client request to flush runtime journal.
+[    7.064869] systemd-random-seed[639]: Kernel entropy pool is not initialized yet, waiting until it is.
+[  OK  ] Finished Flush Journal to Persistent Storage.
+[    7.261356] audit: type=1130 audit(1798876358.404:8): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-journal-flush comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    7.068239] systemd[1]: Finished Flush Journal to Persistent Storage.
+[    7.101404] systemd-sysctl[640]: [0;1;38:5:185mCouldn't write '0' to 'vm/unprivileged_userfaultfd', ignoring: No such file or directory
+[    7.104322] systemd[1]: Finished Apply Kernel Variables.
+[  OK  ] Finished Apply Kernel Variables.
+[    7.299558] audit: type=1130 audit(1798876358.442:9): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-sysctl comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    7.150237] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+[  OK  ] Finished Create Static Device Nodes in /dev gracefully.
+[    7.346165] audit: type=1130 audit(1798876358.488:10): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-tmpfiles-setup-dev-early comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+         Starting Create System Users...
+[    7.154494] systemd[1]: Starting Create System Users...
+[    7.404762] audit: type=1334 audit(1798876358.547:11): prog-id=21 op=LOAD
+[    7.406005] audit: type=1334 audit(1798876358.547:12): prog-id=22 op=LOAD
+[    7.407289] audit: type=1334 audit(1798876358.547:13): prog-id=23 op=LOAD
+         Starting Namespace Resource Manager...
+[    7.214087] systemd[1]: Starting Namespace Resource Manager...
+[    7.271219] systemd-nsresourced[650]: Not setting up BPF subsystem, as functionality has been disabled at compile time.
+[    7.273488] systemd[1]: Started Namespace Resource Manager.
+[  OK  ] Started Namespace Resource Manager.
+[    7.468952] audit: type=1130 audit(1798876358.611:14): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-nsresourced comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[  OK  ] Finished Create System Users.
+[    7.298533] systemd[1]: Finished Create System Users.
+[    7.493884] audit: type=1130 audit(1798876358.635:15): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-sysusers comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    7.497592] audit: type=1334 audit(1798876358.636:16): prog-id=24 op=LOAD
+[    7.497595] audit: type=1334 audit(1798876358.637:17): prog-id=25 op=LOAD
+[    7.497597] audit: type=1334 audit(1798876358.637:18): prog-id=26 op=LOAD
+[    7.301826] systemd[1]: Starting Userspace Out-Of-Memory (OOM) Killer...
+         Starting Userspace Out-Of-Memory (OOM) Killer...
+[    7.505266] audit: type=1334 audit(1798876358.647:19): prog-id=27 op=LOAD
+         Starting Network Name Resolution...
+[    7.312634] systemd[1]: Starting Network Name Resolution...
+[    7.510617] audit: type=1334 audit(1798876358.651:20): prog-id=28 op=LOAD
+         Starting Network Time Synchronization...
+[    7.319164] systemd[1]: Starting Network Time Synchronization...
+         Starting Create Static Device Nodes in /dev...
+[    7.325077] systemd[1]: Starting Create Static Device Nodes in /dev...
+[    7.533238] random: crng init done
+[    7.341932] systemd[1]: Finished Load/Save OS Random Seed.
+[  OK  ] Finished Load/Save OS Random Seed.
+[    7.537929] audit: type=1130 audit(1798876358.680:21): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-random-seed comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[  OK  ] Finished Create Static Device Nodes in /dev.
+[    7.359166] systemd[1]: Finished Create Static Device Nodes in /dev.
+[  OK  ] Reached target Preparation for Local File Systems.
+[    7.363871] systemd[1]: Reached target Preparation for Local File Systems.
+[    7.558493] audit: type=1130 audit(1798876358.697:22): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-tmpfiles-setup-dev comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    7.384765] systemd-oomd[658]: [0;1;38:5:185mNo swap; memory pressure usage will be degraded
+[  OK  ] Started Userspace Out-Of-Memory (OOM) Killer.
+[  OK  ] Started Network Time Synchronization.
+[    7.583220] audit: type=1130 audit(1798876358.724:23): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-oomd comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    7.587696] audit: type=1130 audit(1798876358.730:24): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-timesyncd comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    7.386860] systemd[1]: Started Userspace Out-Of-Memory (OOM) Killer.
+[    7.398345] systemd[1]: Started Network Time Synchronization.
+[    7.398458] systemd[1]: Reached target System Time Set.
+[  OK  ] Reached target System Time Set.
+[    7.524422] systemd-resolved[659]: Positive Trust Anchors:
+[    7.525584] systemd-resolved[659]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[    7.527474] systemd-resolved[659]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[    7.529301] systemd-resolved[659]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa resolver.arpa corp home internal intranet lan local private test
+[    7.615676] systemd-resolved[659]: Using system hostname 'symfonos'.
+[  OK  ] Started Network Name Resolution.
+[    7.617369] systemd[1]: Started Network Name Resolution.
+[    7.812638] audit: type=1130 audit(1798876358.955:25): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-resolved comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[  OK  ] Reached target Host and Network Name Lookups.
+[    7.619544] systemd[1]: Reached target Host and Network Name Lookups.
+[    7.630787] systemd[1]: Virtual Machine and Container Storage (Compatibility) skipped, unmet condition check ConditionPathExists=/var/lib/machines.raw
+[    7.630857] systemd[1]: Reached target Local File Systems.
+[  OK  ] Reached target Local File Systems.
+[  OK  ] Reached target Containers.
+[    7.634939] systemd[1]: Reached target Containers.
+[  OK  ] Listening on Boot Entries Service Socket.
+[    7.653606] systemd[1]: Listening on Boot Entries Service Socket.
+[    7.655135] systemd-timesyncd[660]: Network configuration changed, trying to establish connection.
+[  OK  ] Listening on Disk Image Download Service Socket.
+[  OK  ] Listening on System Extension Image Management.
+[    7.661115] systemd[1]: Listening on Disk Image Download Service Socket.
+[    7.662377] systemd-timesyncd[660]: Network configuration changed, trying to establish connection.
+[    7.663867] systemd[1]: Listening on System Extension Image Management.
+[    7.665047] systemd-timesyncd[660]: Network configuration changed, trying to establish connection.
+[    7.666515] systemd[1]: SELinux-Dateikontexte neu setzen skipped, unmet condition check ConditionPathExists=/.autorelabel
+[    7.669980] systemd[1]: Set Up Additional Binary Formats skipped, no trigger condition checks were met.
+[    7.671558] systemd[1]: Update Boot Loader Random Seed skipped, no trigger condition checks were met.
+         Starting Automatic Boot Loader Update...
+[    7.673990] systemd[1]: Starting Automatic Boot Loader Update...
+[    7.676642] systemd[1]: Merge System Configuration Images into /etc/ skipped, no trigger condition checks were met.
+[    7.678585] systemd[1]: Merge System Extension Images into /usr/ and /opt/ skipped, no trigger condition checks were met.
+         Starting Create System Files and Directories...
+[    7.684613] systemd[1]: Starting Create System Files and Directories...
+[  OK  ] Finished Rebuild Hardware Database.
+[    7.688628] systemd[1]: Finished Rebuild Hardware Database.
+[    7.883230] audit: type=1130 audit(1798876359.024:26): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-hwdb-update comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    7.886374] audit: type=1334 audit(1798876359.025:27): prog-id=9 op=UNLOAD
+[    7.887378] audit: type=1334 audit(1798876359.025:28): prog-id=8 op=UNLOAD
+         Starting Rule-based Manager for Device Events and Files...
+[    7.889535] audit: type=1334 audit(1798876359.025:29): prog-id=29 op=LOAD
+[    7.890507] audit: type=1334 audit(1798876359.026:30): prog-id=30 op=LOAD
+[    7.693137] systemd[1]: Starting Rule-based Manager for Device Events and Files...
+[    7.710252] bootctl[670]: Couldn't find EFI system partition, skipping.
+[  OK  ] Finished Automatic Boot Loader Update.
+[    7.712581] systemd[1]: Finished Automatic Bo[    7.906743] audit: type=1130 audit(1798876359.049:31): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-boot-update comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ot Loader Update.
+[    7.733297] systemd-udevd[673]: Using default interface naming scheme 'v257'.
+[    7.761343] systemd-timesyncd[660]: Network configuration changed, trying to establish connection.
+[    7.763254] systemd-timesyncd[660]: Network configuration changed, trying to establish connection.
+[    7.764983] systemd-timesyncd[660]: Network configuration changed, trying to establish connection.
+[    7.972498] systemd-tmpfile (671) used greatest stack depth: 10784 bytes left
+[  OK  [[    7.976543] audit: type=1130 audit(1798876359.119:32): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-tmpfiles-setup comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+0m] Finished Create System Files and Directories.
+[    7.783152] systemd[1]: Finished Create System Files and Directories.
+         Starting Firewall (nftables)...
+[    7.789296] systemd[1]: Starting Firewall (nftables)...
+[    7.790958] systemd[1]: First Boot Wizard skipped, unmet condition check ConditionFirstBoot=yes
+[    7.792506] systemd[1]: First Boot Complete skipped, unmet condition check ConditionFirstBoot=yes
+[    7.800339] systemd[1]: Starting Rebuild Journal Catalog...
+         Starting Rebuild Journal Catalog...
+[    7.803172] systemd[1]: Save Transient machine-id to Disk skipped, unmet condition check ConditionPathIsMountPoint=/etc/machine-id
+         Starting Record System Boot/Shutdown in UTMP...
+[    7.805547] systemd[1]: Starting Record System Boot/Shutdown in UTMP...
+[    8.035916] audit: type=1127 audit(1798876359.177:33): pid=680 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:initrc_t:s0 msg=' comm="systemd-update-utmp" exe="/usr/lib/systemd/systemd-update-utmp" hostname=? addr=? terminal=? res=success'
+[  OK  ] Finished Record System Boot/Shutdown in UTMP.
+[    7.860917] s[    8.054325] audit: type=1130 audit(1798876359.196:34): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-update-utmp comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Finished Record System Boot/Shutdown in UTMP.
+[  OK  ] Started Rule-based Manager for Device Events and Files.
+[    8.214992] audit: type=1130 audit(1798876359.357:35): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-udevd comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    8.021975] systemd[1]: Started Rule-based Manager for Device Events and Files.
+[  OK  ] Finished Rebuild Journal Catalog.
+[    8.221115] audit: type=1130 audit(1798876359.363:36): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-journal-catalog-update comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    8.030274] systemd[1]: Finished Rebuild Journal Catalog.
+[    8.036110] systemd[1]: Starting Update is Completed...
+         Starting Update is Completed...
+[    8.060186] systemd[1]: Condition check resulted in /dev/ttyS0 being skipped.
+[    8.281731] e1000e 0000:00:01.0 enp0s1: renamed from eth0
+[  OK  ] Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.
+[    8.102409] systemd[1]: Condition check resulted in /sys/devices/virtual/misc/rfkill being skipped.
+[    8.105105] systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.
+[    8.146808] systemd[1]: Finished Update is Completed.
+[  OK  ] Finished Update is Completed.
+[    8.342140] audit: type=1130 audit(1798876359.484:37): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-update-done comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[  OK  ] Reached target System Initialization.
+[    8.149109] systemd[1]: Reached target System Initialization.
+[  OK  ] Started CUPS Scheduler.
+[    8.186567] systemd[1]: Started CUPS Scheduler.
+[  OK  ] Started Periodic ext4 Online Metadata Check for All Filesystems.
+[    8.207518] systemd[1]: Started Periodic ext4 Online Metadata Check for All Filesystems.
+[  OK  ] Started Discard unused filesystem blocks once a week.
+[    8.214321] systemd[1]: Started Discard unused filesystem blocks once a week.
+[  OK  ] Started Daily man-db regeneration.
+[    8.216533] systemd[1]: Started Daily man-db regeneration.
+[  OK  ] Started Tägliche symfonOS-Sicherheitsprüfung.
+[    8.218762] systemd[1]: Started Tägliche symfonOS-Sicherheitsprüfung.
+[  OK  ] Started Tägliche Sicherheitsupdates.
+[    8.220947] systemd[1]: Started Tägliche Sicherheitsupdates.
+[  OK  ] Started Daily Cleanup of Temporary Directories.
+[  OK  ] Reached target Path Units.
+[  OK  ] Reached target Timer Units.
+[    8.224098] systemd[1]: Täglich nach Updates suchen skipped, unmet condition check ConditionKernelCommandLine=!rd.live.image
+[    8.226973] systemd[1]: Started Daily Cleanup of Temporary Directories.
+[    8.228224] systemd[1]: Reached target Path Units.
+[    8.229207] systemd[1]: Reached target Timer Units.
+[  OK  ] Listening on Avahi mDNS/DNS-SD Stack Activation Socket.
+[    8.230741] systemd[1]: Listening on Avahi mDNS/DNS-SD Stack Activation Socket.
+[    8.447891] [drm] pci: virtio-vga detected at 0000:00:02.0
+[    8.448878] virtio-pci 0000:00:02.0: vgaarb: deactivate vga console
+[  OK  ] Listening on CUPS Scheduler.
+[    8.456393] Console: switching to colour dummy device 80x25
+[    8.254819] systemd[1]: Liste[    8.457691] [drm] features: -virgl +edid -resource_blob -host_visible
+ning on CUPS Sch[    8.457692] [drm] features: -context_init
+eduler.
+[    8.461263] [drm] number of scanouts: 1
+[    8.461759] [drm] number of cap sets: 0
+[    8.462679] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:02.0 on minor 0
+[    8.304698] systemd[1]: Listening on D-Bus System Message Bus Socket.
+[  OK  ] Listening on D-Bus System Message Bus Socket.
+[  OK  ] Listening on OpenSSH Server Socket…temd-ssh-generator, AF_UNIX Local).
+[    8.308858] systemd[1]: Listening on OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+[    8.387483] systemd[1]: Listening on Hostname Service Socket.
+[  OK  ] Listening on Hostname Service Socket.
+[  OK  ] Listening on UUID daemon activation socket.
+[    8.406411] systemd[1]: Listening on UUID daemon activation socket.
+[  OK  ] Reached target Socket Units.
+[    8.409055] systemd[1]: Reached target Socket Units.
+[  OK  ] Reached target Basic System.
+[    8.413169] systemd[1]: TPM PCR Barrier (Initialization) skip[    8.607328] audit: type=1334 audit(1798876359.750:38): prog-id=31 op=LOAD
+ped, unmet condition check ConditionSecurity=measured-uki
+[    8.419277] systemd[1]: Reached target Basic System.
+[    8.419386] systemd[1]: Starting Accounts Service...
+         Starting Accounts Service...
+         Starting Avahi mDNS/DNS-SD Stack...
+[    8.424101] systemd[1]: Starting Avahi mDNS/DNS-SD Stack...
+         Starting D-Bus System Message Bus...
+[    8.429256] systemd[1]: Starting D-Bus System Message Bus...
+         Starting Restore /run/initramfs on shutdown...
+         Starting Remove Stale Online ext4 Metadata Check Snapshots...
+[    8.435946] systemd[1]: Starting Restore /run/initramfs on shutdown...
+[    8.443227] systemd[1]: Starting Remove Stale Online ext4 Metadata Check Snapshots...[    8.639183] audit: type=1334 audit(1798876359.781:39): prog-id=32 op=LOAD
+
+         Starting Authorization Manager...
+[    8.449072] systemd[1]: Starting Authorization Manager...
+[    8.451900] systemd[1]: Starting RealtimeKit Scheduling Policy Service...
+         Starting RealtimeKit Scheduling Policy Service...
+[    8.662224] audit: type=1334 audit(1798876359.803:40): prog-id=33 op=LOAD
+[    8.666220] audit: type=1334 audit(1798876359.806:41): prog-id=34 op=LOAD
+[    8.667568] audit: type=1334 audit(1798876359.806:42): prog-id=35 op=LOAD
+         Starting User Login Management...
+[    8.524379] systemd[1]: Starting User Login Management...
+[    8.526691] systemd[1]: TPM PCR Barrier (User) skipped, unmet condition check ConditionSecurity=measured-uki
+         Starting Disk Manager...
+[    8.557203] systemd[1]: Starting Disk Manage[    8.751901] audit: type=1334 audit(1798876359.893:43): prog-id=36 op=LOAD
+r...
+[    8.752906] audit: type=1334 audit(1798876359.893:44): prog-id=37 op=LOAD
+         Starting Daemon for power management...
+[    8.565253] systemd[1]: Starting Daemon for power management...
+[  OK  ] Finished Restore /run/initramfs on shutdown.
+[    8.568990] systemd[1]: Finished Restore /run/initramfs on shutdown.
+[    8.767265] audit: type=1130 audit(1798876359.910:45): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=dracut-shutdown comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    8.799555] kvm_amd: Nested Virtualization enabled
+[    8.800369] kvm_amd: Nested Paging disabled
+[    8.800998] kvm_amd: PMU virtualization is disabled
+         Starting Virtual Console Setup...
+[    8.625536] systemd[1]: Starting Virtual Console Setup...
+[    8.822371] snd_hda_codec_generic hdaudioC0D0: autoconfig for Generic: line_outs=1 (0x3/0x0/0x0/0x0/0x0) type:line
+[    8.823812] snd_hda_codec_generic hdaudioC0D0:    speaker_outs=0 (0x0/0x0/0x0/0x0/0x0)
+[    8.825950] snd_hda_codec_generic hdaudioC0D0:    hp_outs=0 (0x0/0x0/0x0/0x0/0x0)
+[    8.827326] snd_hda_codec_generic hdaudioC0D0:    mono: mono_out=0x0
+[    8.828422] snd_hda_codec_generic hdaudioC0D0:    inputs:
+[    8.886439] systemd-logind[750]: New seat seat0.
+[    8.888700] systemd-logind[750]: Watching system buttons on /dev/input/event2 (QEMU Virtio Keyboard)
+[  OK  [[    9.083588] audit: type=1130 audit(1798876360.226:46): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-logind comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+0m] Started User Login Management.
+[    8.895307] systemd-logind[750]: Watching system buttons on /dev/input/event0 (Power Button)
+[    8.896595] systemd-logind[750]: Watching system buttons on /dev/input/event3 (AT Translated Set 2 keyboard)
+[    8.898096] systemd[1]: Started User Login Management.
+[    8.913208] avahi-daemon[737]: Found user 'avahi' (UID 993) and group 'avahi' (GID 993).
+[    8.916527] avahi-daemon[737]: Successfully dropped root privileges.
+[    8.917739] avahi-daemon[737]: avahi-daemon 0.8 starting up.
+[    8.967723] polkitd[744]: Started polkitd version 128
+[  OK  [[    9.229530] audit: type=1130 audit(1798876360.372:47): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=e2scrub_reap comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+0m] Finished [0[    9.233485] audit: type=1131 audit(1798876360.372:48): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=e2scrub_reap comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+;1;39mRemove Stale Online ext4 Metadata Check Snapshots.
+[    9.036319] systemd[1]: e2scrub_reap.service: Deactivated successfully.
+[    9.043947] systemd[1]: Finished Remove Stale Online ext4 Metadata Check Snapshots.
+[    9.279920] audit: type=1325 audit(1798876359.408:49): table=symfonos:2 family=1 entries=27 op=nft_register_chain pid=677 subj=system_u:system_r:iptables_t:s0 comm="nft"
+[    9.281860] audit: type=1325 audit(1798876359.408:49): table=symfonos:2 family=1 entries=2 op=nft_unregister_table pid=677 subj=system_u:system_r:iptables_t:s0 comm="nft"
+[    9.283760] audit: type=1300 audit(1798876359.408:49): arch=c000003e syscall=46 success=yes exit=4368 a0=3 a1=7ffc10a2a490 a2=0 a3=0 items=0 ppid=1 pid=677 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="nft" exe="/usr/sbin/nft" subj=system_u:system_r:iptables_t:s0 key=(null)
+[    9.287316] audit: type=1327 audit(1798876359.408:49): proctitle=2F7573722F7362696E2F6E6674002D66002F6574632F6E667461626C65732E636F6E66
+[  OK  ] Finished Firewall (nftables).
+[    9.097910] systemd[1]: Finished Firewall (nftables).
+[    9.098425] systemd[1]: Reached target Preparation for Network.
+[  OK  ] Reached target Preparation for Network.
+         Starting Wireless service...
+[    9.101621] systemd[1]: Starting Wireless serv[    9.297264] audit: type=1130 audit(1798876360.433:50): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=nftables comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ice...
+[    9.302231] audit: type=1334 audit(1798876360.436:51): prog-id=38 op=LOAD
+[    9.110660] systemd[1]: Prüfungsmodus nach einem Neustart fortsetzen (Firewall, USB-Sperre, Kiosk-Sitzung) skipped, no trigger condition checks were met.
+[    9.123403] dbus-daemon[738]: dbus[738]: Unknown group "netdev" in message bus configuration file
+[    9.169820] udisksd[751]: udisks daemon version 2.10.1 starting
+[    9.243518] (udev-worker)[685]: [0;1;38:5:185mcontrolC0: Process '/usr/sbin/alsactl restore 0' failed with exit code 99.
+         Starting Save/Restore Sound Card State...
+[    9.280363] systemd[1]: Starting Save/Restore Sound Card State...
+[    9.280678] systemd[1]: Manage Sound Card State (restore and store) skipped, unmet condition check ConditionPathExists=/etc/alsa/state-daemon.conf
+[    9.294520] alsactl[843]: /usr/sbin/alsactl: load_state:1715: Cannot open /var/lib/alsa/asound.state for reading: No such file or directory
+[    9.310611] alsactl[843]: Found hardware: "HDA-Intel" "QEMU Generic" "HDA:1af40012,1af40012,00100101" "0x1af4" "0x1100"
+[    9.310683] alsactl[843]: Hardware is initialized using a generic method
+[  OK  ] Finished Save/Restore Sound Card State.
+[    9.508947] audit: type=1130 audit(1798876360.651:52): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=alsa-restore comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    9.316102] systemd[1]: Finished Save/Restore Sound Card State.
+[    9.320557] iwd[794]: Wireless daemon version 3.9
+[  OK  ] Reached target Sound Card.
+[    9.322691] systemd[1]: Reached target Sound Card.
+[    9.329335] iwd[794]: Loaded configuration from /etc/iwd/main.conf
+[    9.331235] dbus-daemon[738]: dbus[738]: Unknown group "netdev" in message bus configuration file
+[    9.379368] systemd[1]: Play Bootup Sound skipped, unmet condition check ConditionPathExists=/usr/share/sounds/freedesktop/stereo/system-bootup.oga
+[  OK  ] Finished Virtual Console Setup.
+[    9.395115] s[    9.589634] audit: type=1130 audit(1798876360.732:53): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-vconsole-setup comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Finished Virtual Console Setup.
+[  OK  ] Started D-Bus System Message Bus.
+[    9.402248] systemd[1]: Started D-Bus System Message Bus.
+[    9.403845] dbus-daemon[738]: [system] SELinux support is enabled
+[    9.405225] avahi-daemon[737]: Successfully called chroot().[    9.600833] audit: type=1130 audit(1798876360.743:54): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=dbus comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+
+         Starting Network Manager...
+[    9.412389] systemd[1]: Starting Network Manager...
+[  OK  ] Started RealtimeKit Scheduling Policy Service.
+[    9.414529] avahi-daemon[737]: Successfully dropped remaining capabilities.
+[    9.608909] audit: type=1130 audit(1798876360.750:55): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=rtkit-daemon comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    9.415775] systemd[1]: Started RealtimeKit Scheduling Policy Service.
+[  OK  ] Started Wireless service.
+[    9.618127] audit: type=1130 audit(1798876360.760:56): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=iwd comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    9.424449] systemd[1]: Started Wireless service.
+[  OK  ] Started Avahi mDNS/DNS-SD Stack.
+[    9.428541] s[    9.622771] audit: type=1130 audit(1798876360.765:57): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=avahi-daemon comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Started Avahi mDNS/DNS-SD Stack.
+[    9.433580] dbus-daemon[738]: [system] Activating systemd to hand-off: service name='org.freedesktop.PolicyKit1' unit='polkit.service' requested by ':1.9' (uid=0 pid=758 comm="/usr/lib/upowerd" label="system_u:system_r:init_t:s0")
+[    9.436710] avahi-daemon[737]: Loading service file /services/sftp-ssh.service.
+[    9.437928] dbus-daemon[738]: [system] Successfully activated service 'org.freedesktop.systemd1'
+[    9.439364] avahi-daemon[737]: Loading service file /services/ssh.service.
+[    9.702084] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    9.703724] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    9.704788] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    9.519407] avahi-daemon[737]: Joining mDNS multicast group on interface lo.IPv6 with address ::1.
+[    9.521280] avahi-daemon[737]: New relevant interface lo.IPv6 for mDNS.
+[    9.522573] avahi-daemon[737]: Joining mDNS multicast group on interface lo.IPv4 with address 127.0.0.1.
+[    9.524617] avahi-daemon[737]: New relevant interface lo.IPv4 for mDNS.
+[    9.526805] avahi-daemon[737]: Network interface enumeration completed.
+[    9.528182] avahi-daemon[737]: Registering new address record for ::1 on lo.*.
+[    9.529425] avahi-daemon[737]: Registering new address record for 127.0.0.1 on lo.IPv4.
+[  OK  ] Started Authorization Manager.
+[    9.571389] systemd[1]: Start[    9.766199] audit: type=1130 audit(1798876360.908:58): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=polkit comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ed Authorization Manager.
+         Starting Modem Manager...
+[    9.577170] systemd[1]: Starting Modem Manager...
+[    9.578823] dbus-daemon[738]: [system] Successfully activated service 'org.freedesktop.PolicyKit1'
+[    9.643733] accounts-daemon[736]: started daemon version 23.13.9
+[  OK  ] Started Accounts Service.
+[    9.646049] s[    9.839531] audit: type=1130 audit(1798876360.982:59): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=accounts-daemon comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Started Accounts Service.
+[  OK  ] Started Daemon for power management.
+[    9.723533] s[    9.917003] audit: type=1130 audit(1798876361.059:60): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=upower comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Started Daemon for power management.
+[    9.914157] NetworkManager[857]: <info>  [1798876361.2499] NetworkManager (version 1.54.0) is starting... (boot:ea28b5f2-5e39-45eb-8edf-b72635b37cb7)
+[    9.916983] NetworkManager[857]: <info>  [1798876361.2500] Read config: /etc/NetworkManager/NetworkManager.conf, /usr/lib/NetworkManager/conf.d/50-symfonos.conf
+[    9.919990] NetworkManager[857]: <info>  [1798876361.2549] ma[   10.114222] audit: type=1334 audit(1798876361.256:61): prog-id=39 op=LOAD
+nager[0x63261a7f[   10.115393] audit: type=1334 audit(1798876361.257:62): prog-id=40 op=LOAD
+2980]: monitorin[   10.116541] audit: type=1334 audit(1798876361.257:63): prog-id=41 op=LOAD
+g kernel firmware directory '/usr/lib/firmware'.
+         Starting Hostname Service...
+[    9.926342] dbus-daemon[738]: [system] Activating via systemd: service name='org.freedesktop.hostname1' unit='dbus-org.freedesktop.hostname1.service' requested by ':1.12' (uid=0 pid=857 comm="/usr/bin/NetworkManager --no-daemon" label="system_u:system_r:NetworkManager_t:s0")
+[    9.930656] systemd[1]: Starting Hostname Service...
+[  OK  ] Started Hostname Service.
+[   10.004166] systemd[1]: Started Hostname Service.
+[   10.005361] dbus-daemon[738]: [system] Successfully activated[   10.199242] audit: type=1130 audit(1798876361.340:64): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-hostnamed comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ service 'org.freedesktop.hostname1'
+[   10.013587] NetworkManager[857]: <info>  [1798876361.3498] hostname: hostname: using hostnamed
+[   10.015582] NetworkManager[857]: <info>  [1798876361.3499] hostname: static hostname changed from (none) to "symfonos"
+[   10.017822] NetworkManager[857]: <info>  [1798876361.3501] dns-mgr: init: dns=systemd-resolved rc-manager=symlink, plugin=systemd-resolved
+[   10.020139] NetworkManager[857]: <info>  [1798876361.3505] manager[0x63261a7f2980]: rfkill: Wi-Fi hardware radio set enabled
+[   10.022070] NetworkManager[857]: <info>  [1798876361.3505] manager[0x63261a7f2980]: rfkill: WWAN hardware radio set enabled
+[   10.031618] ModemManager[864]: <msg> ModemManager (version 1.24.2) starting in system bus...
+[   10.061862] NetworkManager[857]: <info>  [1798876361.3981] Loaded device plugin: NMAtmManager (/usr/lib/NetworkManager/1.54.0/libnm-device-plugin-adsl.so)
+[   10.113733] NetworkManager[857]: <info>  [1798876361.4500] Loaded device plugin: NMBluezManager (/usr/lib/NetworkManager/1.54.0/libnm-device-plugin-bluetooth.so)
+[   10.118348] NetworkManager[857]: <info>  [1798876361.4506] Loaded device plugin: NMWifiFactory (/usr/lib/NetworkManager/1.54.0/libnm-device-plugin-wifi.so)
+[   10.121101] dbus-daemon[738]: [system] Activating via systemd: service name='org.freedesktop.nm_dispatcher' unit='dbus-org.freedesktop.nm-dispatcher.service' requested by ':1.12' (uid=0 pid=857 comm="/usr/bin/NetworkManager --no-daemon" label="system_u:system_r:NetworkManager_t:s0")
+[   10.125948] NetworkManager[857]: <info>  [1798876361.4511] Loaded device plugin: NMWwanFactory (/usr/lib/NetworkManager/1.54.0/libnm-device-plugin-wwan.so)
+[   10.128710] NetworkManager[857]: <info>  [1798876361.4521] manager: rfkill: Wi-Fi enabled by radio killswitch; enabled by state file
+[   10.131086] NetworkManager[857]: <info>  [1798876361.4522] manager: rfkill: WWAN enabled by radio killswitch; enabled by state file
+[   10.133405] NetworkManager[857]: <info>  [1798876361.4523] manager: Networking is enabled by state file
+[   10.135289] NetworkManager[857]: <info>  [1798876361.4525] settings: Loaded settings plugin: keyfile (internal)
+         Starting Network Manager Script Dispatcher Service...
+[   10.145365] systemd[1]: Starting Network Manager Script Dispatcher Service...
+[   10.160963] NetworkManager[857]: <info>  [1798876361.4972] dhcp: init: Using DHCP client 'internal'
+[   10.162665] NetworkManager[857]: <info>  [1798876361.4974] manager: (lo): new Loopback device (/org/freedesktop/NetworkManager/Devices/1)
+[   10.165075] NetworkManager[857]: <info>  [1798876361.4981] device (lo): state change: unmanaged -> unavailable (reason 'connection-assumed', managed-type: 'external')
+[   10.167835] NetworkManager[857]: <info>  [1798876361.4983] device (lo): state change: unavailable -> disconnected (reason 'connection-assumed', managed-type: 'external')
+[   10.170585] NetworkManager[857]: <info>  [1798876361.4987] device (lo): Activation: starting connection 'lo' (a4ca9c86-92b4-4356-ac5a-caf15228ab6d)
+[   10.173127] NetworkManager[857]: <info>  [1798876361.4992] manager: (enp0s1): new Ethernet device (/org/freedesktop/NetworkManager/Devices/2)
+[   10.175412] NetworkManager[857]: <info>  [1798876361.4997] settings: (enp0s1): created default wired connection 'Kabelgebundene Verbindung 1'
+[   10.177786] NetworkManager[857]: <info>  [1798876361.4997] device (enp0s1): state change: unmanaged -> unavailable (reason 'managed', managed-type: 'external')
+[   10.264096] NetworkManager[857]: <info>  [1798876361.5991] manager: (sit0): new IPTunnel device (/org/freedesktop/NetworkManager/Devices/3)
+[   10.318833] NetworkManager[857]: <info>  [1798876361.6546] bus-manager: acquired D-Bus service "org.freedesktop.NetworkManager"
+[   10.322301] systemd[1]: Started Network Manager.
+[  OK  ] Started Network Manager.
+[   10.324522] dbus-daemon[738]: [system] Successfully activated service 'org.freedesktop.nm_dispatcher'
+[  OK  [[   10.518001] audit: type=1130 audit(1798876361.660:65): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=NetworkManager comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+0m] Started Network Manager Script Dispatcher Service.
+[   10.336603] NetworkManager[85[   10.530245] audit: type=1130 audit(1798876361.671:66): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=NetworkManager-dispatcher comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+7]: <info>  [1798876361.6561] device (lo): state change: disconnected -> prepare (reason 'none', managed-type: 'external')
+[  OK  ] Reached target Network.
+[   10.343644] NetworkManager[857]: <info>  [1798876361.6562] device (lo): state change: prepare -> config (reason 'none', managed-type: 'external')
+         Starting Permit User Sessions...
+[   10.348303] NetworkManager[857]: <info>  [1798876361.6562] device (lo): state change: config -> ip-config (reason 'none', managed-type: 'external')
+[   10.351384] NetworkManager[857]: <info>  [1798876361.6565] device (lo): state change: ip-config -> ip-check (reason 'none', managed-type: 'external')
+[   10.357333] avahi-daemon[737]: Server startup complete. Host name is symfonos.local. Local service cookie is 1726753900.
+[   10.359637] systemd[1]: Started Network Manager Script Dispatcher Service.
+[   10.361298] systemd[1]: Reached target Network.
+[   10.363194] systemd[1]: Starting Permit User Sessions...
+[  OK  ] Finished Permit User Sessions.
+[   10.386141] systemd[1]: Finished Permit User [   10.581236] audit: type=1130 audit(1798876361.723:67): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-user-sessions comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+Sessions.
+[  OK  ] Started Simple Desktop Display Manager.
+[   10.393628] s[   10.586952] audit: type=1130 audit(1798876361.729:68): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=sddm comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Started Simple Desktop Display Manager.
+[  OK  ] Started Serial Getty on ttyS0.
+[   10.399181] s[   10.593614] audit: type=1130 audit(1798876361.736:69): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=serial-getty@ttyS0 comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Started Serial Getty on ttyS0.
+[  OK  ] Reached target Login Prompts.
+[   10.406115] systemd[1]: Reached target Login Prompts.
+[   10.409541] NetworkManager[857]: <info>  [1798876361.7457] device (lo): state change: ip-check -> secondaries (reason 'none', managed-type: 'external')
+[   10.412084] NetworkManager[857]: <info>  [1798876361.7458] device (lo): state change: secondaries -> activated (reason 'none', managed-type: 'external')
+[   10.414931] NetworkManager[857]: <info>  [1798876361.7512] device (lo): Activation: successful, device activated.
+[   10.516208] udisksd[751]: [0;1;38:5:185mError probing device: Error sending ATA command IDENTIFY PACKET DEVICE to '/dev/sr0': Unexpected sense data returned:
+0000: f0 00 0b 00  58 00 01 0a  00 00 00 00  00 00 00 00    ....X...........
+0010: 00 00 00 00  00 00 00 00  00 00 00 00  00 00 00 00    ................
+ (g-io-error-quark, 0)
+[  OK  ] Started Disk Manager.
+[   10.528223] u[   10.721827] audit: type=1130 audit(1798876361.864:70): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=udisks2 comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+disksd[751]: Acquired the name org.freedesktop.UDisks2 on the system message bus
+[   10.535135] systemd[1]: Started Disk Manager.
+[   10.911533] e1000e 0000:00:01.0 enp0s1: NIC Link is Up 1000 Mbps Full Duplex, Flow Control: Rx/Tx
+[   10.722376] NetworkManager[857]: <info>  [1798876362.0586] device (enp0s1): carrier: link connected
+[   10.725979] NetworkManager[857]: <info>  [1798876362.0622] device (enp0s1): state change: unavailable -> disconnected (reason 'carrier-changed', managed-type: 'full')
+[   10.733913] NetworkManager[857]: <info>  [1798876362.0702] policy: auto-activating connection 'Kabelgebundene Verbindung 1' (22642795-4baf-390f-8623-03394722ad93)
+[   10.736975] NetworkManager[857]: <info>  [1798876362.0732] device (enp0s1): Activation: starting connection 'Kabelgebundene Verbindung 1' (22642795-4baf-390f-8623-03394722ad93)
+[   10.739869] NetworkManager[857]: <info>  [1798876362.0733] device (enp0s1): state change: disconnected -> prepare (reason 'none', managed-type: 'full')
+[   10.742481] NetworkManager[857]: <info>  [1798876362.0787] manager: NetworkManager state is now CONNECTING
+[   10.746094] NetworkManager[857]: <info>  [1798876362.0806] device (enp0s1): state change: prepare -> config (reason 'none', managed-type: 'full')
+[   10.749337] NetworkManager[857]: <info>  [1798876362.0856] device (enp0s1): state change: config -> ip-config (reason 'none', managed-type: 'full')
+[   10.755581] NetworkManager[857]: <info>  [1798876362.0919] dhcp4 (enp0s1): activation: beginning transaction (timeout in 45 seconds)
+[   10.951601] IPv4: martian source 255.255.255.255 from 10.0.2.2, on dev enp0s1
+[   10.953053] ll header: 00000000: ff ff ff ff ff ff 52 55 0a 00 02 02 08 00
+[   10.759058] avahi-daemon[737]: Joining mDNS multicast group on interface enp0s1.IPv6 with address fe80::ba44:8400:6a10:8f45.[   10.957142] IPv4: martian source 255.255.255.255 from 10.0.2.2, on dev enp0s1
+[   10.958404] ll header: 00000000: ff ff ff ff ff ff 52 55 0a 00 02 02 08 00
+
+[   10.767144] NetworkManager[857]: <info>  [1798876362.1029] dhcp4 (enp0s1): state changed new lease, address=10.0.2.15, acd pending
+[   10.962743] NET: Registered PF_QIPCRTR protocol family
+[   10.769618] avahi-daemon[737]: New relevant interface enp0s1.IPv6 for mDNS.
+[   10.771927] avahi-daemon[737]: Registering new address record for fe80::ba44:8400:6a10:8f45 on enp0s1.*.
+[   10.774463] NetworkManager[857]: <info>  [1798876362.1107] modem-manager: ModemManager not available
+[  OK  ] Started Modem Manager.
+[   10.777696] s[   10.970941] audit: type=1130 audit(1798876362.113:71): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=ModemManager comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Started Modem Manager.
+[   10.781910] systemd[1]: Reached target Multi-User System.
+[  OK  ] Reached target Multi-User System.
+[   10.784730] systemd[1]: Reached target Graphical Interface.
+[  OK  ] Reached target Graphical Interface.
+[   10.788934] systemd[1]: Starting Vollständigen Start melden (Startversuche des neuen Kernels)...
+         Starting Vollständigen Start melde…Startversuche des neuen Kernels)...
+[   10.816876] NetworkManager[857]: <info>  [1798876362.1531] modem-manager: ModemManager now available
+         Starting Record Runlevel Change in UTMP...
+[   10.834181] systemd[1]: Starting Record Runlevel Change in UTMP...
+[   11.039824] audit: type=1129 audit(1798876362.182:72): pid=890 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:initrc_t:s0 msg='old-level=N new-level=5 comm="systemd-update-utmp" exe="/usr/lib/systemd/systemd-update-utmp" hostname=? addr=? terminal=? res=success'
+[   10.850823] systemd[1]: systemd-update-utmp-runlevel.service: Deactivated successfully.
+[  OK  ] Finished Record Runlevel Change in UTMP.
+[   10.852664] systemd[1]: Finished Record Runlevel Change in UTMP.
+[   11.048757] audit: type=1130 audit(1798876362.191:73): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-update-utmp-runlevel comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   11.053037] audit: type=1131 audit(1798876362.191:74): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-update-utmp-runlevel comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   10.941390] NetworkManager[857]: <info>  [1798876362.2774] dhcp4 (enp0s1): state changed new lease, address=10.0.2.15
+[   10.943788] avahi-daemon[737]: Joining mDNS multicast group on interface enp0s1.IPv4 with address 10.0.2.15.
+[   10.947557] avahi-daemon[737]: New relevant interface enp0s1.IPv4 for mDNS.
+[   10.952187] NetworkManager[857]: <info>  [1798876362.2817] policy: set 'Kabelgebundene Verbindung 1' (enp0s1) as default for IPv4 routing and DNS
+[   10.954540] avahi-daemon[737]: Registering new address record for 10.0.2.15 on enp0s1.IPv4.
+[   10.956156] systemd-resolved[659]: enp0s1: Bus client set default route setting: yes
+[   10.957586] systemd-resolved[659]: enp0s1: Bus client set DNS server list to: 10.0.2.3
+[   10.959061] NetworkManager[857]: <info>  [1798876362.2856] device (enp0s1): state change: ip-config -> ip-check (reason 'none', managed-type: 'full')
+[   10.965302] NetworkManager[857]: <info>  [1798876362.3016] device (enp0s1): state change: ip-check -> secondaries (reason 'none', managed-type: 'full')
+[   10.968126] NetworkManager[857]: <info>  [1798876362.3018] device (enp0s1): state change: secondaries -> activated (reason 'none', managed-type: 'full')
+[   10.970777] NetworkManager[857]: <info>  [1798876362.3020] manager: NetworkManager state is now CONNECTED_SITE
+[   10.972788] NetworkManager[857]: <info>  [1798876362.3022] device (enp0s1): Activation: successful, device activated.
+[   10.974759] NetworkManager[857]: <info>  [1798876362.3025] manager: NetworkManager state is now CONNECTED_GLOBAL
+[   10.976520] NetworkManager[857]: <info>  [1798876362.3026] manager: startup complete
+[  OK  ] Finished Vollständigen Start melden (Startversuche des neuen Kernels).
+[   10.980771] systemd[1]: Finished Vollständigen Start melden (Startversuche des neuen Kernels).
+[!p]104[?7h[6n[32766;32766H[6n[   10.986282] s[   11.179531] audit: type=1130 audit(1798876362.322:75): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=syp-boot-ok comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Startup finished in 1.086s (kernel) + 1.899s (initrd) + 8.000s (userspace) = 10.986s.
+[!p]104[?7h[6n[32766;32766H[6n[   11.584831] audit: type=1100 audit(1798876362.727:76): pid=896 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:xdm_t:s0 msg='op=PAM:authentication grantors=pam_permit acct="live" exe="/usr/libexec/sddm-helper" hostname=? addr=? terminal=? res=success'
+[   11.600663] audit: type=1101 audit(1798876362.743:77): pid=896 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:xdm_t:s0 msg='op=PAM:accounting grantors=pam_faillock,pam_unix acct="live" exe="/usr/libexec/sddm-helper" hostname=? addr=? terminal=? res=success'
+[   11.604768] audit: type=1103 audit(1798876362.743:78): pid=896 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:xdm_t:s0 msg='op=PAM:setcred grantors=pam_permit acct="live" exe="/usr/libexec/sddm-helper" hostname=? addr=? terminal=? res=success'
+[   11.608679] audit: type=1006 audit(1798876362.744:79): pid=896 uid=0 subj=system_u:system_r:xdm_t:s0 old-auid=4294967295 auid=1000 tty=(none) old-ses=4294967295 ses=1 res=1
+[   11.611335] audit: type=1300 audit(1798876362.744:79): arch=c000003e syscall=1 success=yes exit=4 a0=c a1=7fff70823cc0 a2=4 a3=0 items=0 ppid=884 pid=896 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=1 comm="sddm-helper" exe="/usr/libexec/sddm-helper" subj=system_u:system_r:xdm_t:s0 key=(null)
+[   11.616132] audit: type=1327 audit(1798876362.744:79): proctitle=2F7573722F6C6962657865632F7364646D2D68656C706572002D2D736F636B6574002F746D702F7364646D2D617574682D63616161393134662D366535372D343736352D396139632D343866393836633437393131002D2D69640031002D2D7374617274002F7573722F6C69622F706C61736D612D646275732D72756E2D7365
+[   11.438279] systemd[1]: Created slice User Slice of UID 1000.
+[   11.439951] systemd[1]: Starting User Runtime Directory /run/user/1000...
+[   11.445161] systemd-logind[750]: New session 1 of user live.
+[   11.472541] s[   11.665807] audit: type=1130 audit(1798876362.808:80): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=user-runtime-dir@1000 comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Finished User Runtime Directory /run/user/1000.
+[   11.482678] systemd[1]: Starting User Manager for UID 1000...
+[   11.695105] audit: type=1101 audit(1798876362.837:81): pid=900 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='op=PAM:accounting grantors=pam_faillock,pam_unix acct="live" exe="/usr/lib/systemd/systemd-executor" hostname=? addr=? terminal=? res=success'
+[   11.699316] audit: type=1103 audit(1798876362.837:82): pid=900 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='op=PAM:setcred grantors=? acct="live" exe="/usr/lib/systemd/systemd-executor" hostname=? addr=? terminal=? res=failed'
+[   11.703197] audit: type=2300 audit(1798876362.842:83): pid=900 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='op=pam_selinux default-context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023 selected-context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023 exe="/usr/lib/systemd/systemd-executor" hostname=? addr=? terminal=? res=success'
+[   11.708512] audit: type=1006 audit(1798876362.842:84): pid=900 uid=0 subj=system_u:system_r:init_t:s0 old-auid=4294967295 auid=1000 tty=(none) old-ses=4294967295 ses=2 res=1
+[   11.708516] audit: type=1300 audit(1798876362.842:84): arch=c000003e syscall=1 success=yes exit=4 a0=7 a1=7ffe1dd1c650 a2=4 a3=0 items=0 ppid=1 pid=900 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=2 comm="(systemd)" exe="/usr/lib/systemd/systemd-executor" subj=system_u:system_r:init_t:s0 key=(null)
+[   11.715372] audit: type=1327 audit(1798876362.842:84): proctitle="(systemd)"
+[   11.716416] audit: type=1105 audit(1798876362.848:85): pid=900 uid=0 auid=1000 ses=2 subj=system_u:system_r:init_t:s0 msg='op=PAM:session_open grantors=pam_selinux,pam_selinux,pam_loginuid,pam_keyinit,pam_limits,pam_systemd,pam_unix acct="live" exe="/usr/lib/systemd/systemd-executor" hostname=? addr=? terminal=? res=success'
+[   11.511202] systemd-logind[750]: New session 2 of user live.
+[   11.528357] (systemd)[900]: pam_unix(systemd-user:session): session opened for user live(uid=1000) by live(uid=0)
+[   11.704595] systemd[900]: Queued start job for default target Main User Target.
+[   11.713927] systemd[900]: Created slice User Application Slice.
+[   11.715203] systemd[900]: Created slice User Core Session Slice.
+[   11.716386] systemd[900]: Started Hell/Dunkel-Wechsel prüfen.
+[   11.717616] systemd[900]: Started Update-Hinweis prüfen.
+[   11.718766] systemd[900]: Started Daily Cleanup of User's Temporary Directories.
+[   11.720485] systemd[900]: Reached target Paths.
+[   11.721680] systemd[900]: Reached target Timers.
+[   11.722965] systemd[900]: Starting D-Bus User Message Bus Socket...
+[   11.724558] systemd[900]: Listening on PipeWire PulseAudio.
+[   11.725878] systemd[900]: Listening on PipeWire Multimedia System Sockets.
+[   11.727547] systemd[900]: Starting Create User Files and Directories...
+[   11.729043] systemd[900]: Listening on D-Bus User Message Bus Socket.
+[   11.730436] systemd[900]: Reached target Sockets.
+[   11.731823] systemd[900]: Finished Create User Files and Directories.[   11.926054] audit: type=1130 audit(1798876363.068:86): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=user@1000 comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+
+[   11.737000] systemd[900]: Reached target Basic System.
+[   11.738247] systemd[1]: Started User Manager for UID 1000.
+[   11.739526] systemd[900]: Starting D-Bus User Message Bus...
+[   11.740917] systemd[1]: Started Session 1 of User live.
+[   11.742147] systemd[900]: Sta[   11.935752] audit: type=2300 audit(1798876363.078:87): pid=896 uid=0 auid=1000 ses=1 subj=system_u:system_r:xdm_t:s0 msg='op=pam_selinux default-context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023 selected-context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023 exe="/usr/libexec/sddm-helper" hostname=symfonos addr=? terminal=/dev/tty1 res=success'
+rted PipeWire Mu[   11.940199] audit: type=1105 audit(1798876363.078:88): pid=896 uid=0 auid=1000 ses=1 subj=system_u:system_r:xdm_t:s0 msg='op=PAM:session_open grantors=pam_selinux,pam_loginuid,pam_keyinit,pam_limits,pam_systemd,pam_unix,pam_selinux acct="live" exe="/usr/libexec/sddm-helper" hostname=symfonos addr=? terminal=/dev/tty1 res=success'
+ltimedia Service.
+[   11.751881] sddm-helper[896]: pam_unix(sddm-autologin:session): session opened for user live(uid=1000) by live(uid=0)
+[   11.754417] sddm-helper[896]: Starting Wayland user session: "/usr/share/sddm/scripts/wayland-session" "/usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland"
+[   11.777916] avahi-daemon[737]: Service "symfonos" (/services/sftp-ssh.service) successfully established.
+[   11.779669] avahi-daemon[737]: Service "symfonos" (/services/ssh.service) successfully established.
+[   11.859192] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] SELinux support is enabled
+[   11.863128] systemd[900]: Started D-Bus User Message Bus.
+[   11.864506] systemd[900]: Started Bluetooth mpris proxy.
+[   11.865796] systemd[900]: Started Multimedia Service Session Manager.
+[   11.868289] systemd[900]: Started PipeWire filter chain daemon.
+[   11.876257] systemd[900]: Started PipeWire PulseAudio.
+[   11.877548] systemd[900]: Reached target Main User Target.
+[   11.878791] systemd[900]: Startup finished in 359ms.
+[   12.603695] rtkit-daemon[745]: Successfully made thread 915 of process 915 owned by '1000' high priority at nice level -11.
+[   12.605985] rtkit-daemon[745]: Successfully made thread 930 of process 915 owned by '1000' RT at priority 20.
+[   12.608261] rtkit-daemon[745]: Successfully made thread 923 of process 923 owned by '1000' high priority at nice level -11.
+[   12.610185] rtkit-daemon[745]: Successfully made thread 929 of process 923 owned by '1000' RT at priority 20.
+[   12.611935] rtkit-daemon[745]: Successfully made thread 921 of process 921 owned by '1000' high priority at nice level -11.
+[   12.621128] rtkit-daemon[745]: Successfully made thread 939 of process 921 owned by '1000' RT at priority 20.
+
+symfonOS (Rolling)
+Kernel 6.18.71-2-symfonos on an x86_64 (ttyS0)
+
+symfonos login: [   12.726635] avahi-daemon[737]: Leaving mDNS multicast group on interface enp0s1.IPv6 with address fe80::ba44:8400:6a10:8f45.
+[   12.728766] avahi-daemon[737]: Joining mDNS multicast group on interface enp0s1.IPv6 with address fec0::a1bd:ee1f:11c9:cb0e.
+[   12.731377] NetworkManager[857]: <info>  [1798876364.0630] policy: set 'Kabelgebundene Verbindung 1' (enp0s1) as default for IPv6 routing and DNS
+[   12.734101] avahi-daemon[737]: Registering new address record for fec0::a1bd:ee1f:11c9:cb0e on enp0s1.*.
+[   12.736141] avahi-daemon[737]: Withdrawing address record for fe80::ba44:8400:6a10:8f45 on enp0s1.
+[   13.712868] wireplumber[921]: [0;1;38:5:185mspa.bluez5: BlueZ system service is not available
+[   13.836380] avahi-daemon[737]: Registering new address record for fec0::c30e:33bc:dbec:ce48 on enp0s1.*.
+[   13.922269] wireplumber[921]: wp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded; is it installed?
+[   13.922530] wireplumber[921]: s-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.
+[   14.818990] ModemManager[864]: <msg> [base-manager] couldn't check support for device '/sys/devices/pci0000:00/0000:00:01.0': not supported by any plugin
+[   15.189183] dbus-daemon[738]: [system] Activating via systemd: service name='org.freedesktop.locale1' unit='dbus-org.freedesktop.locale1.service' requested by ':1.28' (uid=1000 pid=916 comm="/usr/bin/startplasma-wayland" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   15.408329] audit: type=1334 audit(1798876366.550:89): prog-id=42 op=LOAD
+[   15.411144] audit: type=1334 audit(1798876366.551:90): prog-id=43 op=LOAD
+[   15.413577] audit: type=1334 audit(1798876366.551:91): prog-id=44 op=LOAD
+[   15.219490] systemd[1]: Starting Locale Service...
+[   15.305985] systemd[1]: Started Locale Service.
+[   15.306400] dbus-daemon[738]: [system] Successfully activated service 'org.freedesktop.locale1'
+[   15.501606] audit: type=1130 audit(1798876366.644:92): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-localed comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   16.189149] systemd[900]: Reload requested from client PID 916 ('startplasma-way')...
+[   16.189286] systemd[900]: Reloading...
+[   16.255935] systemd[900]: Reloading finished in 66 ms.
+[   16.262097] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Activating service name='org.kde.KSplash' requested by ':1.10' (uid=1000 pid=916 comm="/usr/bin/startplasma-wayland" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   16.303301] systemd[900]: Created slice User Background Tasks Slice.
+[   16.304473] systemd[900]: Starting KDE Global Shortcuts Server...
+[   16.305797] systemd[900]: Starting KDE Window Manager...
+[   16.306885] systemd[900]: Starting Rewrite dynamic launcher portal entries...
+[   16.307755] systemd[900]: Starting Baloo File Indexer Daemon...
+[   16.440465] systemd[900]: Finished Rewrite dynamic launcher portal entries.
+[   16.442063] systemd[900]: Reached target Session services which should run early before the graphical session is brought up.
+[   16.533071] systemd[900]: Started KDE Window Manager.
+[   16.539222] systemd[900]: Starting KDE Config Module Initialization...
+[   16.543332] systemd[900]: Starting Splash screen shown during boot...
+[   16.598106] systemd[900]: Started KDE Global Shortcuts Server.
+[   16.803697] systemd[900]: Started Baloo File Indexer Daemon.
+[   16.958242] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Activating via systemd: service name='org.freedesktop.portal.Desktop' unit='xdg-desktop-portal.service' requested by ':1.14' (uid=1000 pid=970 comm="/usr/bin/kcminit_startup" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   17.816978] kwin_wayland[965]: No backend specified, automatically choosing drm
+[   18.031285] kwin_wayland[965]: [0;1;38:5:185mkwin_core: Failed to open drm node: ""
+[   18.031450] kwin_wayland[965]: [0;1;38:5:185mkwin_scene_opengl: couldn't find dev node for drm device
+[   19.839049] ksplashqml[968]: libEGL warning: egl: failed to create dri2 screen
+[   19.841885] ksplashqml[968]: libEGL warning: egl: failed to create dri2 screen
+[   19.877990] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Successfully activated service 'org.kde.KSplash'
+[   20.042440] kwin_wayland_wrapper[994]: Refusing to try glamor on llvmpipe
+[   20.042925] kwin_wayland_wrapper[994]: XWAYLAND: Disabling GLAMOR support
+[   20.045134] kwin_wayland_wrapper[994]: EGL setup failed, disabling glamor
+[   20.045200] kwin_wayland_wrapper[994]: Failed to initialize glamor, falling back to sw
+[   20.289462] kwin_wayland_wrapper[1018]: The XKEYBOARD keymap compiler (xkbcomp) reports:
+[   20.289597] kwin_wayland_wrapper[1018]: > Warning:          Could not resolve keysym XF86RefreshRateToggle
+[   20.289891] kwin_wayland_wrapper[1018]: > Warning:          Could not resolve keysym XF86Accessibility
+[   20.290357] kwin_wayland_wrapper[1018]: > Warning:          Could not resolve keysym XF86DoNotDisturb
+[   20.297250] kwin_wayland_wrapper[1018]: Errors from xkbcomp are not fatal to the X server
+[   20.336327] systemd[1]: NetworkManager-dispat[   20.530271] audit: type=1131 audit(1798876371.671:93): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=NetworkManager-dispatcher comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+cher.service: Deactivated successfully.
+[   20.400139] kwin_wayland_wrapper[1023]: The XKEYBOARD keymap compiler (xkbcomp) reports:
+[   20.402256] kwin_wayland_wrapper[1023]: > Warning:          Unsupported maximum keycode 708, clipping.
+[   20.402342] kwin_wayland_wrapper[1023]: >                   X11 cannot support keycodes above 255.
+[   20.402753] kwin_wayland_wrapper[1023]: > Warning:          Virtual modifier Hyper multiply defined
+[   20.402828] kwin_wayland_wrapper[1023]: >                   Using 0, ignoring 0
+[   20.403360] kwin_wayland_wrapper[1023]: > Warning:          Virtual modifier ScrollLock multiply defined
+[   20.403599] kwin_wayland_wrapper[1023]: >                   Using 0, ignoring 0
+[   20.404160] kwin_wayland_wrapper[1023]: > Warning:          Could not resolve keysym XF86RefreshRateToggle
+[   20.404377] kwin_wayland_wrapper[1023]: > Warning:          Could not resolve keysym XF86Accessibility
+[   20.404610] kwin_wayland_wrapper[1023]: > Warning:          Could not resolve keysym XF86DoNotDisturb
+[   20.405235] kwin_wayland_wrapper[1023]: Errors from xkbcomp are not fatal to the X server
+[   22.691517] systemd[900]: Started KDE Config Module Initialization.
+[   22.710425] systemd[900]: Starting KDE Session Management Server...
+[   22.716438] systemd[900]: Started Unlock kwallet from pam credentials.
+[   22.725151] systemd[900]: Starting KDE Daemon 6...
+[   22.984525] kded6[1037]: libEGL warning: egl: failed to create dri2 screen
+[   22.997291] kded6[1037]: libEGL warning: egl: failed to create dri2 screen
+[   23.123538] systemd[900]: Started KDE Session Management Server.
+[   23.125447] systemd[900]: Starting KDE Plasma Workspace...
+[   23.216582] systemd[900]: Started KDE Daemon 6.
+[   23.217272] systemd[900]: Starting KDE Configuration Module Initialization (Phase 1)...
+[   23.357667] systemd[900]: Finished KDE Configuration Module Initialization (Phase 1).
+[   23.382408] plasmashell[1062]: libEGL warning: egl: failed to create dri2 screen
+[   23.388618] systemd[900]: plasma-kcminit.service: Consumed 1.560s CPU time, 49.4M memory peak.
+[   23.405422] plasmashell[1062]: libEGL warning: egl: failed to create dri2 screen
+[   23.579437] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Activating via systemd: service name='org.kde.ActivityManager' unit='plasma-kactivitymanagerd.service' requested by ':1.21' (uid=1000 pid=1062 comm="/usr/bin/plasmashell --no-respawn" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   23.609236] systemd[900]: Starting KActivityManager Activity manager Service...
+[   23.806681] systemd[900]: Started KDE Plasma Workspace.
+[   23.806909] systemd[900]: Reached target KDE Plasma Workspace Core.
+[   23.814061] systemd[900]: Started Proxies GTK DBus menus to a Plasma readable format.
+[   23.815731] systemd[900]: Started KAccess.
+[   23.821230] systemd[900]: Starting KSplash "ready" Stage...
+[   23.822532] systemd[900]: Starting KDE PolicyKit Authentication Agent...
+[   23.824457] systemd[900]: Starting Powerdevil...
+[   23.828289] systemd[900]: Started Handle legacy xembed system tray icons.
+[   23.880332] kded6[1037]: org.kde.colorcorrectlocationupdater: Geolocator stopped
+[   23.986112] systemd[900]: Finished KSplash "ready" Stage.
+[   24.006697] kded6[1037]: org.kde.kameleon: found no RGB LED devices
+[   24.182816] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Successfully activated service 'org.kde.ActivityManager'
+[   24.187131] systemd[900]: Started KActivityManager Activity manager Service.
+[   24.520584] polkit-kde-authentication-agent-1[1083]: libEGL warning: egl: failed to create dri2 screen
+[   24.528873] polkit-kde-authentication-agent-1[1083]: libEGL warning: egl: failed to create dri2 screen
+[   24.642427] kaccess[1115]: Keine Schemata installiert
+[   24.647079] systemd[900]: Started KDE PolicyKit Authentication Agent.
+[   25.006613] dbus-daemon[738]: [system] Activating service name='org.kde.powerdevil.discretegpuhelper' requested by ':1.33' (uid=1000 pid=1084 comm="/usr/lib/org_kde_powerdevil" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023") (using servicehelper)
+[   25.042822] org.kde.powerdevil.discretegpuhelper[1139]: [0;1;38:5:185mDetected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+[   25.090879] dbus-daemon[738]: [system] Successfully activated service 'org.kde.powerdevil.discretegpuhelper'
+[   25.092766] dbus-daemon[738]: [system] Activating service name='org.kde.powerdevil.chargethresholdhelper' requested by ':1.33' (uid=1000 pid=1084 comm="/usr/lib/org_kde_powerdevil" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023") (using servicehelper)
+[   25.136541] org.kde.powerdevil.chargethresholdhelper[1145]: [0;1;38:5:185mDetected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+[   25.198447] dbus-daemon[738]: [system] Successfully activated service 'org.kde.powerdevil.chargethresholdhelper'
+[   25.244967] dbus-daemon[738]: [system] Activating service name='org.kde.powerdevil.backlighthelper' requested by ':1.33' (uid=1000 pid=1084 comm="/usr/lib/org_kde_powerdevil" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023") (using servicehelper)
+[   25.284867] backlighthelper[1153]: [0;1;38:5:185morg.kde.powerdevil: no kernel backlight interface found
+[   25.290283] org.kde.powerdevil.backlighthelper[1153]: [0;1;38:5:185mDetected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+[   25.328757] dbus-daemon[738]: [system] Successfully activated service 'org.kde.powerdevil.backlighthelper'
+[   25.331719] org_kde_powerdevil[1084]: [0;1;38:5:185morg.kde.powerdevil: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   25.347557] org_kde_powerdevil[1084]: [0;1;38:5:185morg.kde.powerdevil: org.kde.powerdevil.backlighthelper.brightness failed
+[   25.691522] NetworkManager[857]: <info>  [1798876377.0272] agent-manager: agent[659b913d9f06c9af,:1.32/org.kde.plasma.networkmanagement/1000]: agent registered
+[   25.707278] kded6[1037]: [0;1;38:5:185mQDBusObjectPath: invalid path "/modules/oom-notifier"
+[   25.707540] kded6[1037]: [0;1;38:5:185mkf.dbusaddons: The kded module name "oom-notifier" is invalid!
+[   25.803075] kded6[1037]: [0;1;38:5:185mQDBusObjectPath: invalid path "/modules/plasma-session-shortcuts"
+[   25.803243] kded6[1037]: [0;1;38:5:185mkf.dbusaddons: The kded module name "plasma-session-shortcuts" is invalid!
+[   25.876646] systemd[900]: Started Powerdevil.
+[   25.877057] systemd[900]: Reached target KDE Plasma Workspace.
+[   25.877255] systemd[900]: Reached target Current graphical user session.
+[   25.877457] systemd[900]: Reached target plasma-workspace-wayland.target.
+[   25.882831] systemd[900]: Starting Discover...
+[   25.885737] systemd[900]: Starting Plasma Session Restore...
+[   25.893439] systemd[900]: Starting symfonOS Programmstart-Test...
+[   25.894243] systemd[900]: Starting User folders update...
+[   25.894889] systemd[900]: Starting KDE Session Restoration...
+[   25.895423] kded6[1037]: [0;1;38:5:185morg.kde.plasma.printmanager.kded: Unable to register service to systemBus: "com.redhat.NewPrinterNotification"
+[   25.896298] systemd[900]: Starting Portal service...
+[   25.928206] systemd[900]: Finished KDE Session Restoration.
+[   25.948082] org_kde_powerdevil[1084]: [0;1;38:5:185morg.kde.powerdevil: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   25.998478] systemd[900]: Started symfonOS Programmstart-Test.
+[   26.011042] systemd[900]: Started User folders update.
+[   26.026328] systemd[900]: Started Plasma Session Restore.
+[   26.055348] systemd[900]: Started Discover.
+[   26.055708] systemd[900]: Reached target Startup of XDG autostart applications.
+[   26.274648] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Activating via systemd: service name='org.freedesktop.impl.portal.PermissionStore' unit='xdg-permission-store.service' requested by ':1.32' (uid=1000 pid=1174 comm="/usr/lib/xdg-desktop-portal" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   26.297535] DiscoverNotifier[1186]: libEGL warning: egl: failed to create dri2 screen
+[   26.299048] plasma-fallback-session-restore[1187]: libEGL warning: egl: failed to create dri2 screen
+[   26.299467] DiscoverNotifier[1186]: libEGL warning: egl: failed to create dri2 screen
+[   26.315062] plasma-fallback-session-restore[1187]: libEGL warning: egl: failed to create dri2 screen
+[   26.325320] systemd[900]: Starting sandboxed app permission store...
+[   26.473442] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+[   26.476363] systemd[900]: Started sandboxed app permission store.
+[   26.479795] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Activating via systemd: service name='org.freedesktop.portal.Documents' unit='xdg-document-portal.service' requested by ':1.32' (uid=1000 pid=1174 comm="/usr/lib/xdg-desktop-portal" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   26.520655] systemd[900]: Starting flatpak document portal service...
+[   26.677272] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+[   26.677877] systemd[900]: Started flatpak document portal service.
+[   26.758737] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Activating via systemd: service name='org.freedesktop.impl.portal.desktop.kde' unit='plasma-xdg-desktop-portal-kde.service' requested by ':1.32' (uid=1000 pid=1174 comm="/usr/lib/xdg-desktop-portal" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   26.780966] systemd[900]: Starting Xdg Desktop Portal For KDE...
+[   26.902671] plasmashell[1062]: kf.plasma.quick: Applet preload policy set to 1
+[   27.009277] xdg-desktop-portal-kde[1240]: libEGL warning: egl: failed to create dri2 screen
+[   27.014460] xdg-desktop-portal-kde[1240]: libEGL warning: egl: failed to create dri2 screen
+[   27.050842] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.kde'
+[   27.054046] systemd[900]: Started Xdg Desktop Portal For KDE.
+[   27.084551] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+[   27.085445] systemd[900]: Started Portal service.
+[   29.479781] plasmashell[1062]: [0;1;38:5:185morg.kde.plasma.kicker: Entry is not valid "org.kde.kontact.desktop" 0x5bb8d7877f00
+[   29.995051] plasma6.0-remove-old-shortcuts[1291]: [0;1;38:5:185m"next activity"
+[   30.002118] plasma6.0-remove-old-shortcuts[1291]: [0;1;38:5:185m"previous activity"
+[   30.796930] dbus-daemon[738]: [system] Activating via systemd: service name='org.bluez' unit='dbus-org.bluez.service' requested by ':1.32' (uid=1000 pid=1037 comm="/usr/bin/kded6" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   30.799515] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Activating via systemd: service name='org.bluez.obex' unit='dbus-org.bluez.obex.service' requested by ':1.18' (uid=1000 pid=1037 comm="/usr/bin/kded6" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   30.828809] systemd[1]: Bluetooth service skipped, unmet condition check ConditionPathIsDirectory=/sys/class/bluetooth
+[   30.846060] systemd[900]: Starting Bluetooth OBEX service...
+[   30.851851] kded6[1037]: [0;1;38:5:185morg.kde.pulseaudio: No object for name "alsa_output.pci-0000_00_05.0.analog-stereo.monitor"
+[   30.978510] obexd[1315]: OBEX daemon 5.83
+[   30.981898] dbus-daemon[914]: [session uid=1000 pid=914 pidfd=5] Successfully activated service 'org.bluez.obex'
+[   30.983757] systemd[900]: Started Bluetooth OBEX service.
+[   32.533243] plasmashell[1062]: [0;1;38:5:185mkde.plasmashell: Activity added twice "de3d92a6-fb18-4a14-9cc1-f65bdcf95a59"
+[   33.764231] systemd[1]: Created slice CUPS Slice.
+[   33.767046] systemd[1]: Starting CUPS Scheduler...
+[   34.107348] audit: type=1130 audit(1798876385.250:94): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=cups comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   33.915233] systemd[1]: Started CUPS Scheduler.
+[   33.934792] plasmashell[1062]: [0;1;38:5:185morg.kde.plasma.kicker: Entry is not valid "org.kde.kontact.desktop" 0x5bb8d7322480
+[   33.937304] plasmashell[1062]: [0;1;38:5:185morg.kde.plasma.kicker: Entry is not valid "org.kde.kontact.desktop" 0x5bb8d7322480
+[   34.140894] plasmashell[1062]: [0;1;38:5:185morg.kde.pulseaudio: No object for name "alsa_output.pci-0000_00_05.0.analog-stereo.monitor"
+[   34.181809] systemd[900]: Finished Splash screen shown during boot.
+[   34.184367] systemd[900]: plasma-ksplash.service: Consumed 8.821s CPU time, 144.5M memory peak.
+[   37.978553] systemd-resolved[659]: [0;1;38:5:185mUsing degraded feature set UDP+EDNS0+DO instead of TLS+EDNS0+DO for DNS server 10.0.2.3.
+[   38.003790] systemd-resolved[659]: Using degraded feature set UDP instead of UDP+EDNS0+DO for DNS server 10.0.2.3.
+[   38.039400] systemd-timesyncd[660]: Contacted time server 216.239.35.8:123 (time3.google.com).
+[   38.039487] systemd-timesyncd[660]: Initial clock synchronization to Sat 2027-01-02 08:53:09.625217 CET.
+[   40.029806] systemd[1]: systemd-hostnamed.service: Deactivated successfully.
+[   40.184399] audit: type=1131 audit(1798876391.367:95): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-hostnamed comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   40.212409] audit: type=1334 audit(1798876391.396:96): prog-id=39 op=UNLOAD
+[   45.382359] systemd[1]: systemd-localed.service: Deactivated successfully.
+[   45.432052] audit: type=1131 audit(1798876396.717:97): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=systemd-localed comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   45.458816] audit: type=1334 audit(1798876396.746:98): prog-id=44 op=UNLOAD
+[   45.459914] audit: type=1334 audit(1798876396.746:99): prog-id=43 op=UNLOAD
+[   45.461006] audit: type=1334 audit(1798876396.746:100): prog-id=42 op=UNLOAD
+[   47.011203] dbus-daemon[738]: [system] Activating via systemd: service name='org.freedesktop.Flatpak.SystemHelper' unit='flatpak-system-helper.service' requested by ':1.53' (uid=1000 pid=1186 comm="/usr/lib/DiscoverNotifier --check-delay 20" label="unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023")
+[   47.032283] systemd[1]: Starting flatpak system helper...
+[   47.084286] dbus-daemon[738]: [system] Successfully activated service 'org.freedesktop.Flatpak.SystemHelper'
+[   47.086163] s[   47.113774] audit: type=1130 audit(1798876398.422:101): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=flatpak-system-helper comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ystemd[1]: Started flatpak system helper.
+[   55.804736] dbus-daemon[738]: [system] Failed to activate service 'org.bluez': timed out (service_start_timeout=25000ms)
+[   55.807143] kded6[1037]: [0;1;38:5:185mkf.bluezqt: PendingCall Error: "Failed to activate service 'org.bluez': timed out (service_start_timeout=25000ms)"
+[   84.977704] systemd[900]: Starting Hell/Dunkel nach Uhrzeit (Design-Center: Automatisch)...

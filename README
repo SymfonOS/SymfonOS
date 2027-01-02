@@ -1,0 +1,6 @@
+Lauf 53263480904, Sat Jan  2 08:15:26 UTC 2027, rc=0
+Commit: 9f2f56e8105bcf523d81418cb136c58aabb84292
+ISO: ja · Desktop-ISO: success
+:: gebaut 0, vorhanden 649, fehlgeschlagen 0, offen 0 (0 min)
+-rw-r--r-- 1 runner root 1823059968 Jan  2 07:39 out/desktop/symfonos-desktop-2027.01.02-x86_64.iso
+-rw-r--r-- 1 runner root  811517952 Jan  2 07:22 out/symfonos-base-2027.01.02-x86_64.iso
