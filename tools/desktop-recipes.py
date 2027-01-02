@@ -300,7 +300,7 @@ pkg("glib2", "2.84.4", ["https://download.gnome.org/sources/glib/2.84/glib-2.84.
     ["meson", "python-packaging", "python-docutils", "libxslt"], style="meson",
     pre="patch -Np1 -i ../glib-skip_warnings-1.patch",
     flags="-Dintrospection=disabled -Dglib_debug=disabled -Dman-pages=disabled -Dsysprof=disabled -Dselinux=enabled -Dtests=false",
-    provides=["glib", "so:libglib-2.0.so.0", "so:libgio-2.0.so.0", "so:libgobject-2.0.so.0"])
+    provides=["glib", "so:libglib-2.0.so.0", "so:libgio-2.0.so.0", "so:libgobject-2.0.so.0"], rel=2)
 pkg("shared-mime-info", "2.4", {"url": "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.4/shared-mime-info-2.4.tar.gz"},
     "MIME-Datenbank", "GPL-2.0-or-later", ["glib2", "libxml2"], ["meson", "gettext"], style="meson",
     flags="-Dupdate-mimedb=false -Dbuild-tests=false -Dbuild-translations=true")
@@ -529,7 +529,7 @@ pkg("libinput", "1.29.0", {"url": "https://gitlab.freedesktop.org/libinput/libin
     style="meson", flags="-Ddebug-gui=false -Dtests=false -Dlibwacom=true -Dudev-dir=/usr/lib/udev -Ddocumentation=false",
     provides=["so:libinput.so.10"])
 pkg("libdisplay-info", "0.3.0", "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.3.0/downloads/libdisplay-info-0.3.0.tar.xz",
-    "EDID/DisplayID-Auswertung", "MIT", ["glibc"], ["meson", "hwdata"], style="meson")
+    "EDID/DisplayID-Auswertung", "MIT", ["glibc"], ["meson", "hwdata"], style="meson", rel=2)
 pkg("xorg-server", "21.1.18", [XORG + "xserver/xorg-server-21.1.18.tar.xz",
                                nox(BLFS_PATCH + "xorg-server-21.1.18-tearfree_backport-1.patch")],
     "X.Org-Server (für X11-Eingabetreiber; die Sitzung läuft unter Wayland)", "MIT",
@@ -1302,7 +1302,7 @@ kf("kauth", ["kcoreaddons", "kwindowsystem", "polkit-qt6"], "Rechteverwaltung (p
 kf("kcompletion", ["kconfig", "kwidgetsaddons", "kcodecs"], "Autovervollständigung")
 kf("kcrash", ["kcoreaddons", "kwindowsystem"], "Absturzbehandlung")
 kf("kdoctools", ["karchive", "ki18n", "libxslt", "libxml2", "docbook-xml", "docbook-xsl-nons"], "DocBook-Handbücher",
-   mk=["perl-uri"])
+   mk=["perl-uri"], rel=2)
 kf("kpty", ["kcoreaddons", "ki18n"], "Pseudo-Terminals")
 kf("kunitconversion", ["ki18n", "kconfig"], "Einheitenumrechnung")
 kf("kcolorscheme", ["kconfig", "kguiaddons", "ki18n"], "Farbschemata")
@@ -1328,8 +1328,8 @@ kf("kded", ["kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kservice"], "KDE
 kf("kio", ["karchive", "kauth", "kbookmarks", "kcompletion", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons",
            "kguiaddons", "ki18n", "kiconthemes", "kitemviews", "kjobwidgets", "knotifications", "kservice",
            "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "solid", "kded", "kwallet", "libxml2", "libxslt",
-           "acl", "util-linux", "kdoctools"], "Netzwerk- und Dateizugriff (KIO)", mk=["kdoctools"], rel=2)
-kf("kdeclarative", ["kconfig", "kglobalaccel", "kguiaddons", "ki18n", "kwidgetsaddons", QD], "QML-Erweiterungen")
+           "acl", "util-linux", "kdoctools"], "Netzwerk- und Dateizugriff (KIO)", mk=["kdoctools"], rel=3)
+kf("kdeclarative", ["kconfig", "kglobalaccel", "kguiaddons", "ki18n", "kwidgetsaddons", QD], "QML-Erweiterungen", rel=2)
 kf("kcmutils", ["kconfigwidgets", "kcoreaddons", "kguiaddons", "ki18n", "kio", "kitemviews", "kxmlgui", "kdeclarative"],
    "Einstellungsmodule (KCM)")
 kf("kirigami", [QD, QS, "qt6-shadertools"], "Kirigami-Bedienelemente")
@@ -1356,7 +1356,7 @@ kf("kholidays", [QD], "Feiertage")
 kf("purpose", ["kconfig", "kcoreaddons", "ki18n", "kio", "kirigami", "knotifications", "kservice", "prison"],
    "Teilen-Funktion")
 kf("kcalendarcore", ["libical", QD], "Kalenderdaten (iCalendar)")
-kf("kquickcharts", [QD, "qt6-shadertools"], "Diagramme für Qt Quick")
+kf("kquickcharts", [QD, "qt6-shadertools"], "Diagramme für Qt Quick", rel=2)
 kf("knotifyconfig", ["kcompletion", "kconfig", "ki18n", "kio", "knotifications", "libcanberra"],
    "Einstellungen für Benachrichtigungen")
 kf("kdav", ["kcoreaddons", "ki18n", "kio"], "WebDAV-Kalender und -Kontakte")
@@ -1439,7 +1439,7 @@ pl("libplasma", ["karchive", "kconfig", "kcoreaddons", "kglobalaccel", "kguiaddo
                  "kdeclarative", QW, "mesa"], "Plasma-Bibliothek", mk=["plasma-wayland-protocols", "kdoctools"])
 pl("kscreenlocker", ["kcrash", "kglobalaccel", "ki18n", "kidletime", "knotifications", "kservice", "kwindowsystem",
                      "kxmlgui", "libplasma", "layer-shell-qt", "linux-pam", "kcmutils", "ksvg", "libxcursor"],
-   "Bildschirmsperre")
+   "Bildschirmsperre", rel=2)
 pl("kinfocenter", KF_GUI + ["kdeclarative", "libplasma", "pciutils", "mesa"], "Systeminformationen")
 pl("kglobalacceld", ["kglobalaccel", "kconfig", "kcrash", "kdbusaddons", "kwindowsystem", "kio", "kservice",
                      "kjobwidgets", "xcb-util-keysyms", "libxkbcommon"], "Dienst für globale Tastenkürzel")
@@ -1630,7 +1630,7 @@ gear("kate", KF_GUI + ["ktexteditor", "kitemmodels", "knewstuff", "kuserfeedback
      license="LGPL-2.0-or-later")
 gear("ark", KF_GUI + ["libarchive", "kparts", "kpty", "kfilemetadata", "libzip", "xz", "zstd"], "Archivverwaltung",
      mk=["kdoctools"])
-gear("kcalc", KF_GUI + ["gmp", "mpfr", "kguiaddons", "knotifications"], "Taschenrechner", mk=["kdoctools"])
+gear("kcalc", KF_GUI + ["gmp", "mpfr", "kguiaddons", "knotifications"], "Taschenrechner", mk=["kdoctools"], rel=2)
 # Medien über Qt Multimedia (FFmpeg-Backend): Videos mit Dragon Player, Musik mit Elisa (ohne libVLC)
 gear("dragon", ["kcoreaddons", "kcrash", "ki18n", "kio", "kwindowsystem", "kirigami", "kconfig", "qt6-multimedia",
                 QD, "ffmpeg"], "Videoplayer (Dragon Player)")
@@ -1648,7 +1648,7 @@ pkg("haruna", "1.7.1", {"url": "https://github.com/KDE/haruna/archive/v1.7.1/har
     "Videoplayer (Haruna, libmpv)", "GPL-3.0-or-later",
     [QB, QD, "qt6-5compat", "mpvqt", "ffmpeg", "breeze", "kcolorscheme", "kconfig", "kcoreaddons", "kfilemetadata",
      "ki18n", "kiconthemes", "kio", "kirigami", "kwindowsystem", "kcrash", "kdsingleapplication",
-     "qqc2-desktop-style", "hicolor-icon-theme"], KDE_MK, style="cmake", flags=KDE_FLAGS)
+     "qqc2-desktop-style", "hicolor-icon-theme"], KDE_MK, style="cmake", flags=KDE_FLAGS, rel=2)
 # Für Krita 6 (Qt 6) vorbereitet – Krita selbst fehlt noch, siehe docs/DESKTOP.md: Header-Bibliotheken für Datenmodell (immer/zug/lager), SIMD (xsimd), Eigen, dazu
 # QuaZip (Ressourcenpakete), libunibreak (Textwerkzeug) und SDL2 (Tonausgabe der Animation über MLT)
 pkg("eigen", "3.4.1", "https://gitlab.com/libeigen/eigen/-/archive/3.4.1/eigen-3.4.1.tar.bz2",

@@ -38,6 +38,8 @@ ANSI = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\r")
 # QEMU-sendkey-Namen für Zeichen, die keine Buchstaben/Ziffern sind (US-Belegung, wie GRUB sie liest)
 KEYS = {" ": "spc", "=": "equal", ",": "comma", ".": "dot", "/": "slash", "-": "minus", "_": "shift-minus",
         ":": "shift-semicolon", "@": "shift-2"}
+KEYS_DE = {"y": "z", "z": "y", "Y": "shift-z", "Z": "shift-y", "-": "slash", "_": "shift-slash", "/": "shift-7",
+           "=": "shift-0", ":": "shift-dot"}
 
 
 class Fail(Exception):
@@ -177,9 +179,12 @@ class VM:
         self.monitor(f"sendkey {k}")
         time.sleep(0.08)
 
-    def type(self, text):
+    def type(self, text, de=False):
+        """Text tippen; de=True: auf deutscher Belegung (Desktop), sonst US (GRUB)"""
         for c in text:
-            if c.isalnum():
+            if de and c in KEYS_DE:
+                self.key(KEYS_DE[c])
+            elif c.isalnum():
                 self.key(f"shift-{c.lower()}" if c.isupper() else c)
             else:
                 self.key(KEYS[c])
@@ -322,9 +327,10 @@ systemctl start udisks2; sleep 2; d=$(udisksctl loop-setup --no-user-interaction
 weg() { set +e; umount /dev/mapper/stick 2>/dev/null; cryptsetup close stick 2>/dev/null; losetup -d $d; rm -f $f $p; }
 trap weg EXIT
 set -e
+# mkfs -F: die Zufallsbytes eines frischen LUKS-Geräts sehen manchmal wie eine bekannte Datei aus, dann fragte es nach
 # per Pipe: Dateien in /run darf cryptsetup unter enforcing nicht lesen
 cat $p | cryptsetup luksFormat -q --pbkdf-memory 65536 --iter-time 200 $d -
-cat $p | cryptsetup open -d - $d stick; mkfs.ext4 -q /dev/mapper/stick; cryptsetup close stick
+cat $p | cryptsetup open -d - $d stick; mkfs.ext4 -qF /dev/mapper/stick; cryptsetup close stick
 udevadm trigger --settle $d; sleep 2
 udisksctl unlock --no-user-interaction -b $d --key-file $p
 m=$(lsblk -nro PATH,TYPE $d | awk '$2 == "crypt" {print $1}')
@@ -495,6 +501,30 @@ def exam_page(vm) -> str:
     return "; ".join(fehler) + (f"\n{abrufe}" if fehler else "")
 
 
+# Plasma läuft für tester: Sitzung, Leiste und Fensterverwaltung, und keines davon ist seit dem Start abgestürzt
+PLASMA = r"""for i in $(seq 60); do pgrep -u tester -x plasmashell >/dev/null && break; sleep 2; done; sleep 20
+loginctl list-sessions --no-legend; for p in plasmashell kwin_wayland ksmserver kded6; do
+pgrep -u tester -x $p >/dev/null && echo "$p: läuft" || { echo "$p: FEHLT"; f=1; }; done
+echo "== Abstürze"; coredumpctl list --no-pager --no-legend -b 2>/dev/null | grep -E 'plasma|kwin|ks|kded|sddm|startplasma' && f=1
+[ -z "$f" ] && echo plasma-ok"""
+
+
+def plasma_login(vm) -> str:
+    """Am grafischen Anmeldebildschirm mit dem Passwort anmelden, wie ein Mensch: Startet Plasma? Gibt den Fehler
+    zurück, sonst "". Fällt auf, wenn nach einem Update Anmeldung, Grafik oder Plasma nicht mehr zusammenpassen."""
+    vm.run("sudo systemctl restart display-manager", 60, SUDO)
+    time.sleep(20 * vm.scale)
+    vm.shot("anmeldebildschirm")
+    vm.type(USER_PW, de=True)
+    vm.key("ret")
+    vm.run(f"echo {base64.b64encode(PLASMA.encode()).decode()} | base64 -d > /tmp/plasma.sh", 30)
+    _, text = vm.run("sudo bash /tmp/plasma.sh", 300, SUDO)
+    vm.shot("plasma")
+    vm.run("sudo systemctl restart display-manager", 60, SUDO)      # Sitzung wieder beenden
+    text = re.sub(r"__RC=\d+__", "", text).replace("VMT> ", "").strip()
+    return "" if re.search(r"^plasma-ok$", text, re.M) else text
+
+
 def functional_checks(vm, variant: str) -> list[str]:
     """Funktionsprüfungen; gibt die Namen der fehlgeschlagenen zurück und protokolliert jede Prüfung."""
     failed = []
@@ -512,6 +542,10 @@ def functional_checks(vm, variant: str) -> list[str]:
         log(f"Prüfung {'✗' if fehler else '✓'} Prüfungsseite (Bild, Tastatur, Filter)" + (f":\n{fehler}" if fehler else ""))
         if fehler:
             failed.append("Prüfungsseite")
+        fehler = plasma_login(vm)
+        log(f"Prüfung {'✗' if fehler else '✓'} Anmeldung am Bildschirm, Plasma startet" + (f":\n{fehler}" if fehler else ""))
+        if fehler:
+            failed.append("Anmeldung am Bildschirm")
     for name, cmd, *opt in INFO:
         _, out = vm.run(cmd, opt[0] if opt else 60, SUDO)
         text = re.sub(r"__RC=\d+__", "", out).replace("VMT> ", "")

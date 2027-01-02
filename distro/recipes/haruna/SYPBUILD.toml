@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "haruna"
-version = "1.7.1-1"
+version = "1.7.1-2"
 summary = "Videoplayer (Haruna, libmpv)"
 license = "GPL-3.0-or-later"
 url = "https://github.com/KDE/haruna/archive/v1.7.1/"

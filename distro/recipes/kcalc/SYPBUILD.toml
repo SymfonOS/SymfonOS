@@ -2,7 +2,7 @@
 # GENERATED von tools/desktop-recipes.py – Änderungen dort vornehmen
 [package]
 name = "kcalc"
-version = "25.08.0-1"
+version = "25.08.0-2"
 summary = "Taschenrechner"
 license = "GPL-2.0-or-later"
 url = "https://download.kde.org/stable/release-service/25.08.0/src/"

@@ -203,14 +203,7 @@ jobs:
             --notes "$note · Prüfen: sha256sum -c $iso.sha256 · Auf USB: sudo dd if=$iso of=/dev/sdX bs=4M status=progress oflag=sync" \
             "${files[@]}" "$iso.sha256" $(ls smoke-serial.log install-serial.log install-serial-upgrade.log 2>/dev/null)
           # Alle 60 Tage bleibt das bisherige ISO als »altstand« liegen: Von ihm aus prüft vm-tests.yml das Update
-          alt=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/altstand" -q .published_at 2>/dev/null) || alt=
-          if [ -z "$alt" ] || [ "$(date -d "$alt" +%s)" -lt "$(date -d '60 days ago' +%s)" ]; then
-            if gh release view source-nightly --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              [ -z "$alt" ] || gh release delete altstand --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
-              gh release edit source-nightly --repo "$GITHUB_REPOSITORY" --tag altstand --title "Alter Stand für den Update-Test"
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/source-nightly" || true
-            fi
-          fi
+          ../tools/altstand.sh source-nightly altstand "Alter Stand für den Update-Test"
           gh release delete source-nightly --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release edit "$tmp" --repo "$GITHUB_REPOSITORY" --tag source-nightly
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tmp" || true
@@ -275,6 +268,8 @@ jobs:
             --title "symfonOS Desktop (KDE Plasma) aus Quellcode $(date +%Y-%m-%d)" \
             --notes "$note · Prüfen: sha256sum -c $iso.sha256 · Auf USB: sudo dd if=$iso of=/dev/sdX bs=4M status=progress oflag=sync · Live-Benutzer meldet sich automatisch an; installieren mit »sudo symfonos-install« im Terminal" \
             "${files[@]}" "$iso.sha256" $(ls ../desktop-test/*.png 2>/dev/null)
+          # ebenso das Desktop-ISO, unabhängig vom Basis-ISO
+          ../../tools/altstand.sh desktop-nightly altstand-desktop "Alter Desktop-Stand für den Update-Test"
           gh release delete desktop-nightly --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release edit "$tmp" --repo "$GITHUB_REPOSITORY" --tag desktop-nightly
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tmp" || true
